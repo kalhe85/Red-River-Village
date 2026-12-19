@@ -2,6 +2,16 @@
 
 ## Chưa phát hành
 
+- Sửa lỗi từ lượt chơi thử trên melonDS:
+  - Vừa sang Xóm làng, Chùa làng (và Nhà mình từ phía đông) thì nhân vật bị lũy tre che: chừa trống tre hai bên cổng, đứng lùi vào một ô
+  - Mưa không còn rơi trong nhà
+  - Quán: bấm A dư lúc qua lời thoại không còn mua nhầm món đầu (A bị bỏ qua 1/3 giây sau khi lời thoại đóng); L luôn là Mua, R luôn là Bán
+  - Bấm A dư sau khi nói chuyện xong không còn nói lại từ đầu
+  - "Về màn tiêu đề" hỏi lại một lần vì việc từ sáng chưa được lưu
+  - Đủ đồ cho việc làng thì ô Việc làng ghi "Đủ rồi! Về gặp ..." (cả chương mở đầu lẫn việc làng cả năm)
+  - Bác Trưởng thôn nói "Đỗ lớn sau 6 đêm ngủ" thay cho "6 ngày", vì lịch nhảy ngày
+  - Chợ phiên: hình con lợn không đè chữ nữa ("Lợn lớn"); bàn phím đặt tên: phím cách vẽ hình thanh cách; màn mã lưu: lời giải thích gọn 3 dòng, không dính dòng dưới
+- README: cách bật thẻ SD ảo trên melonDS để lưu game
 - Cây trồng: thêm 13 loại, đủ 20 loại (lạc, bí đỏ, mướp, dưa hấu, mồng tơi, bầu, dưa chuột, ớt, cải bẹ, bắp cải, hành lá, khoai tây, cà chua). Mỗi cây có tháng trồng riêng; tháng nào cũng có ít nhất 4 cây đúng vụ. Cây giàn (mướp, bầu, dưa chuột, cà chua) có giàn tre và hái nhiều lứa
 - Cá: thêm 8 loại, đủ 12 loại (diếc, mè, bống, quả, lươn, ngạnh, lăng, chiên). Mỗi chỗ câu có cá riêng: ao nhà và ao làng, đầm sen ở cánh đồng, sông Hồng ở bến đò. Cá trê, lươn ra về đêm hoặc trời mưa; vài loại chỉ có theo tháng. Ao chùa là ao phóng sinh, không câu được. Lần đầu câu được loài nào thì báo và ghi vào sổ tay. Kỹ năng Câu cá cấp 4 trở lên dễ gặp cá hiếm hơn
 - Sổ tay thêm mục Cá: loài đã câu, số đang có, chỗ câu, bấm A đọc chuyện về con cá. Tên các mục rút gọn cho vừa (Người, Chuyện, Lễ Tết, Món, Kỹ năng, Cá)

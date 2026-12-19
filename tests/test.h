@@ -9,7 +9,7 @@ static void shot(const char*n){char f[99];sprintf(f,"build/shots/%s.ppm",n);FILE
 static void F(u32 k,int n){while(n--)game_frame(k,0,0);}
 static void P(u32 k){F(k,1);F(0,1);}
 static void touch(int x,int y){game_frame(K_TOUCH,x,y);F(0,1);}
-static void skip(void){for(int i=0;i<400&&mode==DLG;i++)P(K_A);assert(mode!=DLG);}
+static void skip(void){for(int i=0;i<400&&mode==DLG;i++)P(K_A);assert(mode!=DLG);F(0,AGUARD);}
 static void face(int d){u32 k[4]={K_DOWN,K_UP,K_LEFT,K_RIGHT};dir=d;(void)k;F(0,1);}
 static void go(int cx,int cy){int x,y;mmxy(cx,cy,&x,&y);touch(x,y);int n=0;while(autoN&&n++<900)F(0,1);while(mode==TRANS)F(0,1);}
 /* đi sang khu z rồi tới ô (cx,cy): tìm lối qua các khu như người chơi đi bộ */
@@ -230,6 +230,21 @@ int main(void){
    tool=2;S.energy=100;act();assert(mode==FISH);for(int t=0;t<400&&fishSt==0;t++)F(0,1);assert(fishSt==1);P(K_A);assert(fishSt==2);
    for(int t=0;t<900&&mode==FISH;t++){fishPos=barPos+(4<<4);F(K_A*(t&1),1);}assert(mode==PLAY&&fishd[fishKind].where&W_SONG&&S.fcaught==1u<<fishKind);printf("cau song: %s\n",fishd[fishKind].n);
    puts("cay ca ok");}
+  {/* lỗi từ lượt chơi thử trên melonDS */
+   newgame();mode=PLAY;S.quest=6;S.day=40;morning();S.money=500;
+   travel(SPOT_BACA_Z,SPOT_BACA_X>>4,((SPOT_BACA_Y-2)>>4)+1);face(1);P(K_A);for(int i=0;i<400&&mode==DLG;i++)P(K_A);assert(mode==SHOP&&shopTab==0);
+   int m=S.money;P(K_A);P(K_A);assert(S.money==m);                       /* bấm A dư sau lời thoại thì không mua nhầm */
+   F(0,AGUARD);P(K_A);assert(S.money<m);                                  /* chờ chút thì mua được */
+   P(K_L);assert(shopTab==0);P(K_R);assert(shopTab==1);P(K_R);assert(shopTab==1);P(K_L);assert(shopTab==0);P(K_B);assert(mode==PLAY);
+   dialog("Bà Cả","Cháu đi chợ về rồi à?",PLAY);for(int i=0;i<400&&mode==DLG;i++)P(K_A);P(K_A);assert(mode==PLAY);F(0,AGUARD);  /* không nói lại từ đầu */
+   P(K_START);assert(mode==PAUSE);sel=4;P(K_A);assert(mode==PAUSE&&askQuit);F(0,2);shot("95_hoi_thoat");P(K_UP);assert(!askQuit);
+   sel=4;P(K_A);P(K_A);assert(mode==TITLE);assert(textw(QUITMSG)<240);
+   fits(CODEMSG0,224,3);fits(CODEMSG1,224,3);
+   newgame();mode=PLAY;S.quest=2;S.item[DO]=4;assert(!strncmp(vline(),"Đủ rồi",8));S.item[DO]=4;F(0,2);shot("96_du_roi");S.item[DO]=3;assert(vline()==qtext[2]);
+   travel(Z_FARM,37,11);for(int t=0;t<200&&zone!=Z_VILLAGE;t++)F(K_RIGHT,1);F(0,40);shot("97_vao_xom");    /* vừa sang khu: không bị lũy tre che */
+   travel(Z_VILLAGE,53,20);for(int t=0;t<200&&zone!=Z_PAGODA;t++)F(K_RIGHT,1);F(0,40);shot("98_vao_chua");
+   travel(Z_INSIDE,7,7);rain=1;F(0,2);shot("99_mua_trong_nha");rain=0;
+   puts("loi choi thu ok");}
   {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
    hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);
    int d=S.day,m=S.money,hl=S.hlv,x0=S.xp[0],g=S.girl;game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("88_tieu_de_luu");

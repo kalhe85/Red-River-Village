@@ -36,8 +36,9 @@ class Zone:
         for x in range(0,W,3):
             if ok(x,H-1) and ok(min(W-1,x+1),H-1): s.o('BAMBOO%d'%(x//3%2),x*16+12,H*16-6)
         for y in range(2,H,3):
-            if ok(0,y): s.o('BAMBOO%d'%(y//3%2),8,y*16+8)
-            if ok(W-1,y): s.o('BAMBOO%d'%(y//3%2+1&1),W*16-8,y*16+12)
+            # khóm tre cao, đứng sát cổng thì che mất người vừa sang khu: chừa thêm hai ô quanh cổng
+            if all(ok(0,yy) for yy in range(y-2,y+3)): s.o('BAMBOO%d'%(y//3%2),8,y*16+8)
+            if all(ok(W-1,yy) for yy in range(y-2,y+3)): s.o('BAMBOO%d'%(y//3%2+1&1),W*16-8,y*16+12)
         for y in range(H):
             for x in(0,W-1):
                 if ok(x,y) and s.T[y][x] not in '~': s.T[y][x]='#'
@@ -309,7 +310,7 @@ def pen(x0,y0,x1,y1,gate):
 pen(22,3,29,8,(25,8)); F.rect('X',23,4,24,5); F.rect('M',28,7,28,7); F.rect('p',25,9,25,10)
 pen(12,20,18,25,(15,20)); F.rect('Y',13,21,14,22); F.rect('w',16,22,17,24); F.rect('M',13,24,13,24)
 pen(31,13,37,19,(34,13)); F.rect('L',32,14,33,15); F.rect('M',36,18,36,18); F.rect('p',34,12,34,12)
-F.warp(39,11,39,11,'VILLAGE',1,21,3); F.warp(19,0,20,0,'DIKE',12,20,1)
+F.warp(39,11,39,11,'VILLAGE',2,21,3); F.warp(19,0,20,0,'DIKE',12,20,1)
 F.warp(5,8,6,8,'INSIDE',7,10,1); F.spot('DOG',136,164); F.spot('HEN',230,172); F.spot('HEN2',60,168)
 # Xóm làng
 V=Zone('VILLAGE','Xóm làng',56,40)
@@ -332,7 +333,7 @@ V.ot('GATE',27,38,None,dx=24,dy=14); V.solid+= [(26,38,26,39),(29,38,29,39)]
 V.top_bamboo(1,gaps=[(26,29)])
 V.bamboo_edge(gaps=[(0,20,0,21),(55,20,55,21),(27,39,28,39)])
 V.rect('#',0,0,55,0); V.rect('p',27,0,28,1)
-V.warp(0,20,0,21,'FARM',38,11,2); V.warp(27,0,28,0,'DIKE',44,20,1); V.warp(55,20,55,21,'PAGODA',1,19,3); V.warp(27,39,28,39,'FIELD',27,1,0)
+V.warp(0,20,0,21,'FARM',37,11,2); V.warp(27,0,28,0,'DIKE',44,20,1); V.warp(55,20,55,21,'PAGODA',2,19,3); V.warp(27,39,28,39,'FIELD',27,1,0)
 V.spot('CHIEF',41*16+12,174); V.spot('BACA',24*16+4,16*16+12); V.spot('LUA',38*16+8,27*16+14); V.spot('CUDO',12*16+8,11*16+8); V.spot('TI',20*16,24*16)
 V.spot('LUAHOME',50*16+8,33*16+12); V.spot('THIET',19*16+8,30*16+8)
 V.o('FORGE',22*16,30*16+8,(21,29,22,30))
@@ -381,7 +382,7 @@ for x,y in((7,10),(9,14),(33,20),(28,25),(14,25)): C.tree('CAU',x,y)
 C.top_bamboo(1)
 C.bamboo_edge(gaps=[(0,18,0,19)])
 C.rect('#',0,0,39,0)
-C.warp(0,18,0,19,'VILLAGE',54,20,2)
+C.warp(0,18,0,19,'VILLAGE',53,20,2)
 C.spot('MONK',20*16,10*16+12)
 # Trong nhà: nhà ba gian. Gian trái là bếp, gian giữa thờ tổ tiên, gian phải có giường
 Q=Zone('INSIDE','Trong nhà',16,12,'f')
