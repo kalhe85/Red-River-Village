@@ -2,6 +2,20 @@
 
 ## Chưa phát hành
 
+- Nhạc mới, hết bị vỡ tiếng: thay sóng vuông chói bằng tiếng đàn mềm (đàn bầu, sáo, đàn tranh), nốt luyến, rung, ngân và tắt dần; đổi nốt không còn tiếng lách tách. Ba bài tự sáng tác theo làn điệu quan họ: ban ngày (đàn bầu), ban đêm (sáo), chợ phiên và ngày hội (đàn tranh). Thêm tiếng chuông chùa. `tools/nhac.c` dựng các tệp WAV để nghe thử trên máy tính
+- Khu mới: Phố huyện, đi từ đầu đê phía đông. Dãy nhà ống, phố lát gạch, cây bàng, cột đèn, chợ huyện có mái ngói
+  - Cô Hằng ở chợ huyện: ngày nào cũng mua nông sản, cá đúng giá, bán hạt giống đúng vụ và mọi đồ bếp
+  - Chú Hải ở hiệu đồ nghề: cuốc thép (800đ: đỡ 1 sức mỗi nhát), cuốc thép tốt (2.500đ: một nhát 2 ô); thùng tưới (thêm 12 gáo), thùng hoa sen (tưới 3 ô một lần); cần trúc (thanh câu rộng hơn), cần trúc vót kỹ (thêm 1 con mỗi ngày)
+- Khu mới: Nghĩa trang làng, đi từ cuối đường cánh đồng phía đông. Lũy tre, cây hoa đại, các ngôi mộ trong làng, am thờ, mộ bà
+  - Mộ bà: lần đầu ra thăm có lời khấn; mỗi ngày thắp hương một lần được thêm 10 sức; mồng một và ngày rằm mỗi tháng có bướm trắng bay về và nhớ lại một kỷ niệm với bà (12 kỷ niệm theo 12 tháng: gói bánh chưng, đi hội, nặn bánh trôi, mùa gặt, rượu nếp mồng năm, võng trưa hè, mưa ngâu, đèn ông sao, trà hoa cúc, cơm gạo mới, khoai nướng, tiễn ông Táo). Sổ tay mục Chuyện ghi lại
+  - Am thờ chúng sinh: giải thích lòng thương người không ai thờ cúng; rằm tháng Bảy và cuối năm có lời riêng
+  - Việc làng tháng Ba đổi thành "Tiết Thanh minh: tảo mộ bà" (nhổ cỏ, đắp đất, thắp hương) thay cho việc nghe cụ Đồ kể chuyện
+- Thời tiết: mưa phùn (tháng Chạp đến tháng Ba), mưa giông có chớp (mùa hạ), sương mù buổi sáng (mùa đông), lời báo buổi sáng và dòng thời tiết ở màn dưới
+- Mùa: cánh hoa đào bay tháng Giêng, tháng Hai; lá vàng rơi mùa thu; đêm hè có đom đóm
+- Ngày đêm: đêm tối hơn trước; trăng theo âm lịch, đêm rằm trời sáng xanh bạc, bóng trăng lấp lánh trên mặt sông và ao, báo "Trăng rằm lên rồi"; đèn phố huyện sáng ban đêm. Ánh đèn, ánh trăng, đom đóm không bị tối đi (màn trên tô màu theo giờ trong game thay cho phần cứng)
+- Mã lưu thêm kỷ niệm về bà và cấp đồ nghề ở cuối. Mã cũ vẫn nạp được (chưa có kỷ niệm, đồ nghề cấp đầu)
+- `test.sh` thêm khối phố huyện, nghĩa trang, đồ nghề, thời tiết, đêm trăng (ảnh 27, 60-78); bot pace cả năm có tảo mộ, thắp hương ngày rằm, mua đồ nghề: bot nhớ đủ 12/12 kỷ niệm về bà, mua đủ 6 món đồ nghề (5.100đ, xong khoảng ngày 88), việc làng 14/15 như trước, cá vẫn 13-14% tiền bán hàng, cả năm 6 giờ 27 phút. Vì tiêu tiền vào đồ nghề nên cuối năm bot mới ở nhà năm gian (còn 16.600-17.400đ nhưng hết thóc)
+- Máy DS (giả lập): khung nặng nhất 22,6 ms, đủ 30 khung/giây
 - Sửa lỗi từ lượt chơi thử trên melonDS:
   - Vừa sang Xóm làng, Chùa làng (và Nhà mình từ phía đông) thì nhân vật bị lũy tre che: chừa trống tre hai bên cổng, đứng lùi vào một ô
   - Mưa không còn rơi trong nhà

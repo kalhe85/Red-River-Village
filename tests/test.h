@@ -4,8 +4,8 @@ int plat_save(const char*s,int n){if(!hostSaveOn)return 0;memcpy(hostSav,s,n);ho
 int plat_load(char*s,int max){if(!hostSaveOn)return 0;int n=hostSavN<max?hostSavN:max;memcpy(s,hostSav,n);s[n]=0;return n;}
 #pragma once
 static void shot(const char*n){char f[99];sprintf(f,"build/shots/%s.ppm",n);FILE*o=fopen(f,"wb");fprintf(o,"P6 256 384 255\n");
-  for(int i=0;i<256*384;i++){int t=i<256*192;int c=t?fbTop[i]:fbBot[i-256*192];int p=palNow[c];int q[3]={p&31,p>>5&31,p>>10&31};int k=palNow[tintColor];int b[3]={k&31,k>>5&31,k>>10&31};
-    for(int j=0;j<3;j++){int v=q[j];if(t){v=(v*(16-tintAmt)+b[j]*tintAmt)/16;v=v*(16-fadeAmt)/16;}fputc(v<<3|v>>2,o);}}fclose(o);}
+  for(int i=0;i<256*384;i++){int t=i<256*192;int c=t?fbTop[i]:fbBot[i-256*192];int p=t?palTop[c]:palNow[c];int q[3]={p&31,p>>5&31,p>>10&31};int k=palNow[tintColor];int b[3]={k&31,k>>5&31,k>>10&31};
+    for(int j=0;j<3;j++){int v=q[j];if(t){v=v*(16-fadeAmt)/16;}fputc(v<<3|v>>2,o);}}fclose(o);}
 static void F(u32 k,int n){while(n--)game_frame(k,0,0);}
 static void P(u32 k){F(k,1);F(0,1);}
 static void touch(int x,int y){game_frame(K_TOUCH,x,y);F(0,1);}
@@ -22,8 +22,8 @@ static void travel(int z,int cx,int cy){
   go(cx,cy);}
 /* tới đứng sát người thứ i (thử dưới, trái, phải, trên) rồi quay mặt vào */
 static int near(int i){static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};
-  for(int t=0;t<4;t++){int x=(npc[i].x>>4)+ox[t],y=((npc[i].y-2)>>4)+oy[t];travel(npc[i].z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(facing()==i)return 1;}
-  printf("khong toi duoc %s\n",ppl[i].name);return 0;}
+  for(int t=0;t<4;t++){int x=(npc[i].x>>4)+ox[t],y=((npc[i].y-2)>>4)+oy[t];travel(npc[i].z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(i<NPPL?facing()==i:iabs(npc[i].x-px-DX[dir]*14)<12&&iabs(npc[i].y-py-DY[dir]*12)<12)return 1;}
+  printf("khong toi duoc nguoi %d o %d,%d khu %d; dang o %d,%d khu %d\n",i,npc[i].x,npc[i].y,npc[i].z,px,py,zone);return 0;}
 static void toChief(void){travel(SPOT_CHIEF_Z,SPOT_CHIEF_X>>4,((SPOT_CHIEF_Y-2)>>4)+1);face(1);}
 static void sleep_(void){travel(Z_INSIDE,13,5);face(1);P(K_A);assert(mode==NIGHT);F(0,70);assert(mode==PLAY);}
 static void act(void){P(K_A);F(0,14);}
@@ -139,7 +139,7 @@ int main(void){
    newgame();mode=PLAY;S.quest=6;S.day=4;morning();assert(wcap()==12&&fishBar()==34&&emax()==100);
    S.xp[SK_FARM]=99;gainxp(SK_FARM,1);assert(sklv(SK_FARM)==1&&wcap()==18&&!strncmp(toast,"Trồng trọt lên cấp 1",22));
    travel(Z_FARM,10,9);face(3);tool=1;act();assert(S.water==18);
-   S.xp[SK_FARM]=skNeed[4];travel(Z_FARM,3,14);face(1);tool=0;S.p[0].st=0;S.energy=50;act();assert(S.energy==48);tool=3+DO;S.seed[DO]=1;act();tool=1;int w=S.water;act();assert(S.energy==47&&S.water==w-1);
+   S.xp[SK_FARM]=skNeed[4];travel(Z_FARM,3,14);face(1);tool=0;S.p[0].st=0;S.energy=50;rain=0;act();assert(S.energy==48);tool=3+DO;S.seed[DO]=1;act();tool=1;int w=S.water;act();assert(S.energy==47&&S.water==w-1);
    S.xp[SK_FISH]=skNeed[5];assert(fishBar()==46);fishToday=4;travel(Z_FARM,14,13);face(0);tool=2;P(K_A);assert(mode==FISH);mode=PLAY;fishToday=5;P(K_A);assert(mode==PLAY);
    S.xp[SK_COOK]=skNeed[2];S.item[RAU]=1;travel(Z_INSIDE,1,5);face(1);P(K_A);sel=D_RAU;int t0=tmin;P(K_A);assert(tmin==t0+5);P(K_B);
    S.xp[SK_COOK]=skNeed[4];assert(dishEat(D_CHUNG)==dish[D_CHUNG].eat*14/10);
@@ -171,6 +171,7 @@ int main(void){
       if(S.vst){if(v->type==VG_GIVE)S.item[v->a]=v->need;
         if(v->type==VG_PLANT)for(int i=v->a==RICE?NG:0,n=0;n<v->need;i++){S.p[i].st=2;S.p[i].crop=v->a;S.p[i].age=0;n++;}
         if(v->type==VG_DIKE){travel(Z_DIKE,20,13);face(1);tool=0;act();F(0,20);if(S.vprog==1)shot("26_dap_de");}
+        if(v->type==VG_GRAVE&&!vready(k)){for(int j=0;j<3;j++){travel(Z_NGHIA,22,11);face(1);tool=0;act();if(mode==DLG){fits(dlgAll,224,4);skip();mode=PLAY;}}if(S.vprog==3){F(0,30);shot("27_tao_mo");}}
         if(v->type==VG_RELEASE){S.item[v->a]=1;travel(Z_FARM,14,13);face(0);tool=1;act();if(mode==DLG){fits(dlgAll,224,4);skip();}continue;}
         if(v->type==VG_NIGHT)tmin=d==v->e?1100:600;}
       if(v->type==VG_DIKE&&S.vst&&!vready(k))break;
@@ -245,6 +246,33 @@ int main(void){
    travel(Z_VILLAGE,53,20);for(int t=0;t<200&&zone!=Z_PAGODA;t++)F(K_RIGHT,1);F(0,40);shot("98_vao_chua");
    travel(Z_INSIDE,7,7);rain=1;F(0,2);shot("99_mua_trong_nha");rain=0;
    puts("loi choi thu ok");}
+  {/* phố huyện, nghĩa trang, đồ nghề, thời tiết, đêm trăng */
+   newgame();mode=PLAY;S.quest=6;S.day=4;morning();rain=0;wx=0;S.money=9000;
+   travel(Z_TOWN,12,15);assert(zone==Z_TOWN);F(0,20);shot("60_pho_huyen");
+   assert(near(N_SAT));P(K_A);skip();assert(mode==SHOP&&shopMkt==3&&shopTab==0);F(0,AGUARD);F(0,2);shot("61_do_nghe");
+   int m=S.money;sel=1;P(K_A);assert(S.tlv[1]==1&&S.money==m-tlCost[0]&&wcap()==24);P(K_A);assert(S.tlv[1]==2&&S.money==m-tlCost[0]-tlCost[1]);P(K_A);assert(S.tlv[1]==2&&S.money==m-tlCost[0]-tlCost[1]);
+   P(K_R);assert(shopTab==0);P(K_B);mode=PLAY;
+   assert(near(N_HANG));P(K_A);skip();assert(mode==SHOP&&shopMkt==2);F(0,AGUARD);F(0,2);shot("62_cho_huyen");P(K_B);mode=PLAY;
+   S.tlv[2]=2;assert(fishBar()==34+6);
+   for(int k=0;k<3;k++)for(int l=0;l<3;l++)assert(textw(tlName[k][l])<100);for(int k=0;k<3;k++)for(int l=0;l<2;l++)assert(textw(tlPerk[k][l])<236);
+   /* nghĩa trang: lần đầu ra mộ bà, kỷ niệm mồng một, am thờ */
+   for(int k=0;k<12;k++){sbeg();sadd(GRAVE_BUTTER);sadd("|");sadd(bamem[k].text);sadd("|(Sổ tay, mục Chuyện: “");sadd(bamem[k].title);sadd("”)");fits(sb,224,4);assert(sl<1000);}
+   fits(GRAVE_FIRST,224,4);fits(AM_TEXT,224,4);fits(AM_RAM7,224,4);fits(AM_TET,224,4);for(int k=0;k<4;k++){assert(textw(graveLine[k])<500);fits(graveLine[k],224,3);fits(incLine[k],224,3);}
+   S.day=10;morning();rain=0;wx=0;assert(ngay==1);travel(Z_NGHIA,22,11);face(1);S.energy=50;P(K_A);assert(mode==DLG&&(S.bamem>>12&1)&&S.energy==60);F(0,60);shot("63_mo_ba");skip();mode=PLAY;
+   P(K_A);F(0,2);assert(mode==DLG&&(S.bamem>>1&1));F(0,90);shot("64_nho_ba");skip();mode=PLAY;F(0,30);shot("65_buom_trang");
+   P(K_A);assert(mode==PLAY);P(K_A);assert(mode==PLAY&&S.energy==60);   /* mỗi ngày thắp hương một lần */
+   travel(Z_NGHIA,4,12);face(1);P(K_A);assert(mode==DLG);skip();mode=PLAY;
+   bookTab=1;openBook();sel=NPPL*5+1;F(0,2);shot("66_so_tay_ba");P(K_A);assert(mode==DLG);skip();sel=NPPL*5;P(K_A);assert(mode==BOOK);mode=PLAY;
+   {typeof(S) sv=S;mkcode();assert(loadcode());assert(S.bamem==sv.bamem&&S.tlv[0]==sv.tlv[0]&&S.tlv[1]==2&&S.tlv[2]==2);mode=PLAY;}
+   /* thời tiết theo mùa, ngày đêm, đêm trăng */
+   static const struct{int day,rain,tm,z,x,y;const char*n;}W[]={{12,1,600,Z_FARM,8,12,"70_mua_phun"},{54,1,700,Z_FIELD,20,12,"71_mua_giong"},{102,0,400,Z_FIELD,20,12,"72_suong_som"},
+     {80,0,800,Z_VILLAGE,30,19,"73_la_thu"},{3,0,800,Z_FARM,8,12,"74_hoa_dao"},{45,0,1180,Z_FARM,8,12,"75_dom_dom"},{75,0,1200,Z_DIKE,30,9,"76_trang_ram"},{71,0,1200,Z_DIKE,30,9,"77_dem_khong_trang"},{55,0,1200,Z_TOWN,28,15,"78_pho_dem"}};
+   for(int i=0;i<(int)(sizeof W/sizeof W[0]);i++){S.day=W[i].day;morning();rain=W[i].rain;setWx();toastT=0;travel(W[i].z,W[i].x,W[i].y);tmin=W[i].tm;ttick=0;
+     for(int f=0;f<400&&!flashT&&wx==3;f++)F(0,1);F(0,wx==3?1:3);toastT=0;F(0,1);shot(W[i].n);printf("%s: ngay %d thang %d, thoi tiet %d, trang %d\n",W[i].n,ngay,month,wx,moonLv());}
+   S.day=75;setday();assert(ngay==15&&moonLv()==4);S.day=70;setday();assert(ngay==1&&moonLv()==0);
+   S.day=75;morning();rain=0;travel(Z_DIKE,30,9);tmin=1100;ttick=119;mode=PLAY;F(0,1);assert(tmin==1110&&!strncmp(toast,"Trăng rằm",11));
+   for(int k=0;k<5;k++)assert(textw(wxName[k])+textw("Mùa xuân · ")<200);
+   puts("pho huyen, nghia trang, thoi tiet ok");}
   {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
    hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);
    int d=S.day,m=S.money,hl=S.hlv,x0=S.xp[0],g=S.girl;game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("88_tieu_de_luu");

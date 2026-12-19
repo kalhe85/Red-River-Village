@@ -13,8 +13,8 @@ PN1=pnoise(32);PN2=pnoise(8);PN3=prng.rand(PER,PER);PNX=pnoise(8);PNY=pnoise(8);
 TUFT=[(prng.randint(2,PER-3),prng.randint(3,PER-2),['G0','G0','G4'][prng.randint(3)]) for _ in range(70)]
 FLOW=[(prng.randint(2,PER-3),prng.randint(3,PER-3),['Z0','Z1','P3'][prng.randint(3)]) for _ in range(7)]
 def per(a,H,W): return np.tile(a,(H//PER+1,W//PER+1))[:H,:W]
-BASE={'D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
-SOLIDCH='~wq#DWcBVZSACJHXYLM'
+BASE={'G':'g','R':'g','I':'g','D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
+SOLIDCH='~wq#DWcBVZSACJHXYLMGRI'
 ZONES=[];SPOTS={}
 class Zone:
     def __init__(s,key,name,w,h,fill='g'):
@@ -354,9 +354,10 @@ for x in range(0,60,4):
     if not(9<=x<=16 or 41<=x<=48): K.o('BAMBOO%d'%(x//4%2),x*16+8,21*16+10)
 K.warp(12,21,13,21,'FARM',19,1,0); K.warp(44,21,45,21,'VILLAGE',27,1,0)
 K.spot('BAY',29*16+8,6*16+12)
+K.warp(59,12,59,13,'TOWN',2,15,3)                                   # theo mặt đê lên phố huyện
 # Cánh đồng và đầm sen
 D=Zone('FIELD','Cánh đồng',56,40)
-D.rect('p',27,0,28,10); D.rect('o',2,10,53,37); D.rect('p',2,10,53,10)
+D.rect('p',27,0,28,10); D.rect('o',2,10,53,37); D.rect('p',2,10,55,10)
 for x0 in(3,15,40):
     for y0 in(12,22):
         D.rect('q',x0,y0,x0+9,y0+7)
@@ -365,9 +366,9 @@ for x in range(31,39,2):
     for y in range(13,32,3): D.deco.append(('lotus',x*16+8+(y%2)*6,y*16+8))
 D.o('GAO',22*16+8,6*16+12,(22,6,22,6)); D.o('MIEU',33*16+8,6*16+12,(33,6,33,6)); D.o('STRAW',8*16,7*16+8,(7,6,8,7))
 D.top_bamboo(1,gaps=[(26,29)])
-D.bamboo_edge(gaps=[(27,0,28,0)])
+D.bamboo_edge(gaps=[(27,0,28,0),(55,10,55,10)])
 D.rect('#',0,0,55,0); D.rect('p',27,0,28,1)
-D.warp(27,0,28,0,'VILLAGE',27,37,1)
+D.warp(27,0,28,0,'VILLAGE',27,37,1); D.warp(55,10,55,10,'NGHIA',2,13,3)   # bờ ruộng phía đông ra nghĩa trang làng
 D.spot('BUFF',20*16,9*16+8); D.spot('MAN',11*16+8,11*16+8); D.spot('MIT',30*16,17*16+8)
 # Chùa làng
 C=Zone('PAGODA','Chùa làng',40,30)
@@ -384,6 +385,39 @@ C.bamboo_edge(gaps=[(0,18,0,19)])
 C.rect('#',0,0,39,0)
 C.warp(0,18,0,19,'VILLAGE',53,20,2)
 C.spot('MONK',20*16,10*16+12)
+
+# Phố huyện: phố lát gạch, dãy nhà ống, chợ huyện họp hằng ngày, hiệu đồ nghề
+T=Zone('TOWN','Phố huyện',48,30)
+T.rect('#',0,0,47,0); T.rect('#',0,29,47,29); T.rect('#',47,0,47,29); T.rect('#',0,0,0,29)
+T.rect('x',0,14,46,16); T.rect('x',22,17,25,20); T.rect('m',6,21,41,27)
+for i,x in enumerate((3,10,17,30,37,43)):
+    T.o('SHOPH%d'%(i%3),x*16+16,13*16+10,(x,9,x+3,13))
+T.rect('x',2,7,45,8); T.rect('x',22,9,25,13)                                       # phố sau
+for i,x in enumerate(range(2,45,6)):
+    if not 19<=x<=26: T.o('SHOPH%d'%((i+1)%3),x*16+16,6*16+10,(x,2,x+3,6))
+T.o('BANGTREE',23*16+8,5*16+12,(23,5,23,5))
+T.o('MARKET',24*16,24*16+6,(19,20,29,24))
+for x in(2,44): T.o('BANGTREE',x*16+8,20*16+12,(x,20,x,20))
+for x in(4,43): T.o('BANGTREE',x*16+8,27*16+12,(x,27,x,27))
+for x in(11,20,28,36): T.o('LAMP',x*16+8,17*16+12,(x,17,x,17))
+for x in(9,14,33,38): T.o('STALL%d'%(x%3+1),x*16+8,(23 if x in(9,38) else 26)*16+6,(x-1,(22 if x in(9,38) else 25),x+1,(23 if x in(9,38) else 26)))
+T.rect('p',0,15,1,15)
+T.warp(0,14,0,16,'DIKE',57,12,2)
+T.spot('HANG',24*16+8,25*16+12); T.spot('SAT',11*16+8,14*16+12)
+# Nghĩa trang làng: ngoài cánh đồng, lũy tre, cây hoa đại, mộ bà, am thờ chúng sinh
+N=Zone('NGHIA','Nghĩa trang làng',36,26)
+N.rect('p',0,13,34,13); N.rect('p',17,4,18,22); N.rect('p',6,7,30,7); N.rect('p',6,19,30,19)
+N.o('MIEU',4*16+8,11*16+12,(4,11,4,11)); N.rect('I',4,11,4,11)            # am thờ ở lối vào
+N.o('GRAVEBA',22*16+8,10*16+14,(21,10,23,10)); N.rect('G',21,10,23,10)    # mộ bà
+graves=[(9,5),(12,5),(24,5),(27,5),(30,5),(9,10),(12,10),(27,10),(30,10),(9,16),(12,16),(22,16),(25,16),(28,16),(31,16),(9,22),(13,22),(23,22),(27,22)]
+for i,(x,y) in enumerate(graves):
+    N.o('GRAVE%d'%((x*3+y)%2),x*16+8,y*16+14,(x,y,x,y)); N.rect('R',x,y,x,y)
+for x,y in((15,9),(20,16),(33,12),(7,16),(15,21),(32,21)): N.o('HOADAI',x*16+8,y*16+12,(x,y,x,y))
+N.top_bamboo(1)
+N.bamboo_edge(gaps=[(0,13,0,13)])
+N.rect('#',0,0,35,0)
+N.warp(0,13,0,13,'FIELD',53,10,2)
+N.spot('GRAVEBA',22*16+8,11*16+12); N.spot('AM',4*16+8,12*16+12)
 # Trong nhà: nhà ba gian. Gian trái là bếp, gian giữa thờ tổ tiên, gian phải có giường
 Q=Zone('INSIDE','Trong nhà',16,12,'f')
 Q.rect('V',0,0,15,2); Q.rect('V',0,0,0,11); Q.rect('V',15,0,15,11); Q.rect('V',0,11,15,11); Q.rect('f',7,11,8,11)
@@ -412,14 +446,14 @@ for z in ZONES:
     z.M=M; z.idx=idx; z.sol=sol
 print('o 16x16 khac nhau:',len(TILEB),'=',len(TILEB)*256//1024,'KB')
 # bản đồ nhỏ cho màn dưới
-COL={'X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
-BIG={'HOUSE':'R3','HOUSE0':'S2','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
+COL={'G':'L3','R':'L1','I':'R2','X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
+BIG={'SHOPH0':'R3','SHOPH1':'R3','SHOPH2':'R3','MARKET':'R2','HOUSE':'R3','HOUSE0':'S2','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
 for z in ZONES:
     s=max(1,min(120//z.w,90//z.h)); a=np.zeros((z.h*s,z.w*s),np.uint8)
     for y in range(z.h):
         for x in range(z.w): a[y*s:y*s+s,x*s:x*s+s]=ci(COL[z.T[y][x]])
     for sp,x,y in z.obj:
-        if sp.startswith('BAMBOO') or sp in('CAU','BANANA','BANYAN','GAO'):
+        if sp.startswith('BAMBOO') or sp in('CAU','BANANA','BANYAN','GAO','BANGTREE','HOADAI'):
             a[max(0,y*s//16-s):y*s//16,max(0,x*s//16-1):x*s//16+1]=ci('F1' if sp!='GAO' else 'E2')
     for x0,y0,x1,y1 in z.solid:
         pass
