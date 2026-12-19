@@ -34,6 +34,18 @@ int main(void){
   /* chơi qua cốt truyện */
   newgame();mode=PLAY;S.quest=5;S.money=1500;S.day=44;morning();S.trau=1;for(int i=0;i<NP;i++){S.p[i].st=2;S.p[i].crop=i<NG?(i%6)+1:0;S.p[i].age=i<NG?crop[S.p[i].crop].days-(i/6==0?0:i/6*2-1):i%13;}F(0,9);go(6,18);F(0,3);shot("20_he");go(7,20);F(0,3);shot("21_lua");
   go(31,10);face(1);P(K_A);F(0,5);skip();P(K_A);skip();printf("quest %d\n",S.quest);F(0,3);shot("22_hoi");S.day=74;morning();F(0,9);go(20,14);F(0,3);shot("23_thu");
+  /* tự đi khi bé Tí đứng chắn: dựng lại lỗi bot pace gặp (đi từ cầu ao ra chợ phiên, bé Tí đứng giữa đường) */
+  newgame();mode=PLAY;S.day=1;morning();assert(market());go(14,13);npc[N_TI].x=351;npc[N_TI].y=259;npc[N_TI].mv=0;npc[N_TI].t=300;
+  go(31,16);printf("ra cho: o %d,%d\n",px>>4,(py-2)>>4);assert((px>>4)==31&&((py-2)>>4)==16);
+  /* chạm bản đồ ngẫu nhiên, có dân làng đi lại: ô nào đi tới được thì phải tới nơi */
+  {static u8 ok[MAPH][MAPW];static s16 q[MAPW*MAPH];int tries=0,miss=0;
+   for(int r=0;r<200;r++){if(r%40==0){S.day=rn(120);morning();}
+    int gx=rn(MAPW),gy=rn(MAPH),a=0,b=0;memset(ok,0,sizeof ok);ok[(py-2)>>4][px>>4]=1;q[b++]=((py-2)>>4)*MAPW+(px>>4);
+    while(a<b){int c=q[a++],x=c%MAPW,y=c/MAPW;for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||ok[ny][nx]||solidAt(nx*16+8,ny*16+8))continue;ok[ny][nx]=1;q[b++]=ny*MAPW+nx;}}
+    int busy=0;for(int i=0;i<9;i++)if(npcOn(i)&&npc[i].kind!=2&&iabs(gx*16+8-npc[i].x)<16&&iabs(gy*16+10-npc[i].y)<12)busy=1;  /* đích có người đứng thì chỉ cần tới sát */
+    if(!ok[gy][gx]||busy)continue;tries++;go(gx,gy);if((px>>4)!=gx||((py-2)>>4)!=gy){miss++;printf("tu di ket: toi %d,%d nhung dung o %d,%d\n",gx,gy,px>>4,(py-2)>>4);}
+    tmin=600;S.energy=100;}
+   printf("tu di: %d lan, ket %d\n",tries,miss);assert(!miss);}
   /* phá phách: bấm ngẫu nhiên lâu */
   newgame();mode=PLAY;u32 k=0;for(int i=0;i<60000;i++){if(!rn(6))k=rnd()&0x1FFF&rnd()&~K_START;game_frame(k,rn(256),rn(192));assert(px>0&&py>0&&px<640&&py<480&&S.energy>=0&&S.energy<=100&&S.money>=0);if(solidAt(px,py)&&!(market()&&(py>>4)==15)){printf("ket tuong %d %d\n",px,py);return 1;}}
   printf("ngau nhien ok, ngay %d\n",S.day);return 0;}

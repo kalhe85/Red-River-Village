@@ -29,13 +29,12 @@ Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow n
 
 ## Việc cho 0.2
 
-Ba lỗi bot đã tìm ra (`tests/pace.c`):
+Đã xong (xem CHANGELOG):
 
-1. Câu cá lời quá nhiều: câu mỗi ngày thì cá chiếm khoảng 88% tiền bán hàng.
-2. Cốt truyện xong sau 13 ngày trong game (bot mất 13-39 phút), chưa qua hết mùa xuân.
-3. Chạm bản đồ để tự đi có lúc kẹt giữa đường. Chưa rõ nguyên nhân, nghi do bé Tí đứng chắn (xem `route`, `blocked`).
+1. Câu cá lời quá nhiều: giới hạn 3 con mỗi ngày (`FISHMAX`) và giảm giá cá. Bot câu mỗi ngày: cá còn 35-39% tiền bán hàng.
+2. Tự đi bị kẹt: nguyên nhân là bé Tí (và cô Lụa ngày chợ) đứng chắn, cách tìm đường không tính tới. Đã sửa trong `route1`, `edgeHit`, `tiYield`; kiểm thử trong `tests/test.h`.
 
-Nội dung đã đề xuất, chờ chủ dự án chốt thứ tự: thân thiết với dân làng, nuôi gà vịt, nấu ăn, việc làng trải đủ một năm. Mục tiêu 8-12 giờ chơi.
+Còn lại: cốt truyện xong sau 13 ngày trong game. Chủ dự án đã chốt (2026-12-19): làm đủ cả năm âm lịch, mục tiêu 8-12 giờ chơi, gồm thân thiết với dân làng, nuôi gà vịt, nấu ăn, việc làng, hội làng; lồng phong tục làng quê đồng bằng Bắc Bộ để trẻ em hiểu thêm văn hóa Việt Nam. Bước tiếp: lập kế hoạch nội dung theo từng tháng âm lịch, chờ chủ dự án duyệt rồi mới làm. Thêm dữ liệu vào mã lưu thì phải giữ mã cũ dùng được hoặc ghi rõ trong CHANGELOG.
 
 ## Nhạc và hình mới
 

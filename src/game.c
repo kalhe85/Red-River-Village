@@ -75,7 +75,8 @@ static const struct{const char*name,*prod,*months;u8 days,regrow,yield;u16 seaso
  {"Hạt cà","Cà pháo","tháng 2–5",7,3,1,M(2)|M(3)|M(4)|M(5),14,14,SP_S_CA,SP_P_CA,SP_CA0},
  {"Hạt ngô","Ngô","tháng 2–4, 8–9",8,0,2,M(2)|M(3)|M(4)|M(8)|M(9),14,20,SP_S_NGO,SP_P_NGO,SP_NGO0},
  {"Hạt su hào","Su hào","tháng 9–12",6,0,1,M(9)|M(10)|M(11)|M(12),12,30,SP_S_SUHAO,SP_P_SUHAO,SP_SUHAO0}};
-static const struct{const char*n;u8 sell,icon,eat;}fishd[4]={{"Cá rô",12,SP_P_RO,14},{"Cá chép",28,SP_P_CHEP,24},{"Cá trê",38,SP_P_TRE,28},{"Cá trắm",65,SP_P_TRAM,40}};
+static const struct{const char*n;u8 sell,icon,eat;}fishd[4]={{"Cá rô",6,SP_P_RO,14},{"Cá chép",12,SP_P_CHEP,24},{"Cá trê",18,SP_P_TRE,28},{"Cá trắm",30,SP_P_TRAM,40}};
+enum{FISHMAX=3};  /* mỗi ngày ao chỉ cho câu chừng ấy con, để câu cá là nghề phụ */
 static const u8 eatv[NC]={6,10,18,8,6,14,12};
 static const char*itname(int i){return i<NC?crop[i].prod:fishd[i-NC].n;}
 static int iticon(int i){return i<NC?crop[i].icon:fishd[i-NC].icon;}
@@ -95,7 +96,7 @@ static const struct{u8 d,m;const char*n,*t;}fest[]={
 enum{G0X=3,G0Y=13,GW=6,GH=4,P0X=3,P0Y=21,PW=8,PH=5,NG=GW*GH,NP=NG+PW*PH};
 typedef struct{u8 st,crop,age,wet;}Plot;     /* st:0 trống 1 đã cuốc 2 có cây */
 static struct{int day,money,energy,water,quest,sown,trau,giftDay;u8 seed[NC],item[NI];Plot p[NP];}S;
-static int dayi,month,year,seas,ngay,rain,tmin,ttick,mult=10; 
+static int dayi,month,year,seas,ngay,rain,tmin,ttick,mult=10; static int fishToday;
 enum{TITLE,PLAY,DLG,SHOP,BAG,FISH,NIGHT,PAUSE,CODE,ENTRY,HELP};
 static int mode,sel,top_,tool; static int px,py,dir,walk,moving,autoN; static u8 autoP[300];
 static int actT,camx,camy,toastT; static char toast[96];
@@ -118,7 +119,7 @@ static int plotAt(int cx,int cy){
 static void dialog(const char*n,const char*t,int next){dlgName=n;int i=0;for(;t[i]&&i<259;i++)dlgBuf[i]=t[i];dlgBuf[i]=0;dlgText=dlgBuf;dlgPos=0;dlgLen=0;int c;for(const char*s=dlgBuf;*s;){s=u8dec(s,&c);if(c!=' '&&c!='\n')dlgLen++;}dlgNext=next;mode=DLG;sfx(SFX_TALK);}
 static void nset(int i,int sp,int x,int y,int kind){npc[i]=(Npc){sp,x,y,0,kind,x,y,30+i*13,0,0};}
 static void morning(void){
-  setday(); tmin=360;ttick=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
+  setday(); tmin=360;ttick=0;fishToday=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
   if(rain)for(int i=0;i<NG;i++)if(S.p[i].st)S.p[i].wet=1;
   px=92+0;py=152;dir=0;autoN=0;actT=0;
   nset(N_CHIEF,SP_CHIEF_D0,500,160,0);nset(N_BACA,SP_BACA_D0,372,170,0);nset(N_LUA,SP_LUA_D0,496,276,0);nset(N_CUDO,SP_CUDO_D0,408,140,0);
@@ -204,19 +205,28 @@ static int blocked(int x,int y){
   for(int i=0;i<9;i++)if(npcOn(i)&&npc[i].kind!=2){int dx=iabs(npc[i].x-x),dy=iabs(npc[i].y-y);if(dx<11&&dy<8&&(dx<iabs(npc[i].x-px)||dy<iabs(npc[i].y-py)))return 1;}
   return 0;}
 static const s8 DX[4]={0,0,-1,1},DY[4]={1,-1,0,0};  /* 0 xuống 1 lên 2 trái 3 phải */
-static void route(int gx,int gy){
+static int agx,agy,goalX,goalY,autoStall;
+/* đi từ giữa ô (x,y) sang ô kề theo hướng k có đụng người không: dò từng điểm, cùng luật với blocked().
+   avoid=0 chỉ tính người đứng yên; avoid=1 tính cả bé Tí */
+static int edgeHit(int x,int y,int k,int avoid){
+  for(int i=0;i<9;i++){Npc*n=&npc[i];if(!npcOn(i)||n->kind==2||(n->kind==1&&!avoid))continue;
+    if(iabs(n->x-x-DX[k]*8)>30||iabs(n->y-y-DY[k]*8)>30)continue;
+    int pdx=iabs(n->x-x),pdy=iabs(n->y-y);
+    for(int t=1;t<=16;t++){int dx=iabs(n->x-x-DX[k]*t),dy=iabs(n->y-y-DY[k]*t);if(dx<12&&dy<9&&(dx<pdx||dy<pdy))return 1;pdx=dx;pdy=dy;}}
+  return 0;}
+/* tìm đường theo ô. Trả về khoảng cách còn thiếu tới đích (0 là tới được) */
+static int route1(int gx,int gy,int avoid){
   static u8 from[MAPH][MAPW];static s16 q[MAPW*MAPH];int a=0,b=0,sx=px>>4,sy=(py-2)>>4;autoN=0;
-  if(gx<0||gy<0||gx>=MAPW||gy>=MAPH)return;
+  if(gx<0||gy<0||gx>=MAPW||gy>=MAPH)return 0;
   for(int y=0;y<MAPH;y++)for(int x=0;x<MAPW;x++)from[y][x]=9;
-  for(int i=0;i<9;i++)if(!npc[i].kind&&npcOn(i))from[(npc[i].y-2)>>4][npc[i].x>>4]=7;
   from[sy][sx]=8;q[b++]=sy*MAPW+sx;int best=sy*MAPW+sx,bd=999;
   while(a<b){int c=q[a++],x=c%MAPW,y=c/MAPW,d=iabs(x-gx)+iabs(y-gy);if(d<bd){bd=d;best=c;if(!d)break;}
-    for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||from[ny][nx]!=9||solidAt(nx*16+8,ny*16+8))continue;from[ny][nx]=k;q[b++]=ny*MAPW+nx;}}
+    for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||from[ny][nx]!=9||solidAt(nx*16+8,ny*16+8)||edgeHit(x*16+8,y*16+10,k,avoid))continue;from[ny][nx]=k;q[b++]=ny*MAPW+nx;}}
   int c=best,n=0;static u8 t[300];while(n<300){int k=from[c/MAPW][c%MAPW];if(k>3)break;t[n++]=k;c-=DY[k]*MAPW+DX[k];}
-  for(int i=0;i<n;i++)autoP[i]=t[i];autoN=n;
-  if(n){static int _;(void)_;}
+  for(int i=0;i<n;i++)autoP[i]=t[i];autoN=n;return bd;
 }
-static int agx,agy;
+/* tự đi từ ô đang đứng: ưu tiên đường tránh bé Tí; nếu không có thì đi đường thường và chờ bé Tí tránh ra */
+static void route(int gx,int gy){agx=(px>>4)*16+8;agy=((py-2)>>4)*16+10;goalX=gx;goalY=gy;if(route1(gx,gy,1))route1(gx,gy,0);}
 static void target(int*cx,int*cy){int x=px+DX[dir]*13,y=py-4+DY[dir]*12;*cx=x>>4;*cy=y>>4;}
 static int use(int c){if(S.energy<c){say_("Mệt quá! Ăn gì đó (X) hoặc về nhà ngủ.");sfx(SFX_BAD);return 0;}S.energy-=c;botDirty=1;return 1;}
 static int nslots(void){return 3+NC;}
@@ -247,7 +257,8 @@ static void action(void){
     if(!S.water){say_("Hết nước! Ra giếng hoặc ao múc thêm.");sfx(SFX_BAD);return;} if(!use(1))return;
     S.p[i].wet=1;S.water--;sfx(SFX_WATER);actT=10;
   }else if(tool==2){
-    if(t!='w'&&t!='~'){say_("Ra cầu ao mới câu được cá.");return;} if(!use(4))return;
+    if(t!='w'&&t!='~'){say_("Ra cầu ao mới câu được cá.");return;}
+    if(fishToday>=FISHMAX){say_("Cá trong ao no mồi rồi, mai hẵng câu tiếp.");return;} if(!use(4))return;
     mode=FISH;fishSt=0;fishT=40+rn(90);floX=cx*16+8;floY=cy*16+8;if(dir!=1)floY+=DY[dir]*8;floX+=DX[dir]*10;sfx(SFX_SPLASH);
   }else{
     int c=tool-3;if(i<0){say_("Gieo xuống ô đất đã cuốc nhé.");return;}
@@ -263,8 +274,14 @@ static void moveNpcs(void){
   for(int i=0;i<9;i++){Npc*n=&npc[i];if(!n->kind)continue;
     if(--n->t<=0){n->mv=rn(3)?0:1;n->dir=rn(4);if(i==N_BUFF)n->dir=2+rn(2);n->t=20+rn(60);}
     if(n->mv&&(frame&1)){int nx=n->x+DX[n->dir],ny=n->y+DY[n->dir];int R=i==N_TI?60:i==N_BUFF?40:26;
-      if(iabs(nx-n->hx)>R||iabs(ny-n->hy)>(i==N_BUFF?4:R/2)||solidAt(nx-6,ny)||solidAt(nx+6,ny)||plotAt(nx>>4,ny>>4)>=0||(n->kind==1&&iabs(nx-px)<12&&iabs(ny-py)<9)){n->mv=0;}else{n->x=nx;n->y=ny;}}
+      if(iabs(nx-n->hx)>R||iabs(ny-n->hy)>(i==N_BUFF?4:R/2)||solidAt(nx-6,ny)||solidAt(nx+6,ny)||plotAt(nx>>4,ny>>4)>=0||(n->kind==1&&iabs(nx-px)<12&&iabs(ny-py)<9&&(iabs(nx-px)<iabs(n->x-px)||iabs(ny-py)<iabs(n->y-py))) /* bé Tí không đi vào người chơi, nhưng được đi ra xa */){n->mv=0;}else{n->x=nx;n->y=ny;}}
   }}
+/* bé Tí đứng chắn lối thì bước tránh: sang ngang nếu còn chỗ, không thì đi tiếp ra xa người chơi */
+static int tiFree(Npc*n,int d){for(int t=1;t<=14;t++){int nx=n->x+DX[d]*t,ny=n->y+DY[d]*t;
+  if(iabs(nx-n->hx)>60||iabs(ny-n->hy)>30||solidAt(nx-6,ny)||solidAt(nx+6,ny)||plotAt(nx>>4,ny>>4)>=0)return 0;}return 1;}
+static void tiYield(void){Npc*n=&npc[N_TI];if(iabs(n->x-px)>=24||iabs(n->y-py)>=20)return;
+  int side=dir<2?(n->x<px?2:3):(n->y<py?1:0),ahead=dir<2?(n->y<py?1:0):(n->x<px?2:3);
+  n->dir=tiFree(n,side)?side:tiFree(n,ahead)?ahead:side;n->mv=1;n->t=50;}
 static void play(void){
   /* thời gian: 10 phút game mỗi 4 giây */
   if(++ttick>=120){ttick=0;tmin+=10;botDirty=1;if(tmin==1260)say_("Khuya rồi, về nhà ngủ thôi!");if(tmin>=1320){mode=NIGHT;nightT=0;nightKind=1;return;}}
@@ -276,8 +293,14 @@ static void play(void){
   if(d>=0||v>=0)autoN=0;
   if(autoN){int k=autoP[autoN-1];d=-1;v=-1;int gx=agx+DX[k]*16,gy=agy+DY[k]*16;
     int ex=gx-px,ey=gy-py;sp=3;
-    if(iabs(ex)>=2||iabs(ey)>=2){int s=sp;if(iabs(ex)>=2){dir=ex<0?2:3;if(iabs(ex)<s)s=iabs(ex);}else{dir=ey<0?1:0;if(iabs(ey)<s)s=iabs(ey);}
-      int nx=px+DX[dir]*s,ny=py+DY[dir]*s;if(blocked(nx,ny)){static int st;if(++st>20){autoN=0;st=0;}px=px;}else{px=nx;py=ny;}moving=1;walk++;}
+    if(iabs(ex)>=2||iabs(ey)>=2){int ok=0,hx=iabs(ex)>=2;
+      /* thử đi theo trục chính; bị chắn thì thử nhích theo trục kia (khỏi đâm vào người đứng cạnh) */
+      for(int tr=0;tr<2&&!ok;tr++){int h=tr?!hx:hx,e=h?ex:ey;if(!e)continue;int s=iabs(e)<sp?iabs(e):sp,dd=h?(e<0?2:3):(e<0?1:0);if(!tr)dir=dd;
+        int nx=px+DX[dd]*s,ny=py+DY[dd]*s;if(!blocked(nx,ny)){px=nx;py=ny;dir=dd;ok=1;}}
+      if(ok)autoStall=0; /* bị chắn (thường là bé Tí): tìm đường vòng, chờ một lúc rồi mới thôi */
+      else{++autoStall;if(autoStall==8||autoStall==45||autoStall==82||autoStall==120)route(goalX,goalY);else if(autoStall>150)autoN=0;
+        if(autoStall==16)tiYield();}
+      moving=1;walk++;}
     else{agx=gx;agy=gy;autoN--;}
   }else if(d>=0||v>=0){
     if(d>=0)dir=d;else dir=v; if(d>=0&&v>=0)sp=sp==3?2:(frame&1)+1;
@@ -291,7 +314,7 @@ static void play(void){
   else if(down&K_X){mode=BAG;sel=0;botDirty=1;sfx(SFX_MOVE);}else if(down&K_START){mode=PAUSE;sel=0;botDirty=1;sfx(SFX_MOVE);}else if(down&K_SELECT){mode=HELP;botDirty=1;}
   if(down&K_TOUCH){
     if(ty>=146&&tx>=8&&tx<248){int i=(tx-8)/24;if(i<nslots()){if(i>2&&!S.seed[i-3])say_("Chưa có giống này.");else{tool=i;sfx(SFX_MOVE);}botDirty=1;}}
-    else if(tx>=8&&tx<128&&ty>=50&&ty<140){agx=(px>>4)*16+8;agy=((py-2)>>4)*16+10;route((tx-8)/3,(ty-50)/3);sfx(SFX_MOVE);}
+    else if(tx>=8&&tx<128&&ty>=50&&ty<140){autoStall=0;route((tx-8)/3,(ty-50)/3);sfx(SFX_MOVE);}
     else if(tx>=132&&ty>=122&&ty<142){mode=BAG;sel=0;botDirty=1;sfx(SFX_MOVE);}
   }
 }
@@ -334,7 +357,7 @@ static void fishing(void){
     if(rn(22)==0)fishV=(rn(2)?1:-1)*(s/2+rn(s)); fishPos+=fishV;if(fishPos<0)fishPos=0,fishV=s;if(fishPos>(102<<4))fishPos=102<<4,fishV=-s;
     barV+=(held&(K_A|K_TOUCH))?-4:4;if(barV>40)barV=40;if(barV<-40)barV=-40;barPos+=barV;if(barPos<0)barPos=0,barV=0;if(barPos>(82<<4))barPos=82<<4,barV=-barV/3;
     int f=(fishPos>>4)+5,b=barPos>>4;if(f>=b-2&&f<=b+32)fishGot+=2;else fishGot-=2;
-    if(fishGot>=240){mode=PLAY;addi(&S.item[NC+fishKind],1);sbeg();sadd("Câu được ");sadd(fishd[fishKind].n);sadd("!");say_(sb);sfx(SFX_WIN);botDirty=1;}
+    if(fishGot>=240){mode=PLAY;fishToday++;addi(&S.item[NC+fishKind],1);sbeg();sadd("Câu được ");sadd(fishd[fishKind].n);sadd("!");say_(sb);sfx(SFX_WIN);botDirty=1;}
     else if(fishGot<=0){mode=PLAY;say_("Đứt cước, cá thoát mất!");sfx(SFX_BAD);}
   }
 }

@@ -15,7 +15,7 @@ static void water_(void){for(int i=0;i<NG;i++)if(S.p[i].st==2&&!S.p[i].wet&&S.p[
 static void reap(void){for(int i=0;i<NP;i++)if(S.p[i].st==2&&S.p[i].age>=crop[S.p[i].crop].days){toPlot(i);act();}}
 static void sow(int c,int n){for(int i=c==RICE?NG:0;i<(c==RICE?NP:NG)&&n&&S.seed[c]&&inseason(c);i++)if(S.p[i].st<2&&S.energy>8){toPlot(i);if(!S.p[i].st){tool=0;act();}tool=3+c;act();n--;}}
 static void chief(void){int q=S.quest;go(31,10);face(1);P(K_A);if(mode==DLG)skip();if(S.quest!=q)mins(qtext[q]);}
-static void fish_(int until){go(14,13);face(0);tool=2;while(S.energy>=4&&tmin<until&&mode==PLAY){P(K_A);int n=0,b=fishc();while(mode==FISH&&n++<3000){if(fishSt<2){if(fishSt==1)F(0,9),P(K_A);else F(0,1);}else{int f=(fishPos>>4)+5,bb=(barPos>>4)+15+barV/2;F(f<bb?K_A:0,1);}}caught+=fishc()>b;}}
+static void fish_(int until){go(14,13);face(0);tool=2;while(S.energy>=4&&tmin<until&&mode==PLAY&&fishToday<FISHMAX){P(K_A);int n=0,b=fishc();while(mode==FISH&&n++<3000){if(fishSt<2){if(fishSt==1)F(0,9),P(K_A);else F(0,1);}else{int f=(fishPos>>4)+5,bb=(barPos>>4)+15+barV/2;F(f<bb?K_A:0,1);}}caught+=fishc()>b;}}
 static void sell(int keepFish){go(market()?31:23,market()?16:10);if(market())face(1);else{go(23,11);face(1);}P(K_A);if(mode==DLG)skip();if(mode!=SHOP){printf("ban hut %d %d\n",px,py);return;}
   shopTab=1;for(sel=0;sel<NI;sel++){int keep=sel==DO&&S.quest<=2?4:sel==RICE&&S.quest<=4?12:0;while(S.item[sel]>keep&&!(sel>=NC&&fishc()<=keepFish)){int m=S.money;buysell(1);if(sel<NC)cropSold+=S.money-m;else fishSold+=S.money-m;}}F(0,30);
   shopTab=0;if(S.quest<6){int b=month<4?DO:month==4?NGO:RAU;int free_=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;for(sel=b;inseason(b)&&S.seed[b]<free_&&S.money>=crop[b].cost;)buysell(1);}P(K_B);mode=PLAY;}
@@ -27,5 +27,5 @@ static void run(int seed,int fishing){fishOn=fishing;frame=0;caught=fishSold=cro
     if(mode==PLAY&&(fishOn||S.quest==3))fish_(1080);
     if(mode==PLAY&&(market()||S.day%3==0))sell(S.quest<=3?2:0);
     if(mode==PLAY)chief();bed();}
-  mins("KET THUC");printf("  ca cau %d con, ban ca %d, ban nong san %d\n",caught,fishSold,cropSold);}
+  mins("KET THUC");printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
 int main(void){puts("== co cau ca moi ngay");run(11,1);run(77,1);puts("== chi trong trot");run(11,0);run(77,0);return 0;}
