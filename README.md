@@ -1,6 +1,6 @@
 # Làng Ven Đê: Red River Village
 
-Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Sáu khu để đi: trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng. Toàn bộ bằng tiếng Việt.
+Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Tám khu để đi: trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng, phố huyện, nghĩa trang làng. Toàn bộ bằng tiếng Việt.
 
 *A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
 
@@ -45,6 +45,12 @@ Trong nhà có bếp để nấu 27 món Việt (bánh chưng, bánh trôi, xôi
 
 Làm việc gì thì kỹ năng đó lên cấp (trồng trọt, câu cá, chăn nuôi, nấu ăn; mỗi kỹ năng 5 cấp, mỗi cấp một cái lợi). Bắt đầu ở nhà tranh vách đất; dành tiền và thóc nhờ bác Thiết làm nhà ngói ba gian, nhà năm gian sân gạch, rồi nhà gỗ lim. Xem trong sổ tay, mục Kỹ năng.
 
+Men theo đê lên phố huyện: chợ huyện của cô Hằng họp cả ngày, ngày nào cũng mua bán đúng giá; hiệu đồ nghề của chú Hải bán cuốc thép, thùng tưới, cần trúc (mỗi thứ 2 cấp). Cuối cánh đồng là nghĩa trang làng có mộ bà: thắp hương mỗi ngày cho lại sức; ngày mồng một và ngày rằm thì nhớ lại một kỷ niệm với bà (12 kỷ niệm, ghi vào sổ tay mục Chuyện). Tiết Thanh minh có việc tảo mộ.
+
+Trời có nắng, mưa, mưa phùn mùa xuân, mưa giông mùa hạ, sương mù sáng mùa đông. Xuân có cánh hoa đào bay, thu có lá rơi, đêm hè có đom đóm. Trời tối dần theo giờ; đêm rằm trăng sáng, bóng trăng in trên mặt sông, mặt ao, phố huyện lên đèn.
+
+Nhạc có ba bài tự sáng tác theo làn điệu dân ca quan họ: bài ban ngày tiếng đàn bầu, bài ban đêm tiếng sáo, bài chợ phiên và ngày hội tiếng đàn tranh. Nghe thử trên máy tính: `gcc -O2 -Isrc tools/nhac.c -o build/nhac && ./build/nhac` ra các tệp `build/nhac_*.wav`.
+
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
 ## Hạn chế hiện tại
@@ -70,6 +76,8 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
 - `src/food.h`: đồ bếp, 27 món ăn, món cúng ngày lễ, món dân làng thích
+- `src/spirit.h`: nghĩa trang làng, kỷ niệm về bà, đồ nghề ở phố huyện
+- `src/music.h`, `src/waves.h`: ba bài nhạc và tiếng động (dùng chung cho máy DS và `tools/nhac.c` nghe thử trên máy tính)
 - `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)
 - `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
 - `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`

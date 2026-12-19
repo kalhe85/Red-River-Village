@@ -3,6 +3,7 @@
 #include <fat.h>
 #include <stdio.h>
 #include "plat.h"
+#include "waves.h"
 volatile u32 dbgTicks;
 static volatile u32 vbl;
 static void onVbl(void){vbl++;}
@@ -27,6 +28,7 @@ int main(void){
   TIMER_DATA(2)=0;TIMER_CR(2)=TIMER_ENABLE|TIMER_DIV_256;    /* đồng hồ 131 kHz để đo tốc độ */
   irqSet(IRQ_VBLANK,onVbl);irqEnable(IRQ_VBLANK);
   fsOk=fatInitDefault();
+  fifoSendValue32(FIFO_USER_02,(u32)waves);       /* bảng sóng mẫu cho nhạc */
   game_init(0x1234567u^(u32)TIMER_DATA(2)*2654435761u^REG_VCOUNT);
   int page=0,tx=0,ty=0,lastSfx=-1;u32 lastV=vbl;
   for(;;){
@@ -35,15 +37,14 @@ int main(void){
     if(k&KEY_TOUCH){touchPosition t;touchRead(&t);tx=t.px;ty=t.py;}
     u16 t0=TIMER_DATA(2);
     sfxReq=0;game_frame(k&0x1FFF,tx,ty);
-    if(sfxReq||lastSfx!=musicOn){fifoSendValue32(FIFO_USER_01,(u32)sfxReq|(u32)musicOn<<8|1u<<9);lastSfx=musicOn;}
+    {int ms=musicOn|musicSong<<1;if(sfxReq||lastSfx!=ms){fifoSendValue32(FIFO_USER_01,(u32)sfxReq|(u32)musicOn<<8|1u<<9|(u32)musicSong<<10);lastSfx=ms;}}
     page^=1;DC_FlushRange(fbTop,256*192);dmaCopyWords(3,fbTop,(void*)(0x06000000+page*0x10000),256*192);
     dbgTicks=(u16)(TIMER_DATA(2)-t0);
     if(botDirty)DC_FlushRange(fbBot,256*192);
     while(REG_VCOUNT>=192);while(REG_VCOUNT<192);
     REG_BG3CNT=0x4080|(page*4)<<8;
-    for(int i=1;i<256;i++){BG_PALETTE[i]=palNow[i];BG_PALETTE_SUB[i]=palNow[i];}
-    BG_PALETTE[0]=palNow[tintColor];
-    if(tintAmt){REG_BLDCNT=0x2048;REG_BLDALPHA=(16-tintAmt)|tintAmt<<8;}else REG_BLDCNT=0;
+    for(int i=0;i<256;i++){BG_PALETTE[i]=palTop[i];BG_PALETTE_SUB[i]=palNow[i];}   /* màn trên: bảng màu đã nhuộm sáng tối (game.c) */
+    REG_BLDCNT=0;
     REG_MASTER_BRIGHT=fadeAmt?0x8000|fadeAmt:0;REG_MASTER_BRIGHT_SUB=0;
     if(botDirty){dmaCopyWords(3,fbBot,(void*)0x06200000,256*192);botDirty=0;}
   }

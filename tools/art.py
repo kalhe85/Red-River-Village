@@ -27,6 +27,7 @@ ramp('V','4d7a1e 79a82c a9d04a d5ec85'.split())             # mạ non, rau
 ramp('T','241f3d 3f2f5c 6b3f6e a1546c d4735c ee9c5a f8c46c fde59a'.split()) # trời chiều
 ramp('O',['20161a','000000'])
 ramp('Z',['ffffff','ffd84a','e8a020'])
+ramp('Q',['fff4c0','ffd86a','e4f27a','d6e4ff'])                 # ánh sáng ban đêm: đèn, trăng, đom đóm (đêm không bị tối đi)
 I=IDX
 def ci(n): return I[n] if isinstance(n,str) else n
 SPR=[]; BLOB=bytearray()
@@ -750,6 +751,104 @@ for x in(0,251):
     for y in(0,187): d.rectangle([x,y,x+4,y+4],fill=ci('E1'))
 add('PAPER',im)
 # các khu, bản đồ nhỏ
+
+# ------------------------------------------------------------ phố huyện
+person('HANG',hat=1,hair='O0',cl=('U2','U1'),pt=('A0','O0'))              # cô hàng xén chợ huyện
+person('SAT',hair='O0',cl=('A3','A2'),pt=('U1','U0'),skin=('N1','N0'))     # chú bán đồ nghề
+def shophouse(wall,wall2,shut,goods):
+    """nhà ống hai tầng: tầng dưới mở cửa bán hàng, tầng trên ban công cửa chớp, mái ngói"""
+    im=new(64,92);d=dr(im)
+    d.rectangle([4,30,59,88],fill=ci(wall));d.rectangle([4,30,7,88],fill=ci(wall2));d.rectangle([56,30,59,88],fill=ci(wall2))
+    d.rectangle([2,86,61,91],fill=ci('A3'));d.line([2,86,61,86],fill=ci('A4'))
+    d.rectangle([10,36,53,52],fill=ci(wall2))
+    for x in(12,33):
+        d.rectangle([x,37,x+18,51],fill=ci(shut))
+        for y in range(39,51,3): d.line([x+1,y,x+17,y],fill=ci('O0'))
+        d.line([x+9,37,x+9,51],fill=ci('O0'))
+    d.rectangle([8,53,55,55],fill=ci('A4'))
+    for x in range(9,55,4): d.line([x,55,x,58],fill=ci('A2'))
+    d.rectangle([10,60,53,66],fill=ci('E1'));d.rectangle([11,61,52,65],outline=ci('Z2'))
+    for x in range(16,50,6): d.rectangle([x,62,x+2,64],fill=ci('Z1'))
+    d.rectangle([10,68,53,85],fill=ci('O0'))
+    for i,g in enumerate(goods):
+        x=12+i*10; d.rectangle([x,74,x+8,85],fill=ci('K2')); d.rectangle([x+1,70,x+7,76],fill=ci(g)); d.point([x+3,72],fill=ci('Z0'))
+    for k in range(9): d.polygon([(8+k*5,67),(13+k*5,67),(13+k*5,70),(8+k*5,71)],fill=ci('E2' if k%2 else 'L2'))
+    im=roof(im,0,4,63,32,6);return outline(im)
+add('SHOPH0',shophouse('S3','S2','V1',['E2','Z2','V2','S1']),32,90)
+add('SHOPH1',shophouse('L1','L0','U2',['A3','K3','A4','U3']),32,90)
+add('SHOPH2',shophouse('P3','P2','V1',['P2','E3','L3','Z1']),32,90)
+# chợ huyện: mái ngói lớn trên hàng cột gạch, trong có sạp
+im=new(176,96);d=dr(im)
+d.rectangle([4,86,171,95],fill=ci('A3'));d.line([4,86,171,86],fill=ci('A4'))
+d.rectangle([10,46,165,86],fill=ci('O0'))
+for i in range(9):
+    x=10+i*19; d.rectangle([x,46,x+5,86],fill=ci('B2'));d.line([x,46,x,86],fill=ci('B3'));d.line([x+5,46,x+5,86],fill=ci('B0'))
+for i in range(8):
+    x=17+i*19
+    d.rectangle([x,72,x+11,80],fill=ci('K2'));d.line([x,72,x+11,72],fill=ci('K4'))
+    for k in range(4): d.ellipse([x+k*3-1,67,x+k*3+3,73],fill=ci(['E2','V2','S3','Z2','P2','U3','F3','D4'][(i+k)%8]))
+im=roof(im,0,10,175,50,22,8);d=dr(im)
+d.rectangle([66,26,109,36],fill=ci('E1'));d.rectangle([67,27,108,35],outline=ci('Z2'))
+for x in range(72,104,7): d.rectangle([x,29,x+3,33],fill=ci('Z1'))
+add('MARKET',outline(im),88,94)
+# cây bàng: tán xòe từng tầng
+im=new(72,88);d=dr(im)
+d.line([36,86,36,20],fill=ci('K1'),width=5);d.line([35,86,35,24],fill=ci('K3'))
+for y,w in((60,30),(44,26),(28,20),(14,12)):
+    d.line([36-w,y+2,36+w,y+2],fill=ci('K1'),width=2)
+    for _ in range(26):
+        x=36+random.uniform(-w-4,w+4);yy=y+random.uniform(-6,2);r=random.uniform(3,6)
+        d.ellipse([x-r,yy-r*.6,x+r,yy+r*.6],fill=ci(random.choice(['F1','F2','F2','F3','F4'])))
+for _ in range(10):
+    x=random.uniform(8,64);yy=random.uniform(10,62);d.ellipse([x-2,yy-1,x+2,yy+1],fill=ci(random.choice(['E2','Z2'])))
+add('BANGTREE',outline(im,'F0'),36,86)
+# cột đèn
+im=new(12,44);d=dr(im);d.rectangle([5,8,6,43],fill=ci('A1'));d.rectangle([3,40,8,43],fill=ci('A2'));d.rectangle([2,0,9,8],fill=ci('A2'));d.rectangle([3,2,8,7],fill=ci('Z1'));d.point([5,4],fill=ci('Z0'))
+add('LAMP',outline(im),6,43)
+# ------------------------------------------------------------ nghĩa trang làng
+im=new(26,16);d=dr(im);d.ellipse([1,2,24,15],fill=ci('G1'));d.ellipse([3,2,21,10],fill=ci('G2'));d.ellipse([7,3,15,7],fill=ci('G3'))
+for x in(5,10,16,20): d.line([x,6,x,3],fill=ci('G4'))
+add('GRAVE0',outline(im,'G0'),13,14)
+im=new(26,24);d=dr(im);d.rectangle([2,12,23,22],fill=ci('L1'));d.rectangle([2,12,23,14],fill=ci('L2'));d.rectangle([4,15,21,21],fill=ci('G2'))
+d.rectangle([8,1,17,13],fill=ci('A4'));d.pieslice([8,-3,17,5],180,360,fill=ci('A4'));d.rectangle([10,4,15,11],fill=ci('A3'))
+for y in(6,8,10): d.line([11,y,14,y],fill=ci('A1'))
+add('GRAVE1',outline(im),13,22)
+# mộ bà: xây vôi, bia đá, bát hương, lọ hoa
+im=new(36,32);d=dr(im)
+d.rectangle([1,14,34,30],fill=ci('L2'));d.rectangle([1,14,34,16],fill=ci('L3'));d.rectangle([4,18,31,28],fill=ci('G2'));d.ellipse([6,18,29,28],fill=ci('G3'))
+d.rectangle([11,1,24,15],fill=ci('A4'));d.pieslice([11,-4,24,6],180,360,fill=ci('A4'));d.rectangle([13,4,22,13],fill=ci('A2'))
+for y in(6,8,10,12): d.line([14,y,21,y],fill=ci('Z2'))
+d.ellipse([14,14,21,19],fill=ci('A3'));d.ellipse([14,14,21,16],fill=ci('A5'))
+for x in(16,18,20): d.line([x,9,x,15],fill=ci('K4'));d.point([x,9],fill=ci('E2'))
+for x,c in((7,'Z0'),(28,'Z0')): d.rectangle([x-1,11,x+1,16],fill=ci('U2'));d.ellipse([x-3,7,x+3,12],fill=ci('V1'));d.point([x-1,8],fill=ci(c));d.point([x+2,10],fill=ci('Z1'))
+add('GRAVEBA',outline(im),18,30)
+# cây hoa đại (hoa sứ): thân xám sần, cành chĩa, hoa trắng nhụy vàng
+im=new(60,72);d=dr(im)
+for x0,y0,x1,y1,w in((30,70,30,40,5),(30,44,16,22,3),(30,42,46,20,3),(30,52,10,40,2),(31,50,52,36,2),(16,24,10,12,2),(46,22,52,10,2)):
+    d.line([x0,y0,x1,y1],fill=ci('A2'),width=w);d.line([x0-1,y0,x1-1,y1],fill=ci('A3'))
+for cx,cy in((14,18),(46,16),(10,36),(52,32),(30,12),(22,26),(40,28)):
+    for _ in range(5):
+        x=cx+random.uniform(-6,6);y=cy+random.uniform(-4,4);d.ellipse([x-3,y-1.5,x+3,y+1.5],fill=ci(random.choice(['F2','F3'])))
+    for _ in range(3):
+        x=cx+random.uniform(-5,5);y=cy+random.uniform(-4,3);d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L3'));d.point([x,y],fill=ci('Z1'))
+add('HOADAI',outline(im,'A1'),30,70)
+# khói hương bay lên (3 khung), bướm trắng (2 khung), bóng trăng dưới nước
+for f in range(3):
+    im=new(8,18);d=dr(im)
+    for k in range(9):
+        x=3+math.sin((k+f*3)*.7)*2.2;y=17-k*2;d.point([round(x),y],fill=ci('A5' if k<5 else 'A4'))
+    add('SMOKE%d'%f,im,4,17)
+for f in range(2):
+    im=new(9,7);d=dr(im)
+    if f==0: d.ellipse([0,0,3,4],fill=ci('L3'));d.ellipse([5,0,8,4],fill=ci('L3'))
+    else: d.ellipse([1,1,3,5],fill=ci('L3'));d.ellipse([5,1,7,5],fill=ci('L3'))
+    d.line([4,1,4,5],fill=ci('A1'))
+    add('BUTTER%d'%f,im,4,6)
+im=new(28,22);d=dr(im)                                  # bóng trăng: vầng sáng tròn, dưới là vệt sáng gợn sóng
+d.ellipse([6,0,21,9],fill=ci('W3'));d.ellipse([8,1,19,8],fill=ci('Q3'));d.ellipse([10,2,17,7],fill=ci('Q0'))
+for y,(a,b) in zip((11,13,15,17,19,21),((5,22),(8,19),(3,12),(15,25),(9,18),(12,15))):
+    d.line([a,y,b,y],fill=ci('Q3'));d.line([a+2,y,b-2,y],fill=ci('Q0'))
+add('MOONREF',im,14,5)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zones.py'),encoding='utf8').read())
 # ------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8); bay=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16.
