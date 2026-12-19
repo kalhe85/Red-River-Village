@@ -21,6 +21,9 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 | X | Túi đồ, ăn để hồi sức |
 | START | Tạm dừng, lấy mã lưu |
 | Chạm bản đồ | Tự đi tới chỗ đó |
+| Cuốc, bấm A hai lần vào cây | Nhổ cây |
+
+Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
 ## Hạn chế hiện tại
 

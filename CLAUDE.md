@@ -31,10 +31,18 @@ Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow n
 
 Đã xong (xem CHANGELOG):
 
-1. Câu cá lời quá nhiều: giới hạn 3 con mỗi ngày (`FISHMAX`) và giảm giá cá. Bot câu mỗi ngày: cá còn 35-39% tiền bán hàng.
+1. Câu cá lời quá nhiều: giới hạn 3 con mỗi ngày (`FISHMAX`) và giảm giá cá. Bot câu mỗi ngày: cá còn 35-39% tiền bán hàng trong chương mở đầu, 17-18% cả năm.
 2. Tự đi bị kẹt: nguyên nhân là bé Tí (và cô Lụa ngày chợ) đứng chắn, cách tìm đường không tính tới. Đã sửa trong `route1`, `edgeHit`, `tiYield`; kiểm thử trong `tests/test.h`.
+3. Việc làng cả năm (giai đoạn 1 của nội dung mới): bảng `VT` trong `src/game.c`, 15 việc không chồng ngày, lỡ hạn thì để năm sau. Lời thoại nhiều trang (dấu `|`). `test.sh` kiểm tra mọi trang vừa khung 4 dòng và chơi hết 15 việc; `./build/pace year` cho bot chơi trọn năm.
 
-Còn lại: cốt truyện xong sau 13 ngày trong game. Chủ dự án đã chốt (2026-12-19): làm đủ cả năm âm lịch, mục tiêu 8-12 giờ chơi, gồm thân thiết với dân làng, nuôi gà vịt, nấu ăn, việc làng, hội làng; lồng phong tục làng quê đồng bằng Bắc Bộ để trẻ em hiểu thêm văn hóa Việt Nam. Bước tiếp: lập kế hoạch nội dung theo từng tháng âm lịch, chờ chủ dự án duyệt rồi mới làm. Thêm dữ liệu vào mã lưu thì phải giữ mã cũ dùng được hoặc ghi rõ trong CHANGELOG.
+Chủ dự án đã chốt (2026-12-19):
+
+- Làm đủ cả năm âm lịch, mục tiêu 8-12 giờ chơi. Thứ tự: việc làng (xong) → thân thiết với dân làng và sổ tay phong tục → nấu ăn → nuôi gà vịt.
+- Người chơi chính là con gái chủ dự án, 9 tuổi: câu ngắn, dễ hiểu, giải thích phong tục làng quê đồng bằng Bắc Bộ.
+- Nấu ăn cần nhiều món đặc trưng Việt Nam, ví dụ: bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè, cốm, rượu nếp, giò lụa, thịt đông, dưa hành, nem rán, canh cua rau đay, rau muống luộc, cà pháo muối, cá kho, bún riêu, bánh cuốn, canh chua, đậu phụ rán.
+- Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá (đi qua lại giữa các khu), và game đáng chơi so với Stardew Valley mà con đã chơi. Bản đồ hiện là một ảnh vẽ sẵn 40x30 ô (khoảng 300 KB); muốn rộng phải đổi sang vẽ bằng ô lặp lại (tileset). Đang chờ chủ dự án chốt có làm phần này trước các phần nội dung còn lại không.
+
+Ghi chú từ bot chơi cả năm: cuối năm có 12.000-16.000đ mà không có gì để tiêu. Cần chỗ tiêu tiền (gà vịt, sửa nhà, dụng cụ tốt hơn, mở rộng vườn).
 
 ## Nhạc và hình mới
 

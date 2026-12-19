@@ -10,8 +10,10 @@ static void go(int cx,int cy){touch(8+cx*3+1,50+cy*3+1);int n=0;while(autoN&&n++
 static void face(int d){u32 k[4]={K_DOWN,K_UP,K_LEFT,K_RIGHT};dir=d;(void)k;F(0,1);}
 static void sleep_(void){go(5,9);face(1);P(K_A);assert(mode==NIGHT);F(0,70);assert(mode==PLAY);}
 static void act(void){P(K_A);F(0,14);}
+/* kiểm tra từng trang (cách nhau bởi |) xuống dòng không quá n dòng */
+static void fits(const char*t,int w,int n){static char b[400];while(*t){int i=0;while(*t&&*t!='|')b[i++]=*t++;b[i]=0;if(*t)t++;fb=fbTop;int l=wrap(0,0,w,b,0,14,0);if(l>n){printf("qua dai (%d dong): %s\n",l,b);assert(0);}}}
 int main(void){
-  game_init(1234);F(0,2);shot("01_title");touch(128,80);F(0,2);shot("02_nhapma");P(K_B);P(K_A);F(0,60);shot("03_thu");skip();F(0,30);shot("04_nha");
+  setvbuf(stdout,0,_IONBF,0);game_init(1234);F(0,2);shot("01_title");touch(128,80);F(0,2);shot("02_nhapma");P(K_B);P(K_A);F(0,60);shot("03_thu");skip();F(0,30);shot("04_nha");
   P(K_SELECT);F(0,1);shot("05_help");P(K_A);
   go(31,11);printf("den dinh %d,%d\n",px>>4,py>>4);assert(S.quest==0);face(1);go(31,10);face(1);F(0,2);shot("06_dinh");P(K_A);if(mode!=DLG){printf("khong noi duoc, tai %d %d\n",px,py);return 1;}F(0,150);shot("07_truongthon");skip();assert(S.quest==1);
   /* vườn */
@@ -34,6 +36,28 @@ int main(void){
   /* chơi qua cốt truyện */
   newgame();mode=PLAY;S.quest=5;S.money=1500;S.day=44;morning();S.trau=1;for(int i=0;i<NP;i++){S.p[i].st=2;S.p[i].crop=i<NG?(i%6)+1:0;S.p[i].age=i<NG?crop[S.p[i].crop].days-(i/6==0?0:i/6*2-1):i%13;}F(0,9);go(6,18);F(0,3);shot("20_he");go(7,20);F(0,3);shot("21_lua");
   go(31,10);face(1);P(K_A);F(0,5);skip();P(K_A);skip();printf("quest %d\n",S.quest);F(0,3);shot("22_hoi");S.day=74;morning();F(0,9);go(20,14);F(0,3);shot("23_thu");
+  /* mã lưu của bản 0.1.0 vẫn nạp được, việc làng bắt đầu từ đầu */
+  strcpy(code,"AAUDV4GKAAE4GT7XA4GGAAAAAGPJAAAAA99D");codeN=strlen(code);assert(loadcode());printf("ma 0.1.0: ngay %d tien %d\n",S.day,S.money);assert(S.day==1&&S.vq==0&&S.vst==0&&S.vdone==0);mode=PLAY;
+  /* mọi trang lời thoại phải vừa khung (4 dòng), dòng việc làng vừa ô màn dưới */
+  for(int i=0;i<NFEST;i++){fits(fest[i].t,224,4);fits("Bác biếu cháu 40đ lấy may nhé!",224,4);}
+  for(int i=0;i<NV;i++){fits(VT[i].ask,224,4);fits(VT[i].wait,224,4);fits(VT[i].done,224,4);sbeg();sadd(VT[i].title);sadd(" (3/3)");fits(sb,114,4);
+    if(i)assert(VT[i].s>VT[i-1].e);assert(VT[i].s<=VT[i].e&&VT[i].e<120);}
+  /* chơi hết việc làng một năm */
+  newgame();mode=PLAY;S.quest=6;S.money=5000;S.trau=1;
+  for(int d=0;d<120;d++){S.day=d;morning();S.energy=100;int k=vcur(),guard=0;
+    while(k>=0&&S.vq==k&&guard++<6){const VTask*v=&VT[k];
+      if(S.vst){if(v->type==VG_GIVE)S.item[v->a]=v->need;
+        if(v->type==VG_PLANT)for(int i=v->a==RICE?NG:0,n=0;n<v->need;i++){S.p[i].st=2;S.p[i].crop=v->a;S.p[i].age=0;n++;}
+        if(v->type==VG_DIKE){go(19,2);face(1);tool=0;act();F(0,20);if(S.vprog==1)shot("26_dap_de");}
+        if(v->type==VG_RELEASE){S.item[v->a]=1;go(14,13);face(0);tool=1;act();if(mode==DLG){fits(dlgAll,224,4);skip();}continue;}
+        if(v->type==VG_NIGHT)tmin=d==v->e?1100:600;}
+      if(v->type==VG_DIKE&&S.vst&&!vready(k))break;
+      if(v->type==VG_NIGHT&&S.vst&&!vready(k))break;
+      talk(v->who);assert(mode==DLG);fits(dlgAll,224,4);if((k==7&&S.vst&&!S.vprog)||k==9&&S.vq>k){F(0,90);shot(k==7?"24_ho_de":"25_trung_thu");}skip();mode=PLAY;}
+    if(d%10==9)printf("thang %d: xong %d viec, tien %d\n",d/10+1,S.vdone,S.money);}
+  assert(S.vdone==NV);
+  /* sang năm mới thì việc làng làm lại từ đầu */
+  S.day=119;morning();tmin=1310;ttick=119;mode=PLAY;F(0,80);printf("nam moi: ngay %d, viec %d\n",S.day,S.vq);assert(S.day==120&&S.vq==0&&S.vdone==0);
   /* tự đi khi bé Tí đứng chắn: dựng lại lỗi bot pace gặp (đi từ cầu ao ra chợ phiên, bé Tí đứng giữa đường) */
   newgame();mode=PLAY;S.day=1;morning();assert(market());go(14,13);npc[N_TI].x=351;npc[N_TI].y=259;npc[N_TI].mv=0;npc[N_TI].t=300;
   go(31,16);printf("ra cho: o %d,%d\n",px>>4,(py-2)>>4);assert((px>>4)==31&&((py-2)>>4)==16);

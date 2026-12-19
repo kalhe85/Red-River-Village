@@ -57,10 +57,10 @@ static int wrap(int x,int y,int w,const char*s,int col,int lh,int limit){
     cx+=ww; if(*e==' '){cx+=5;e++;} else if(*e=='\n'){cx=0;y+=lh;lines++;e++;} s=e;
   } return lines;
 }
-static char sb[96];static int sl;
+enum{SBN=900};static char sb[SBN];static int sl;
 static void sbeg(void){sl=0;sb[0]=0;}
-static void sadd(const char*s){while(*s&&sl<95)sb[sl++]=*s++;sb[sl]=0;}
-static void snum(int n){char t[12];int i=0;if(n<0){sadd("-");n=-n;}do t[i++]='0'+n%10;while(n/=10);while(i&&sl<95)sb[sl++]=t[--i];sb[sl]=0;}
+static void sadd(const char*s){while(*s&&sl<SBN-1)sb[sl++]=*s++;sb[sl]=0;}
+static void snum(int n){char t[12];int i=0;if(n<0){sadd("-");n=-n;}do t[i++]='0'+n%10;while(n/=10);while(i&&sl<SBN-1)sb[sl++]=t[--i];sb[sl]=0;}
 static void panel(int x,int y,int w,int h){fill(x,y,w,h,C_K1);fill(x+1,y+1,w-2,h-2,C_S1);fill(x+2,y+2,w-4,h-4,C_S3);fill(x+3,y+3,w-6,h-6,C_K1);fill(x+4,y+4,w-8,h-8,C_L2);}
 
 /* ------------------------------------------------------------ dữ liệu */
@@ -85,27 +85,36 @@ static int iteat(int i){return i<NC?eatv[i]:fishd[i-NC].eat;}
 static const u8 dates[10]={1,3,5,8,10,15,18,21,23,28};
 static const char*const mon[13]={"","Giêng","Hai","Ba","Tư","Năm","Sáu","Bảy","Tám","Chín","Mười","Mười một","Chạp"};
 static const char*const seaname[4]={"Mùa xuân","Mùa hạ","Mùa thu","Mùa đông"};
+/* ngày lễ. Trong lời thoại, dấu | là sang trang mới */
 static const struct{u8 d,m;const char*n,*t;}fest[]={
- {1,1,"Tết Nguyên Đán","Mồng một Tết! Cả làng mừng tuổi đầu xuân."},{15,1,"Rằm tháng Giêng","Cúng cả năm không bằng rằm tháng Giêng."},
- {3,3,"Tết Hàn thực","Hôm nay nhà nhà làm bánh trôi, bánh chay."},{10,3,"Giỗ Tổ Hùng Vương","Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mồng mười tháng ba."},
- {5,5,"Tết Đoan Ngọ","Dậy sớm ăn rượu nếp, mận, vải để giết sâu bọ."},{15,7,"Rằm tháng Bảy","Ngày Vu Lan, nhớ ơn cha mẹ."},
- {15,8,"Tết Trung thu","Trăng tròn vành vạnh, trẻ con rước đèn ông sao."},{10,10,"Tết Cơm mới","Gặt xong vụ mùa, cả làng thổi nồi cơm gạo mới."},
- {23,12,"Ông Công ông Táo","Thả cá chép tiễn ông Táo về trời."}};
+ {1,1,"Tết Nguyên Đán","Mồng một Tết! Sáng nay ai cũng mặc áo mới, chúc nhau năm mới an khang. Người lớn mừng tuổi trẻ con bằng phong bao đỏ.|Mâm cỗ Tết có bánh chưng xanh, giò lụa, thịt đông, dưa hành. Người đầu tiên bước vào nhà gọi là người “xông đất”."},
+ {15,1,"Rằm tháng Giêng","Rằm tháng Giêng là đêm trăng tròn đầu tiên của năm. “Lễ Phật quanh năm không bằng rằm tháng Giêng.”|Nhà nhà lên chùa thắp hương, cầu cả năm bình an. Bà Cả nấu xôi, chè để cúng."},
+ {10,2,"Hội làng","Hôm nay hội làng! Trống chiêng vang cả xóm. Các cụ mặc áo the, rước kiệu từ đình đi quanh làng.|Sân đình có đánh đu, kéo co, đấu vật, thổi cơm thi. Bên ao có múa rối nước, chú Tễu cười toe toét."},
+ {3,3,"Tết Hàn thực","Hôm nay Tết Hàn thực. Nhà nhà nặn bánh trôi, bánh chay để cúng tổ tiên.|Bánh trôi có viên đường ở giữa. Bánh chay nhân đỗ xanh, chan nước đường gừng, rắc vừng trắng."},
+ {10,3,"Giỗ Tổ Hùng Vương","“Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mồng mười tháng ba.”|Hôm nay cả nước nhớ các vua Hùng, những người đầu tiên dựng nước Văn Lang."},
+ {5,5,"Tết Đoan Ngọ","Tết Đoan Ngọ, Tết diệt sâu bọ! Sáng sớm cả nhà ăn rượu nếp, mận, vải, bánh tro.|Giữa trưa người ta hái lá ngải, lá mơ về phơi làm thuốc. Trẻ con được nhuộm móng tay đỏ bằng lá móng."},
+ {15,7,"Rằm tháng Bảy","Rằm tháng bảy là lễ Vu Lan, ngày nhớ ơn cha mẹ, ông bà.|Tháng bảy hay có mưa ngâu. Chuyện kể Ngưu Lang, Chức Nữ mỗi năm gặp nhau một lần trên cầu ô thước, khóc thành mưa."},
+ {15,8,"Tết Trung thu","Tết Trung thu, Tết của thiếu nhi! Trăng rằm tháng tám tròn và sáng nhất năm.|Tối nay trẻ con rước đèn ông sao, xem múa lân, phá cỗ. Nhìn kỹ trăng sẽ thấy chú Cuội ngồi gốc cây đa."},
+ {10,10,"Tết Cơm mới","Tết Cơm mới! Gặt xong vụ mùa, nồi cơm gạo mới đầu tiên được dâng lên tổ tiên.|Rồi cả nhà mới cùng ăn cơm mới thơm phức, với cá kho, rau luộc, cà muối."},
+ {23,12,"Ông Công ông Táo","Hai mươi ba tháng chạp, tiễn ông Công ông Táo về trời.|Nhà nhà thả cá chép ra ao, ra sông để ông Táo cưỡi cá bay lên kể chuyện cả năm cho Ngọc Hoàng nghe."},
+ {28,12,"Tất niên","Hôm nay tất niên, bữa cơm cuối năm cả nhà sum họp.|Nhà nhà gói bánh chưng, thức đêm canh nồi bánh, kể chuyện bên bếp lửa hồng. Sắp Tết rồi!"}};
+enum{NFEST=sizeof fest/sizeof fest[0]};
 
 /* ------------------------------------------------------------ trạng thái */
 enum{G0X=3,G0Y=13,GW=6,GH=4,P0X=3,P0Y=21,PW=8,PH=5,NG=GW*GH,NP=NG+PW*PH};
 typedef struct{u8 st,crop,age,wet;}Plot;     /* st:0 trống 1 đã cuốc 2 có cây */
-static struct{int day,money,energy,water,quest,sown,trau,giftDay;u8 seed[NC],item[NI];Plot p[NP];}S;
-static int dayi,month,year,seas,ngay,rain,tmin,ttick,mult=10; static int fishToday;
+static struct{int day,money,energy,water,quest,sown,trau,giftDay,vq,vst,vprog,vdone;u8 seed[NC],item[NI];Plot p[NP];}S;
+/* vq: việc làng đang tới (bảng VT), vst: 1 là đã nhận việc, vprog: tiến độ (số ngày đắp đê), vdone: số việc làm xong trong năm */
+static int dayi,month,year,seas,ngay,rain,tmin,ttick,mult=10; static int fishToday,dikeToday;
 enum{TITLE,PLAY,DLG,SHOP,BAG,FISH,NIGHT,PAUSE,CODE,ENTRY,HELP};
 static int mode,sel,top_,tool; static int px,py,dir,walk,moving,autoN; static u8 autoP[300];
 static int actT,camx,camy,toastT; static char toast[96];
-static const char*dlgName,*dlgText;static int dlgPos,dlgLen,dlgNext;static char dlgBuf[260];
+static const char*dlgName,*dlgText;static int dlgPos,dlgLen,dlgNext;static char dlgBuf[400],dlgAll[900];static const char*dlgRest;
 static int shopTab,shopMkt; static int fishSt,fishT,fishPos,fishV,barPos,barV,fishGot,fishKind,floX,floY; static int nightT,nightKind; static char code[160];static int codeN,codeMax;static const char*codeMsg;
 typedef struct{int sp,x,y,dir,kind,hx,hy,t,mv,f;}Npc; static Npc npc[9];
 enum{N_CHIEF,N_BACA,N_LUA,N_CUDO,N_TI,N_BUFF,N_HEN,N_HEN2,N_DOG};
 static int market(void){int d=ngay%10;return d==3||d==8;}
-static int festToday(void){for(int i=0;i<9;i++)if(fest[i].d==ngay&&fest[i].m==month)return i;return -1;}
+static int festToday(void){for(int i=0;i<NFEST;i++)if(fest[i].d==ngay&&fest[i].m==month)return i;return -1;}
 static int inseason(int c){return crop[c].season>>month&1;}
 static void say_(const char*t){int i=0;for(;t[i]&&i<95;i++)toast[i]=t[i];toast[i]=0;toastT=85;}
 static void sfx(int s){sfxReq=s;}
@@ -116,10 +125,13 @@ static void setday(void){
 static int plotAt(int cx,int cy){
   if(cx>=G0X&&cx<G0X+GW&&cy>=G0Y&&cy<G0Y+GH)return(cy-G0Y)*GW+cx-G0X;
   if(cx>=P0X&&cx<P0X+PW&&cy>=P0Y&&cy<P0Y+PH)return NG+(cy-P0Y)*PW+cx-P0X; return -1;}
-static void dialog(const char*n,const char*t,int next){dlgName=n;int i=0;for(;t[i]&&i<259;i++)dlgBuf[i]=t[i];dlgBuf[i]=0;dlgText=dlgBuf;dlgPos=0;dlgLen=0;int c;for(const char*s=dlgBuf;*s;){s=u8dec(s,&c);if(c!=' '&&c!='\n')dlgLen++;}dlgNext=next;mode=DLG;sfx(SFX_TALK);}
+static void dlgPage(void){int i=0;while(*dlgRest&&*dlgRest!='|'&&i<399)dlgBuf[i++]=*dlgRest++;dlgBuf[i]=0;if(*dlgRest=='|')dlgRest++;
+  dlgText=dlgBuf;dlgPos=0;dlgLen=0;int c;for(const char*s=dlgBuf;*s;){s=u8dec(s,&c);if(c!=' '&&c!='\n')dlgLen++;}}
+static void dialog(const char*n,const char*t,int next){dlgName=n;int i=0;for(;t[i]&&i<899;i++)dlgAll[i]=t[i];dlgAll[i]=0;dlgRest=dlgAll;dlgPage();dlgNext=next;mode=DLG;sfx(SFX_TALK);}
 static void nset(int i,int sp,int x,int y,int kind){npc[i]=(Npc){sp,x,y,0,kind,x,y,30+i*13,0,0};}
+static const char*vgiver(void);
 static void morning(void){
-  setday(); tmin=360;ttick=0;fishToday=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
+  setday(); tmin=360;ttick=0;fishToday=0;dikeToday=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
   if(rain)for(int i=0;i<NG;i++)if(S.p[i].st)S.p[i].wet=1;
   px=92+0;py=152;dir=0;autoN=0;actT=0;
   nset(N_CHIEF,SP_CHIEF_D0,500,160,0);nset(N_BACA,SP_BACA_D0,372,170,0);nset(N_LUA,SP_LUA_D0,496,276,0);nset(N_CUDO,SP_CUDO_D0,408,140,0);
@@ -127,11 +139,12 @@ static void morning(void){
   int f=festToday(); sbeg();
   if(f>=0){sadd(fest[f].n);sadd("! Ra đình gặp bác Trưởng thôn.");}
   else if(market())sadd("Hôm nay chợ phiên họp, bán được giá!"); else if(rain)sadd("Trời mưa, khỏi phải tưới vườn."); else {sadd(seaname[seas]);sadd(", trời nắng ráo.");}
+  {const char*g=vgiver();if(f<0&&g){sbeg();sadd(g);sadd(" có việc nhờ cháu.");}}
   say_(sb); botDirty=1;
 }
 static void nextday(void){
   for(int i=0;i<NP;i++){Plot*p=&S.p[i];if(p->st==2&&(p->wet||i>=NG)&&p->age<crop[p->crop].days)p->age++;p->wet=0;}
-  S.day++; morning();
+  S.day++; if(S.day%120==0){S.vq=S.vst=S.vprog=S.vdone=0;} morning();
 }
 static void newgame(void){
   u8*z=(u8*)&S;for(u32 i=0;i<sizeof S;i++)z[i]=0;
@@ -155,6 +168,7 @@ static void mkcode(void){
   wb(S.quest,3);wb(S.sown>3?3:S.sown,2);wb(S.trau,1);for(int i=0;i<NC;i++)wcount(S.seed[i]);for(int i=0;i<NI;i++)wcount(S.item[i]);
   for(int i=0;i<NP;i++){int v=pv[i]=pval(i),a=pleft(i),b=pup(i);
     if(v==a)wb(0,1);else if(v==b)wb(2,2);else{wb(3,2);wb(v,i<NG?7:4);}}
+  wb(S.vq,5);wb(S.vst,1);wb(S.vprog,3);wb(S.vdone,5);  /* thêm ở 0.2; mã cũ không có phần này thì đọc ra 0 */
   while((bn+15)%5)wb(0,1); u32 h=csum(bn);wb(h,15);codeN=bn/5;
   for(int i=0;i<codeN;i++){int v=0;for(int k=0;k<5;k++)v=v<<1|bits[i*5+k];code[i]=AL[v];}code[codeN]=0;
 }
@@ -166,32 +180,120 @@ static int loadcode(void){
   for(int i=0;i<NC;i++)S.seed[i]=rcount();for(int i=0;i<NI;i++)S.item[i]=rcount();
   for(int i=0;i<NP;i++){int v=!rb(1)?pleft(i):!rb(1)?pup(i):rb(i<NG?7:4);pv[i]=v;Plot*p=&S.p[i];p->crop=p->age=0;
     if(v<2)p->st=v;else{p->st=2;p->crop=i<NG?(v-2)>>4:0;p->age=i<NG?(v-2)&15:v-2;if(p->crop>=NC)p->st=p->crop=0;if(p->age>crop[p->crop].days)p->age=crop[p->crop].days;}}
+  S.vq=rb(5);S.vst=rb(1);S.vprog=rb(3);S.vdone=rb(5);
   if(S.quest>6)S.quest=6;morning();return 1;
 }
 /* ------------------------------------------------------------ việc làng */
 static const char*const qtext[7]={"Gặp bác Trưởng thôn ở sân đình","Cuốc đất rồi gieo 3 hạt giống","Mang 4 đỗ cho bác Trưởng thôn","Câu 2 con cá biếu bác Trưởng thôn","Gặt lúa, góp 12 thóc vào kho làng","Góp 1000đ tu sửa đình làng","Đình đã sửa xong. Cứ thong thả vui thú điền viên!"};
 static int fishc(void){return S.item[RO]+S.item[CHEP]+S.item[TRE]+S.item[TRAM];}
 static void addi(u8*p,int n){int v=*p+n;*p=v>99?99:v;}
+/* ------------------------------------------------------------ việc làng cả năm
+   Mỗi việc có khung ngày trong năm (s..e, tính theo dayi: tháng m, ô ngày j là (m-1)*10+j; j=0..9 ứng với ngày 1,3,5,8,10,15,18,21,23,28).
+   Lỡ hạn thì để năm sau, không bị phạt. Các việc không chồng ngày lên nhau. */
+enum{VG_GIVE,VG_MONEY,VG_PLANT,VG_DIKE,VG_RELEASE,VG_NIGHT,VG_TALK,VG_YEAR};
+typedef struct{u8 s,e,who,type,a;u16 need,pay;u8 rs,rc;const char*title,*ask,*wait,*done;}VTask;
+static const VTask VT[]={
+ {2,9,0,VG_PLANT,RICE,6,50,0,0,"Lễ xuống đồng: cấy 6 ô lúa",
+  "Sau Tết, làng làm lễ xuống đồng. Bác cấy những khóm mạ đầu tiên, khấn trời cho mưa thuận gió hòa.|Cháu cấy 6 ô lúa ở ruộng nhà mình nhé. Cấy xong thì báo bác.",
+  "Cấy đủ 6 ô lúa rồi báo bác nhé. Tháng giêng đến tháng ba là vụ lúa chiêm.",
+  "Ruộng xanh mạ rồi! Ông bà ta dặn: “Tấc đất tấc vàng.” Bác gửi cháu 50đ."},
+ {10,14,0,VG_MONEY,0,100,0,CA,4,"Góp 100đ làm cỗ hội làng",
+  "Mồng mười tháng hai là hội làng! Có rước kiệu, đánh đu, kéo co, đấu vật, thổi cơm thi.|Mỗi nhà góp một ít làm cỗ. Cháu góp 100đ nhé.",
+  "Cháu góp 100đ làm cỗ hội làng nhé. Mồng mười là hội rồi.",
+  "Cảm ơn cháu! Cỗ hội có xôi gấc đỏ, giò lụa, canh măng, gà luộc lá chanh.|Bác cho cháu 4 hạt cà. Đến hội nhớ ra đình xem kéo co nhé!"},
+ {15,21,1,VG_GIVE,DO,4,60,0,0,"Mang 4 đỗ cho bà Cả làm bánh chay",
+  "Mồng ba tháng ba là Tết Hàn thực. Bà sẽ nặn bánh trôi, bánh chay để cúng tổ tiên.|Bánh trôi nhân đường, bánh chay nhân đỗ xanh. Cháu mang cho bà 4 đỗ nhé!",
+  "Bà còn đợi 4 đỗ để làm nhân bánh chay đấy cháu.",
+  "Đỗ mẩy quá! Bánh trôi viên tròn, thả vào nồi nước sôi, chín thì nổi lên. Bà gửi cháu 60đ."},
+ {22,26,3,VG_TALK,0,0,0,NGO,4,"Cụ Đồ có chuyện kể về tháng ba",
+  "Tháng ba có tiết Thanh minh. Con cháu đi tảo mộ: nhổ cỏ, đắp đất, thắp hương cho mộ ông bà.|Mồng mười tháng ba là Giỗ Tổ. Truyện kể Lang Liêu dâng vua Hùng bánh chưng vuông như đất, bánh giầy tròn như trời.|Cháu nhớ câu này nhé: “Uống nước nhớ nguồn.” Cụ cho cháu 4 hạt ngô.",
+  "",""},
+ {30,39,3,VG_GIVE,RICE,8,80,0,0,"Góp 8 thóc vào quỹ khuyến học",
+  "Tháng tư gặt lúa chiêm. Nhà nào gặt xong góp ít thóc vào quỹ khuyến học, để trẻ con trong làng có giấy bút đi học.|Cháu góp 8 thóc nhé. “Không thầy đố mày làm nên.”",
+  "Gặt lúa xong, cháu mang 8 thóc góp quỹ khuyến học nhé.",
+  "Quý hóa quá! Năm nay bé Tí sẽ có vở mới. Cụ gửi cháu 80đ."},
+ {40,42,1,VG_GIVE,RICE,4,50,0,0,"Mang 4 thóc cho bà Cả ủ rượu nếp",
+  "Mồng năm tháng năm là Tết Đoan Ngọ, Tết diệt sâu bọ. Sáng sớm cả nhà ăn rượu nếp, mận, vải.|Cháu mang cho bà 4 thóc để bà ủ rượu nếp nhé.",
+  "Bà còn đợi 4 thóc để ủ rượu nếp cho Tết Đoan Ngọ.",
+  "Rượu nếp thơm lừng! Bà còn gói bánh tro, ngâm gạo nước tro nên bánh trong vàng như hổ phách. Bà gửi cháu 50đ."},
+ {43,49,4,VG_TALK,0,0,0,RAU,6,"Bé Tí muốn dạy cháu một bài đồng dao",
+  "Mùa hè em đi chăn trâu, thả diều sáo kêu vi vu. Em dạy anh chị bài đồng dao nhé!|“Nu na nu nống, cái cống nằm trong, cái ong nằm ngoài, củ khoai chấm mật...”|Chơi thế này: ngồi duỗi chân thành hàng, đọc đến chữ cuối rơi vào chân ai thì người ấy co chân lại. Em cho anh chị 6 hạt rau muống!",
+  "",""},
+ {50,61,0,VG_DIKE,0,3,120,0,0,"Hộ đê: đắp đê 3 ngày",
+  "Tháng sáu, tháng bảy mưa to, nước sông Hồng dâng cao. Đê mà vỡ thì lúa, nhà, trâu bò trôi hết.|Cả làng thay nhau đi đắp đê. Cháu cầm cuốc lên đê phía bắc làng, bấm A để đắp đất. Mỗi ngày một lần, đủ 3 ngày nhé.",
+  "Cầm cuốc lên đê phía bắc làng bấm A, mỗi ngày một lần, đủ 3 ngày rồi báo bác.",
+  "Đê chắc như tường thành! “Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.” Bác gửi cháu 120đ."},
+ {62,65,1,VG_GIVE,RAU,3,50,0,0,"Mang 3 rau muống cho bà Cả nấu cỗ chay",
+  "Rằm tháng bảy là lễ Vu Lan, ngày nhớ ơn cha mẹ, ông bà. Bà nấu mâm cỗ chay: đậu phụ, nấm, canh rau, xôi, chè.|Cháu cho bà 3 rau muống nhé.",
+  "Bà còn đợi 3 rau muống nấu canh cho mâm cỗ chay.",
+  "Rau muống non xanh mướt! Hôm nay ai còn mẹ thì cài bông hồng đỏ lên áo, để nhớ ơn mẹ. Bà gửi cháu 50đ."},
+ {70,75,4,VG_NIGHT,0,0,0,SUHAO,4,"Đêm rằm tháng tám: rước đèn với bé Tí",
+  "Anh chị ơi, rằm tháng tám là Tết Trung thu, Tết của trẻ con! Em đang dán đèn ông sao năm cánh bằng tre và giấy bóng kính đỏ.|Đêm rằm, lúc trời tối rồi, anh chị ra tìm em đi rước đèn nhé!",
+  "Đêm rằm tháng tám, trời tối rồi thì ra tìm em đi rước đèn nhé!",
+  "“Tùng dinh dinh, cắc tùng dinh dinh!” Đèn ông sao đỏ rực, đoàn múa lân đi khắp xóm.|Mâm cỗ có bánh nướng, bánh dẻo, bưởi, hồng, cốm, và con chó bông kết bằng múi bưởi.|Em định cho anh chị miếng bánh dẻo... mà em ăn mất rồi! Thôi em cho 4 hạt su hào vậy."},
+ {80,89,0,VG_PLANT,SUHAO,4,60,0,0,"Gieo 4 ô su hào ở vườn",
+  "Tháng chín gió heo may về, trời se lạnh. Đây là lúc gieo su hào, ăn dần đến Tết.|Cháu gieo 4 ô su hào ở vườn nhé. Vườn hết chỗ thì cầm cuốc bấm A hai lần để nhổ bớt cây cũ.|Ông bà ta nói: “Mùa nào thức nấy.”",
+  "Gieo đủ 4 ô su hào ở vườn rồi báo bác. Vườn hết chỗ thì cầm cuốc bấm A hai lần để nhổ bớt cây cũ.",
+  "Giỏi lắm! Su hào luộc chấm muối vừng, nấu canh xương hay xào đều ngon. Bác gửi cháu 60đ."},
+ {90,94,0,VG_GIVE,RICE,10,100,0,0,"Góp 10 thóc mới cho Tết Cơm mới",
+  "Tháng mười gặt lúa mùa. Mồng mười tháng mười là Tết Cơm mới: nồi cơm gạo mới đầu tiên phải dâng lên tổ tiên.|Cháu góp 10 thóc mới cho làng nhé.",
+  "Cháu góp 10 thóc mới cho làng làm lễ Cơm mới nhé.",
+  "Thơm mùi gạo mới! Lúa non còn được rang, giã thành cốm xanh, gói trong lá sen. Cốm ăn với chuối là ngon nhất.|Bác gửi cháu 100đ."},
+ {100,111,0,VG_MONEY,0,200,0,KHOAI,4,"Góp 200đ lát gạch đường làng",
+  "Tháng một trời hanh khô. Làng lát gạch đường đi, để Tết đến đi lại sạch sẽ, khỏi lấm bùn.|Mỗi nhà góp một ít. Cháu góp 200đ nhé.",
+  "Cháu góp 200đ lát gạch đường làng nhé.",
+  "Đường làng phẳng phiu rồi! “Lá lành đùm lá rách”, làng góp sức thì việc gì cũng xong. Bác cho cháu 4 dây khoai."},
+ {112,118,0,VG_RELEASE,CHEP,1,50,0,0,"Câu cá chép, cầm gáo ra ao thả cá",
+  "Hai mươi ba tháng chạp, ông Táo cưỡi cá chép bay về trời, kể chuyện cả năm của nhà mình cho Ngọc Hoàng nghe.|Cháu câu một con cá chép, rồi cầm gáo ra cầu ao, bấm A để thả cá nhé.",
+  "Câu một con cá chép, cầm gáo ra cầu ao bấm A để thả.",
+  "Chú cá chép quẫy đuôi bơi đi. Đi mạnh giỏi nhé, ông Táo ơi!|Bác Trưởng thôn gửi cháu 50đ."},
+ {119,119,0,VG_YEAR,0,0,100,0,0,"Tất niên: ra đình gặp bác Trưởng thôn",
+  "Hết một năm rồi cháu ạ. Từ Tết đến giờ, cháu đã cuốc đất, gieo hạt, gặt lúa, câu cá như người làng thật sự.",
+  "",""}};
+enum{NV=sizeof VT/sizeof VT[0]};
+static const char*const npcName[5]={"Bác Trưởng thôn","Bà Cả","Cô Lụa","Cụ Đồ","Bé Tí"};
+/* việc làng đang làm (hoặc -1). Việc quá hạn thì bỏ qua để năm sau */
+static int vcur(void){
+  if(S.quest<6)return -1;
+  while(S.vq<NV&&dayi>VT[S.vq].e){S.vq++;S.vst=0;S.vprog=0;}
+  return S.vq<NV&&dayi>=VT[S.vq].s?S.vq:-1;}
+/* ai đang có việc mới chưa giao (để báo buổi sáng) */
+static const char*vgiver(void){int k=vcur();return k>=0&&!S.vst?npcName[VT[k].who]:0;}
+static int vplanted(int c){int n=0;for(int i=0;i<NP;i++)n+=S.p[i].st==2&&S.p[i].crop==c&&(c==RICE)==(i>=NG);return n;}
+static int vready(int k){const VTask*v=&VT[k];switch(v->type){
+  case VG_GIVE:return S.item[v->a]>=v->need; case VG_MONEY:return S.money>=v->need; case VG_PLANT:return vplanted(v->a)>=v->need;
+  case VG_DIKE:return S.vprog>=v->need; case VG_NIGHT:return dayi==v->e&&tmin>=1080; case VG_TALK:case VG_YEAR:return 1;}return 0;}
+/* người này có việc làng để nói không (hiện dấu chấm than) */
+static int vwants(int who){int k=vcur();return k>=0&&VT[k].who==who&&(!S.vst||(VT[k].type!=VG_RELEASE&&vready(k)));}
+static void vfinish(int k){const VTask*v=&VT[k];S.money+=v->pay;if(v->rc)addi(&S.seed[v->rs],v->rc);S.vdone++;S.vq++;S.vst=0;S.vprog=0;sfx(SFX_WIN);botDirty=1;}
+/* nói chuyện về việc làng; trả về 0 nếu người này không có việc gì */
+static int vtalk(int who,int next){
+  int k=vcur();if(k<0||VT[k].who!=who)return 0;const VTask*v=&VT[k];const char*N=npcName[who];
+  if(v->type==VG_YEAR){sbeg();sadd(v->ask);sadd("|Năm nay cháu đã giúp làng ");snum(S.vdone);sadd(" việc. Bác gửi cháu 100đ ăn Tết.|Nhà nhà sắp gói bánh chưng đón Tết. Năm mới lại có việc mới, cháu nhé!");vfinish(k);dialog(N,sb,next);return 1;}
+  if(v->type==VG_TALK){vfinish(k);dialog(N,v->ask,next);return 1;}
+  if(!S.vst){S.vst=1;botDirty=1;if(v->type==VG_NIGHT&&vready(k)){vfinish(k);sbeg();sadd(v->ask);sadd("|");sadd(v->done);dialog(N,sb,next);return 1;}dialog(N,v->ask,next);return 1;}
+  if(v->type!=VG_RELEASE&&vready(k)){if(v->type==VG_GIVE)S.item[v->a]-=v->need;else if(v->type==VG_MONEY)S.money-=v->need;vfinish(k);dialog(N,v->done,next);return 1;}
+  dialog(N,v->wait,next);return 1;}
 static void talkChief(void){
   const char*N="Bác Trưởng thôn";int f=festToday();
-  if(f>=0&&S.giftDay!=S.day&&S.quest>0){S.giftDay=S.day;S.money+=40;S.energy=100;sbeg();sadd(fest[f].t);sadd(" Bác biếu cháu 40đ lấy may nhé!");dialog(N,sb,PLAY);sfx(SFX_WIN);return;}
+  if(f>=0&&S.giftDay!=S.day&&S.quest>0){S.giftDay=S.day;S.money+=40;S.energy=100;sbeg();sadd(fest[f].t);sadd("|Bác biếu cháu 40đ lấy may nhé!");dialog(N,sb,PLAY);sfx(SFX_WIN);return;}
   switch(S.quest){
   case 0:S.quest=1;dialog(N,"Chào cháu, mừng cháu về lại ngôi nhà của ông bà! Vườn bỏ không đã lâu. Cháu ra vườn trước nhà, cuốc đất, gieo 3 hạt giống rồi tưới nước nhé.",PLAY);break;
   case 1:if(S.sown>=3){S.quest=2;S.money+=30;S.seed[DO]+=4;sfx(SFX_WIN);dialog(N,"Khéo tay lắm! Bác cho 30đ với ít hạt đỗ. Đỗ lớn chừng 6 ngày, ngày nào cũng tưới. Thu được thì mang cho bác 4 đỗ nấu xôi.",PLAY);}else dialog(N,"Chọn cuốc bằng nút L, R, đứng trước ô đất rồi bấm A. Sau đó chọn túi hạt để gieo.",PLAY);break;
   case 2:if(S.item[DO]>=4){S.item[DO]-=4;S.quest=3;S.money+=80;sfx(SFX_WIN);dialog(N,"Đỗ mẩy quá! Gửi cháu 80đ. Ao làng dạo này nhiều cá, cháu ra cầu ao câu cho bác 2 con nhé.",PLAY);}else dialog(N,"Tháng chạp trồng khoai, tháng giêng trồng đậu, tháng hai trồng cà. Đỗ chín có quả vàng là hái được.",PLAY);break;
   case 3:if(fishc()>=2){int n=2;for(int i=RO;i<NI&&n;i++)while(n&&S.item[i])S.item[i]--,n--;S.quest=4;S.money+=100;S.seed[RICE]+=10;sfx(SFX_WIN);dialog(N,"Cá tươi roi rói! Biếu cháu 100đ và 10 bó mạ. Cấy xuống ruộng nước phía nam, 12 ngày là gặt. Nộp kho làng 12 thóc nhé.",PLAY);}else dialog(N,"Chọn cần câu, đứng trên cầu ao bấm A. Thấy dấu chấm than thì giật cần ngay!",PLAY);break;
   case 4:if(S.item[RICE]>=12){S.item[RICE]-=12;S.quest=5;S.money+=200;sfx(SFX_WIN);dialog(N,"Thóc vàng óng! Kho làng đầy rồi, gửi cháu 200đ. Mái đình dột quá, làng đang quyên góp 1000đ để sửa, cháu giúp một tay nhé.",PLAY);}else dialog(N,"Nhất nước, nhì phân, tam cần, tứ giống. Lúa cấy tháng giêng đến tháng ba, hoặc tháng sáu đến tháng tám.",PLAY);break;
-  case 5:if(S.money>=1000){S.money-=1000;S.quest=6;sfx(SFX_WIN);dialog(N,"Cả làng đội ơn cháu! Đình sửa xong, treo cờ ngũ sắc mở hội. Từ nay cháu là người của Làng Ven Đê rồi!",PLAY);}else dialog(N,"Còn thiếu cháu ạ. Chợ phiên ngày 3 và 8 bán được giá hơn hẳn ngày thường đấy.",PLAY);break;
-  default:dialog(N,"Đình làng đẹp nhất vùng, nhờ có cháu cả. Rảnh thì ghé uống chén nước chè!",PLAY);}
+  case 5:if(S.money>=1000){S.money-=1000;S.quest=6;sfx(SFX_WIN);dialog(N,"Cả làng đội ơn cháu! Đình sửa xong, treo cờ ngũ sắc mở hội.|Từ nay cháu là người của Làng Ven Đê rồi! Mùa nào việc nấy, làng có việc gì bác sẽ nhờ cháu.",PLAY);}else dialog(N,"Còn thiếu cháu ạ. Chợ phiên ngày 3 và 8 bán được giá hơn hẳn ngày thường đấy.",PLAY);break;
+  default:if(!vtalk(N_CHIEF,PLAY))dialog(N,"Đình làng đẹp nhất vùng, nhờ có cháu cả. Rảnh thì ghé uống chén nước chè!",PLAY);}
 }
 static void talk(int i){
   int r=S.day;
   switch(i){
   case N_CHIEF:talkChief();break;
-  case N_BACA:shopMkt=0;shopTab=0;sel=0;dialog("Bà Cả","Cháu mua hạt giống à? Bà cũng mua nông sản, mà giá không bằng chợ phiên đâu.",SHOP);break;
+  case N_BACA:shopMkt=0;shopTab=0;sel=0;if(!vtalk(N_BACA,SHOP))dialog("Bà Cả","Cháu mua hạt giống à? Bà cũng mua nông sản, mà giá không bằng chợ phiên đâu.",SHOP);break;
   case N_LUA:shopMkt=1;shopTab=1;sel=0;dialog("Cô Lụa","Mua đi bán lại đây! Chợ phiên hôm nay giá tốt, có gì bán cho cô nào?",SHOP);break;
-  case N_CUDO:{static const char*const s[12]={"Tháng giêng trồng đậu, cấy lúa chiêm. Một năm bắt đầu từ mùa xuân, cháu ạ.","Tháng hai trồng cà, trồng ngô. Đất ấm rồi đấy.","Tháng ba rau muống bắt đầu lên xanh. Cấy lúa chiêm thì nhanh tay kẻo muộn.","Lúa chiêm lấp ló đầu bờ, hễ nghe tiếng sấm phất cờ mà lên.","Tháng năm còn gieo được cà với rau muống. Trời nắng lắm, nhớ nghỉ tay.","Tháng sáu cấy lúa mùa. Mưa nhiều, đỡ công tưới.","Tháng bảy mưa ngâu. Lúa mùa vẫn còn cấy được.","Tháng tám trồng khoai, trồng ngô vụ thu. Trăng tháng tám đẹp nhất năm.","Tháng chín gieo su hào. Heo may về rồi.","Tháng mười gặt lúa mùa. Đêm tháng mười chưa cười đã tối.","Tháng một, tháng chạp thì trồng su hào là hơn cả.","Tháng chạp trồng khoai. Sắp Tết rồi, nhà cửa quét dọn chưa cháu?"};dialog("Cụ Đồ",s[month-1],PLAY);break;}
-  case N_TI:{static const char*const s[5]={"Anh chị ơi, trong ao có con cá trắm to bằng cái thúng ấy!","Cá trê chỉ hay ra lúc trời tối thôi. Em rình mãi mới biết!","Con trâu tên là Mực. Nó hiền lắm, cho em cưỡi suốt.","Em chạy nhanh nhất xóm! Giữ nút B là chạy được đó.","Hôm nào trăng tròn em ra sân đình chơi trốn tìm."};dialog("Bé Tí",s[r%5],PLAY);break;}
+  case N_CUDO:{static const char*const s[12]={"Tháng giêng trồng đậu, cấy lúa chiêm. Một năm bắt đầu từ mùa xuân, cháu ạ.","Tháng hai trồng cà, trồng ngô. Đất ấm rồi đấy.","Tháng ba rau muống bắt đầu lên xanh. Cấy lúa chiêm thì nhanh tay kẻo muộn.","Lúa chiêm lấp ló đầu bờ, hễ nghe tiếng sấm phất cờ mà lên.","Tháng năm còn gieo được cà với rau muống. Trời nắng lắm, nhớ nghỉ tay.","Tháng sáu cấy lúa mùa. Mưa nhiều, đỡ công tưới.","Tháng bảy mưa ngâu. Lúa mùa vẫn còn cấy được.","Tháng tám trồng khoai, trồng ngô vụ thu. Trăng tháng tám đẹp nhất năm.","Tháng chín gieo su hào. Heo may về rồi.","Tháng mười gặt lúa mùa. Đêm tháng mười chưa cười đã tối.","Tháng một, tháng chạp thì trồng su hào là hơn cả.","Tháng chạp trồng khoai. Sắp Tết rồi, nhà cửa quét dọn chưa cháu?"};if(!vtalk(N_CUDO,PLAY))dialog("Cụ Đồ",s[month-1],PLAY);break;}
+  case N_TI:{static const char*const s[5]={"Anh chị ơi, trong ao có con cá trắm to bằng cái thúng ấy!","Cá trê chỉ hay ra lúc trời tối thôi. Em rình mãi mới biết!","Con trâu tên là Mực. Nó hiền lắm, cho em cưỡi suốt.","Em chạy nhanh nhất xóm! Giữ nút B là chạy được đó.","Hôm nào trăng tròn em ra sân đình chơi trốn tìm."};if(!vtalk(N_TI,PLAY))dialog("Bé Tí",s[r%5],PLAY);break;}
   case N_BUFF:if(S.trau)dialog("Trâu Mực","Nghé ọ... (Cuốc một nhát được cả ba ô liền!)",PLAY);else dialog("Trâu Mực","Nghé ọ... (Bà Cả cho thuê trâu cày, giá 400đ.)",PLAY);break;
   case N_DOG:dialog("Vàng","Gâu gâu! (Vàng vẫy đuôi rối rít.)",PLAY);break;
   default:dialog("Gà","Cục ta cục tác!",PLAY);}
@@ -245,12 +347,20 @@ static void action(void){
   if((cx==11)&&(cy==8||cy==9)&&tool!=1){say_("Giếng nước trong vắt. Cầm gáo để múc.");return;}
   int i=plotAt(cx,cy);char t=(cx>=0&&cy>=0&&cx<MAPW&&cy<MAPH)?tiles[cy][cx]:'g';
   if(i>=0&&S.p[i].st==2&&S.p[i].age>=crop[S.p[i].crop].days){harvest(&S.p[i],i);return;}
+  if(tool==0&&((py-2)>>4)<=3){int k=vcur();
+    if(k>=0&&VT[k].type==VG_DIKE&&S.vst){if(dikeToday){say_("Hôm nay đắp đủ rồi, mai lại lên đê nhé.");return;}if(!use(15))return;
+      dikeToday=1;S.vprog++;sbeg();sadd("Gánh đất đắp đê: ");snum(S.vprog);sadd("/");snum(VT[k].need);sadd(" ngày");say_(sb);sfx(SFX_HOE);actT=10;botDirty=1;return;}
+    say_("Đê làng cao và chắc. Mùa lũ cả làng lên đây đắp đê.");return;}
   if(tool==0){
     if(i<0){if(t=='w')say_("Cuốc xuống ao làm gì cơ chứ?");else say_("Chỉ cuốc được ở vườn và ruộng nhà mình.");return;}
+    if(S.p[i].st==2){static int last=-1,lastF;  /* nhổ cây: bấm hai lần cho khỏi lỡ tay */
+      if(last==i&&frame-lastF<90){S.p[i].st=1;S.p[i].crop=S.p[i].age=0;last=-1;sbeg();sadd("Đã nhổ cây, ô đất trống rồi.");say_(sb);sfx(SFX_HOE);actT=10;botDirty=1;return;}
+      last=i;lastF=frame;sbeg();sadd("Bấm A lần nữa để nhổ bỏ ");sadd(crop[S.p[i].crop].prod);sadd(".");say_(sb);return;}
     if(S.p[i].st){say_("Ô này cuốc rồi.");return;} if(!use(3))return;
     hoe1(i);if(S.trau){int ox=dir<2?1:0,oy=dir<2?0:1;int a=plotAt(cx+ox,cy+oy),b=plotAt(cx-ox,cy-oy);if(a>=0)hoe1(a);if(b>=0)hoe1(b);}
     sfx(SFX_HOE);actT=10;
   }else if(tool==1){
+    {int k=vcur();if(k>=0&&VT[k].type==VG_RELEASE&&S.vst&&(t=='w'||t=='~')&&S.item[VT[k].a]){S.item[VT[k].a]--;vfinish(k);dialog("Thả cá chép",VT[k].done,PLAY);return;}}
     if(t=='w'||t=='~'||(cx==11&&(cy==8||cy==9))){S.water=12;sfx(SFX_SPLASH);say_("Đã múc đầy gáo nước.");botDirty=1;actT=8;return;}
     if(i<0){return;} if(i>=NG){say_("Ruộng nước, không cần tưới.");return;}
     if(!S.p[i].st){say_("Cuốc đất trước đã.");return;} if(S.p[i].wet){say_("Đất ẩm rồi.");return;}
@@ -382,7 +492,7 @@ static void world(void){
   for(int i=0;i<9;i++)if(npcOn(i)){Npc*n=&npc[i];int an=n->mv?(frame>>3&1):0,x=n->x;
     if(n->kind==2)push(n->sp+(i==N_DOG?(frame>>2&1):an),x,n->y,n->dir==3,n->y);
     else push(psp(n->sp,n->dir,n->mv?1+(frame>>3&1):0),x,n->y,n->dir==3,n->y);
-    if(i==N_CHIEF&&(S.quest==0||(S.quest==1&&S.sown>=3)||(S.quest==2&&S.item[DO]>=4)||(S.quest==3&&fishc()>1)||(S.quest==4&&S.item[RICE]>=12)||(S.quest==5&&S.money>=1000)||(festToday()>=0&&S.giftDay!=S.day)))push(SP_BANG,x,n->y-23-(frame>>4&1),0,999);}
+    if((i==N_CHIEF&&(S.quest==0||(S.quest==1&&S.sown>=3)||(S.quest==2&&S.item[DO]>=4)||(S.quest==3&&fishc()>1)||(S.quest==4&&S.item[RICE]>=12)||(S.quest==5&&S.money>=1000)||(festToday()>=0&&S.giftDay!=S.day)))||(i<5&&vwants(i)))push(SP_BANG,x,n->y-23-(frame>>4&1),0,999);}
   int hf=moving&&mode==PLAY?((walk>>2)&3):0;hf=hf==1?1:hf==3?2:0; 
   push(psp(SP_HERO_D0,dir,hf),px,py,dir==3,py);
   if(actT>0&&mode==PLAY){int ic=tool==0?SP_I_HOE:tool==1?SP_I_CAN:tool==2?SP_I_ROD:crop[tool-3].seed;push(ic,px-8+DX[dir]*9,py-22+DY[dir]*6-(actT>5?4:0)+(dir==1?-6:0),dir==2,dir==1?py-1:py+1);}
@@ -414,6 +524,11 @@ static void drawDlg(void){
 static void paper(void){fb=fbBot;cpy(fbBot,gfx_bin+sprs[SP_PAPER].off,256*192);}
 static void dateline(void){sbeg();if(ngay<=10)sadd("Mồng ");else if(ngay==15)sadd("Rằm ");if(ngay!=15){snum(ngay);sadd(" ");}sadd("tháng ");sadd(mon[month]);}
 static void hint(const char*s){textc(128,171,s,C_K2);}
+/* dòng "Việc làng" ở màn dưới */
+static const char*vline(void){
+  if(S.quest<6)return qtext[S.quest];int k=vcur();if(k<0)return "Chưa có việc làng. Cứ thong thả vui thú điền viên!";
+  sbeg();if(!S.vst){sadd(npcName[VT[k].who]);sadd(" có việc nhờ cháu.");return sb;}
+  sadd(VT[k].title);if(VT[k].type==VG_DIKE){sadd(" (");snum(S.vprog);sadd("/");snum(VT[k].need);sadd(")");}return sb;}
 static void botPlay(void){
   paper(); spr(SP_MOON0+((ngay+1)*8/30&7),9,8,0); dateline();text(42,8,sb,C_E0);text(43,8,sb,C_E0);
   sbeg();int f=festToday();if(f>=0)sadd(fest[f].n);else{sadd(seaname[seas]);if(market())sadd(" · Chợ phiên");else if(rain)sadd(" · Mưa");else{sadd(", năm ");snum(year);}}text(42,21,sb,f>=0||market()?C_E1:C_K2);
@@ -425,7 +540,7 @@ static void botPlay(void){
   for(int i=0;i<NP;i++)if(S.p[i].st==2){int g=i<NG,x=g?G0X+i%GW:P0X+(i-NG)%PW,y=g?G0Y+i/GW:P0Y+(i-NG)/PW,r=S.p[i].age>=crop[S.p[i].crop].days;fill(8+x*3,50+y*3,2,2,r?C_Z1:C_V2);}
   static const u8 nc[5]={C_U1,C_P1,C_V0,C_O0,C_E2};for(int i=0;i<5;i++)if(npcOn(i))fill(7+npc[i].x*3/16,49+npc[i].y*3/16-2,3,3,nc[i]);
   if(frame&8){fill(6+px*3/16,48+py*3/16-2,5,5,C_O1);fill(7+px*3/16,49+py*3/16-2,3,3,C_Z0);}
-  text(134,50,"Việc làng",C_E0);text(135,50,"Việc làng",C_E0);wrap(134,64,114,qtext[S.quest],C_K1,13,999);
+  text(134,50,"Việc làng",C_E0);text(135,50,"Việc làng",C_E0);wrap(134,64,114,vline(),C_K1,13,999);
   fill(134,122,112,18,C_K1);fill(135,123,110,16,C_S3);textc(190,124,"Túi đồ (X)",C_K0);
   for(int i=0;i<nslots();i++){int x=8+i*24,on=i==tool,have=i<3||S.seed[i-3];fill(x,146,23,22,on?C_E1:C_K2);fill(x+(on?2:1),146+(on?2:1),on?19:21,on?18:20,have?(on?C_S4:C_L1):C_L0);
     if(have){spr(i==0?SP_I_HOE:i==1?SP_I_CAN:i==2?SP_I_ROD:crop[i-3].seed,x+3,149,0);if(i>2){sbeg();snum(S.seed[i-3]);int q=textw(sb);texto(x+21-q,157,sb,C_Z0,C_O0);}}}
@@ -462,7 +577,7 @@ static void menu(const char*const*it,int n,const char*head){paper();textc(128,16
 static int menuIn(int n){int r=-1;if(rep&K_DOWN)sel=(sel+1)%n,sfx(SFX_MOVE);if(rep&K_UP)sel=(sel+n-1)%n,sfx(SFX_MOVE);if(down&K_A)r=sel;
   if(down&K_TOUCH&&tx>=48&&tx<208&&ty>=44&&(ty-44)%28<22&&(ty-44)/28<n)r=sel=(ty-44)/28;if(down|rep)botDirty=1;return r;}
 static void botHelp(void){paper();textc(128,9,"Cách chơi",C_E0);
-  static const char*const h[9]={"Phím mũi tên: đi · Giữ B: chạy","A: dùng đồ, nói chuyện, thu hoạch","L, R hoặc chạm: đổi dụng cụ, hạt giống","X: túi đồ, ăn để hồi sức","Chạm bản đồ: tự đi tới chỗ đó","Cuốc, gieo, rồi tưới mỗi ngày (trừ lúa)","Cây chín: bấm A để hái","Chợ phiên: ngày 3, 8, 18, 23, 28","Vào cửa nhà bấm A để ngủ"};
+  static const char*const h[9]={"Phím mũi tên: đi · Giữ B: chạy","A: dùng đồ, nói chuyện, thu hoạch","L, R hoặc chạm: đổi dụng cụ, hạt giống","X: túi đồ, ăn để hồi sức","Chạm bản đồ: tự đi tới chỗ đó","Cuốc, gieo, rồi tưới mỗi ngày (trừ lúa)","Cây chín: bấm A để hái. Cuốc 2 lần: nhổ cây","Chợ phiên: ngày 3, 8, 18, 23, 28","Vào cửa nhà bấm A để ngủ"};
   for(int i=0;i<9;i++)text(14,26+i*16,h[i],i&1?C_K1:C_K0);hint("Bấm A để đóng");}
 
 /* ------------------------------------------------------------ vòng chính */
@@ -475,7 +590,7 @@ void game_frame(u32 h,int x,int y){
   switch(mode){
   case TITLE:{int r=menuIn(3);if(r==0)startNew();else if(r==1){mode=ENTRY;codeN=0;sel=0;codeMsg=0;}else if(r==2){mode=HELP;hint0=1;}break;}
   case PLAY:play();break;
-  case DLG:moving=0;if(dlgPos<dlgLen){dlgPos+=1+(held&K_A?1:0);if((down&(K_A|K_B|K_TOUCH))&&dlgPos>4)dlgPos=dlgLen;}else if(down&(K_A|K_B|K_TOUCH)){mode=dlgNext;top_=0;}break;
+  case DLG:moving=0;if(dlgPos<dlgLen){dlgPos+=1+(held&K_A?1:0);if((down&(K_A|K_B|K_TOUCH))&&dlgPos>4)dlgPos=dlgLen;}else if(down&(K_A|K_B|K_TOUCH)){if(*dlgRest){dlgPage();sfx(SFX_MOVE);}else{mode=dlgNext;top_=0;}}break;
   case SHOP:shop();break; case BAG:bag();break; case FISH:fishing();break;
   case NIGHT:nightT++;if(nightT==40){S.energy=nightKind?60:100;nextday();if(nightKind)say_("Thức khuya quá nên còn uể oải.");}if(nightT>=64)mode=PLAY;break;
   case PAUSE:{int r=menuIn(4);if(r==0||down&(K_B|K_START))mode=PLAY;else if(r==1){mkcode();mode=CODE;}else if(r==2)musicOn^=1;else if(r==3){mode=TITLE;sel=0;S.day=0;setday();}break;}
