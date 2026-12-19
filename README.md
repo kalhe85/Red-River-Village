@@ -1,6 +1,6 @@
 # Làng Ven Đê: Red River Village
 
-Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Toàn bộ bằng tiếng Việt.
+Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Năm khu để đi: nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng. Toàn bộ bằng tiếng Việt.
 
 *A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
 
@@ -20,7 +20,8 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 | L / R | Đổi dụng cụ, hạt giống |
 | X | Túi đồ, ăn để hồi sức |
 | START | Tạm dừng, lấy mã lưu |
-| Chạm bản đồ | Tự đi tới chỗ đó |
+| Chạm bản đồ | Tự đi tới chỗ đó trong khu đang đứng |
+| Đi ra mép bản đồ, theo đường đất | Sang khu bên cạnh |
 | Cuốc, bấm A hai lần vào cây | Nhổ cây |
 
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
@@ -44,7 +45,8 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
 - `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
-- `tools/art.py`: vẽ bản đồ, nhân vật, cây trồng
+- `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
+- `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`
 - `tools/mknds.py`: đóng gói file `.nds`
 - `tests/`: kịch bản tự chơi thử; `tests/pace.c` là bot chơi hết cốt truyện để đo độ dài game
 

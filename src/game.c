@@ -106,12 +106,22 @@ typedef struct{u8 st,crop,age,wet;}Plot;     /* st:0 trống 1 đã cuốc 2 có
 static struct{int day,money,energy,water,quest,sown,trau,giftDay,vq,vst,vprog,vdone;u8 seed[NC],item[NI];Plot p[NP];}S;
 /* vq: việc làng đang tới (bảng VT), vst: 1 là đã nhận việc, vprog: tiến độ (số ngày đắp đê), vdone: số việc làm xong trong năm */
 static int dayi,month,year,seas,ngay,rain,tmin,ttick,mult=10; static int fishToday,dikeToday;
-enum{TITLE,PLAY,DLG,SHOP,BAG,FISH,NIGHT,PAUSE,CODE,ENTRY,HELP};
+enum{TITLE,PLAY,DLG,SHOP,BAG,FISH,NIGHT,PAUSE,CODE,ENTRY,HELP,TRANS};
+/* khu (bản đồ) đang đứng */
+static int zone;static const ZoneDef*Z=&zones[0];
+#define MAPW (Z->w)
+#define MAPH (Z->h)
+static void setzone(int z){zone=z;Z=&zones[z];}
+/* bản đồ nhỏ của khu: tỉ lệ ms điểm ảnh mỗi ô, canh giữa ô 120x90 */
+static int mmox(void){return 8+(120-MAPW*Z->ms)/2;} static int mmoy(void){return 50+(90-MAPH*Z->ms)/2;}
+static void mmxy(int cx,int cy,int*x,int*y){*x=mmox()+cx*Z->ms+Z->ms/2;*y=mmoy()+cy*Z->ms+Z->ms/2;}
+
+static char tileCh(int cx,int cy){return cx>=0&&cy>=0&&cx<MAPW&&cy<MAPH?Z->ch[cy*MAPW+cx]:'#';}
 static int mode,sel,top_,tool; static int px,py,dir,walk,moving,autoN; static u8 autoP[300];
 static int actT,camx,camy,toastT; static char toast[96];
 static const char*dlgName,*dlgText;static int dlgPos,dlgLen,dlgNext;static char dlgBuf[400],dlgAll[900];static const char*dlgRest;
 static int shopTab,shopMkt; static int fishSt,fishT,fishPos,fishV,barPos,barV,fishGot,fishKind,floX,floY; static int nightT,nightKind; static char code[160];static int codeN,codeMax;static const char*codeMsg;
-typedef struct{int sp,x,y,dir,kind,hx,hy,t,mv,f;}Npc; static Npc npc[9];
+typedef struct{int sp,x,y,dir,kind,hx,hy,t,mv,f,z;}Npc; static Npc npc[9];   /* z: khu người đó ở */
 enum{N_CHIEF,N_BACA,N_LUA,N_CUDO,N_TI,N_BUFF,N_HEN,N_HEN2,N_DOG};
 static int market(void){int d=ngay%10;return d==3||d==8;}
 static int festToday(void){for(int i=0;i<NFEST;i++)if(fest[i].d==ngay&&fest[i].m==month)return i;return -1;}
@@ -123,19 +133,21 @@ static void setday(void){
   for(int i=0;i<256;i++)palNow[i]=pals[seas][i];
 }
 static int plotAt(int cx,int cy){
+  if(zone!=Z_FARM)return -1;
   if(cx>=G0X&&cx<G0X+GW&&cy>=G0Y&&cy<G0Y+GH)return(cy-G0Y)*GW+cx-G0X;
   if(cx>=P0X&&cx<P0X+PW&&cy>=P0Y&&cy<P0Y+PH)return NG+(cy-P0Y)*PW+cx-P0X; return -1;}
 static void dlgPage(void){int i=0;while(*dlgRest&&*dlgRest!='|'&&i<399)dlgBuf[i++]=*dlgRest++;dlgBuf[i]=0;if(*dlgRest=='|')dlgRest++;
   dlgText=dlgBuf;dlgPos=0;dlgLen=0;int c;for(const char*s=dlgBuf;*s;){s=u8dec(s,&c);if(c!=' '&&c!='\n')dlgLen++;}}
 static void dialog(const char*n,const char*t,int next){dlgName=n;int i=0;for(;t[i]&&i<899;i++)dlgAll[i]=t[i];dlgAll[i]=0;dlgRest=dlgAll;dlgPage();dlgNext=next;mode=DLG;sfx(SFX_TALK);}
-static void nset(int i,int sp,int x,int y,int kind){npc[i]=(Npc){sp,x,y,0,kind,x,y,30+i*13,0,0};}
+static void nset(int i,int sp,int x,int y,int kind,int z){npc[i]=(Npc){sp,x,y,0,kind,x,y,30+i*13,0,0,z};}
 static const char*vgiver(void);
 static void morning(void){
   setday(); tmin=360;ttick=0;fishToday=0;dikeToday=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
   if(rain)for(int i=0;i<NG;i++)if(S.p[i].st)S.p[i].wet=1;
-  px=92+0;py=152;dir=0;autoN=0;actT=0;
-  nset(N_CHIEF,SP_CHIEF_D0,500,160,0);nset(N_BACA,SP_BACA_D0,372,170,0);nset(N_LUA,SP_LUA_D0,496,276,0);nset(N_CUDO,SP_CUDO_D0,408,140,0);
-  nset(N_TI,SP_TI_D0,330,250,1);nset(N_BUFF,SP_BUFF0,240,300,2);nset(N_HEN,SP_HEN0,230,172,2);nset(N_HEN2,SP_HEN0,60,168,2);nset(N_DOG,SP_DOG0,136,164,2);
+  setzone(SPOT_HOME_Z);px=SPOT_HOME_X;py=SPOT_HOME_Y;dir=0;autoN=0;actT=0;
+#define NS(i,sp,n,k) nset(i,sp,SPOT_##n##_X,SPOT_##n##_Y,k,SPOT_##n##_Z)
+  NS(N_CHIEF,SP_CHIEF_D0,CHIEF,0);NS(N_BACA,SP_BACA_D0,BACA,0);NS(N_LUA,SP_LUA_D0,LUA,0);NS(N_CUDO,SP_CUDO_D0,CUDO,0);
+  NS(N_TI,SP_TI_D0,TI,1);NS(N_BUFF,SP_BUFF0,BUFF,2);NS(N_HEN,SP_HEN0,HEN,2);NS(N_HEN2,SP_HEN0,HEN2,2);NS(N_DOG,SP_DOG0,DOG,2);
   int f=festToday(); sbeg();
   if(f>=0){sadd(fest[f].n);sadd("! Ra đình gặp bác Trưởng thôn.");}
   else if(market())sadd("Hôm nay chợ phiên họp, bán được giá!"); else if(rain)sadd("Trời mưa, khỏi phải tưới vườn."); else {sadd(seaname[seas]);sadd(", trời nắng ráo.");}
@@ -299,9 +311,9 @@ static void talk(int i){
   default:dialog("Gà","Cục ta cục tác!",PLAY);}
 }
 /* ------------------------------------------------------------ di chuyển */
-static int solidAt(int x,int y){int cx=x>>4,cy=y>>4;if(x<0||y<0||cx>=MAPW||cy>=MAPH)return 1;if(solid0[cy][cx])return 1;
-  if(market()&&cy==15&&((cx>=25&&cx<=28)||(cx>=29&&cx<=32)||(cx>=33&&cx<=36)))return 1;return 0;}
-static int npcOn(int i){return i!=N_LUA||market();}
+static int solidAt(int x,int y){int cx=x>>4,cy=y>>4;if(x<0||y<0||cx>=MAPW||cy>=MAPH)return 1;if(Z->sol[cy*MAPW+cx])return 1;
+  if(market()&&Z->ch[cy*MAPW+cx]=='T')return 1;return 0;}   /* T: chỗ dựng lều chợ, chỉ chắn ngày chợ phiên */
+static int npcOn(int i){return npc[i].z==zone&&(i!=N_LUA||market());}
 static int blocked(int x,int y){
   if(solidAt(x-5,y-5)||solidAt(x+4,y-5)||solidAt(x-5,y)||solidAt(x+4,y))return 1;
   for(int i=0;i<9;i++)if(npcOn(i)&&npc[i].kind!=2){int dx=iabs(npc[i].x-x),dy=iabs(npc[i].y-y);if(dx<11&&dy<8&&(dx<iabs(npc[i].x-px)||dy<iabs(npc[i].y-py)))return 1;}
@@ -318,14 +330,16 @@ static int edgeHit(int x,int y,int k,int avoid){
   return 0;}
 /* tìm đường theo ô. Trả về khoảng cách còn thiếu tới đích (0 là tới được) */
 static int route1(int gx,int gy,int avoid){
-  static u8 from[MAPH][MAPW];static s16 q[MAPW*MAPH];int a=0,b=0,sx=px>>4,sy=(py-2)>>4;autoN=0;
+  static u8 fr[ZMAXW*ZMAXH];static s16 q[ZMAXW*ZMAXH];int a=0,b=0,sx=px>>4,sy=(py-2)>>4;autoN=0;
+#define from(y,x) fr[(y)*MAPW+(x)]
   if(gx<0||gy<0||gx>=MAPW||gy>=MAPH)return 0;
-  for(int y=0;y<MAPH;y++)for(int x=0;x<MAPW;x++)from[y][x]=9;
-  from[sy][sx]=8;q[b++]=sy*MAPW+sx;int best=sy*MAPW+sx,bd=999;
+  for(int y=0;y<MAPH;y++)for(int x=0;x<MAPW;x++)from(y,x)=9;
+  from(sy,sx)=8;q[b++]=sy*MAPW+sx;int best=sy*MAPW+sx,bd=999;
   while(a<b){int c=q[a++],x=c%MAPW,y=c/MAPW,d=iabs(x-gx)+iabs(y-gy);if(d<bd){bd=d;best=c;if(!d)break;}
-    for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||from[ny][nx]!=9||solidAt(nx*16+8,ny*16+8)||edgeHit(x*16+8,y*16+10,k,avoid))continue;from[ny][nx]=k;q[b++]=ny*MAPW+nx;}}
-  int c=best,n=0;static u8 t[300];while(n<300){int k=from[c/MAPW][c%MAPW];if(k>3)break;t[n++]=k;c-=DY[k]*MAPW+DX[k];}
+    for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||from(ny,nx)!=9||solidAt(nx*16+8,ny*16+8)||edgeHit(x*16+8,y*16+10,k,avoid))continue;from(ny,nx)=k;q[b++]=ny*MAPW+nx;}}
+  int c=best,n=0;static u8 t[300];while(n<300){int k=from(c/MAPW,c%MAPW);if(k>3)break;t[n++]=k;c-=DY[k]*MAPW+DX[k];}
   for(int i=0;i<n;i++)autoP[i]=t[i];autoN=n;return bd;
+#undef from
 }
 /* tự đi từ ô đang đứng: ưu tiên đường tránh bé Tí; nếu không có thì đi đường thường và chờ bé Tí tránh ra */
 static void route(int gx,int gy){agx=(px>>4)*16+8;agy=((py-2)>>4)*16+10;goalX=gx;goalY=gy;if(route1(gx,gy,1))route1(gx,gy,0);}
@@ -341,13 +355,14 @@ static void hoe1(int i){Plot*p=&S.p[i];if(p->st==0){p->st=1;p->age=0;p->crop=0;p
 static void action(void){
   int cx,cy;target(&cx,&cy);int fx=px+DX[dir]*14,fy=py+DY[dir]*12;
   for(int i=0;i<9;i++)if(npcOn(i)){int w=i==N_BUFF?20:12;if(iabs(npc[i].x-fx)<w&&iabs(npc[i].y-fy)<12){if(npc[i].kind!=2)npc[i].dir=dir^1;talk(i);return;}}
-  if(dir==1&&cy==8&&(cx==5||cx==6)){mode=NIGHT;nightT=0;nightKind=0;sfx(SFX_TALK);return;}
+  if(dir==1&&tileCh(cx,cy)=='D'){mode=NIGHT;nightT=0;nightKind=0;sfx(SFX_TALK);return;}
   if(cx==18+0&&0)return;
-  if(market()&&cy==15&&cx>=25&&cx<=36){talk(N_LUA);return;}
-  if((cx==11)&&(cy==8||cy==9)&&tool!=1){say_("Giếng nước trong vắt. Cầm gáo để múc.");return;}
-  int i=plotAt(cx,cy);char t=(cx>=0&&cy>=0&&cx<MAPW&&cy<MAPH)?tiles[cy][cx]:'g';
+  if(market()&&tileCh(cx,cy)=='T'){talk(N_LUA);return;}
+  if(tileCh(cx,cy)=='W'&&tool!=1){say_("Giếng nước trong vắt. Cầm gáo để múc.");return;}
+  int i=plotAt(cx,cy);char t=tileCh(cx,cy);
   if(i>=0&&S.p[i].st==2&&S.p[i].age>=crop[S.p[i].crop].days){harvest(&S.p[i],i);return;}
-  if(tool==0&&((py-2)>>4)<=3){int k=vcur();
+  if(tool==0&&zone==Z_DIKE&&i<0){int k=vcur();
+    if(tileCh(px>>4,(py-2)>>4)!='d'){say_("Lên mặt đê rồi mới đắp đất được.");return;}
     if(k>=0&&VT[k].type==VG_DIKE&&S.vst){if(dikeToday){say_("Hôm nay đắp đủ rồi, mai lại lên đê nhé.");return;}if(!use(15))return;
       dikeToday=1;S.vprog++;sbeg();sadd("Gánh đất đắp đê: ");snum(S.vprog);sadd("/");snum(VT[k].need);sadd(" ngày");say_(sb);sfx(SFX_HOE);actT=10;botDirty=1;return;}
     say_("Đê làng cao và chắc. Mùa lũ cả làng lên đây đắp đê.");return;}
@@ -361,7 +376,7 @@ static void action(void){
     sfx(SFX_HOE);actT=10;
   }else if(tool==1){
     {int k=vcur();if(k>=0&&VT[k].type==VG_RELEASE&&S.vst&&(t=='w'||t=='~')&&S.item[VT[k].a]){S.item[VT[k].a]--;vfinish(k);dialog("Thả cá chép",VT[k].done,PLAY);return;}}
-    if(t=='w'||t=='~'||(cx==11&&(cy==8||cy==9))){S.water=12;sfx(SFX_SPLASH);say_("Đã múc đầy gáo nước.");botDirty=1;actT=8;return;}
+    if(t=='w'||t=='~'||t=='W'){S.water=12;sfx(SFX_SPLASH);say_("Đã múc đầy gáo nước.");botDirty=1;actT=8;return;}
     if(i<0){return;} if(i>=NG){say_("Ruộng nước, không cần tưới.");return;}
     if(!S.p[i].st){say_("Cuốc đất trước đã.");return;} if(S.p[i].wet){say_("Đất ẩm rồi.");return;}
     if(!S.water){say_("Hết nước! Ra giếng hoặc ao múc thêm.");sfx(SFX_BAD);return;} if(!use(1))return;
@@ -381,7 +396,7 @@ static void action(void){
 }
 static void cycle(int d){int n=nslots();do tool=(tool+d+n)%n;while(tool>2&&!S.seed[tool-3]);sfx(SFX_MOVE);botDirty=1;}
 static void moveNpcs(void){
-  for(int i=0;i<9;i++){Npc*n=&npc[i];if(!n->kind)continue;
+  for(int i=0;i<9;i++){Npc*n=&npc[i];if(!n->kind||n->z!=zone)continue;
     if(--n->t<=0){n->mv=rn(3)?0:1;n->dir=rn(4);if(i==N_BUFF)n->dir=2+rn(2);n->t=20+rn(60);}
     if(n->mv&&(frame&1)){int nx=n->x+DX[n->dir],ny=n->y+DY[n->dir];int R=i==N_TI?60:i==N_BUFF?40:26;
       if(iabs(nx-n->hx)>R||iabs(ny-n->hy)>(i==N_BUFF?4:R/2)||solidAt(nx-6,ny)||solidAt(nx+6,ny)||plotAt(nx>>4,ny>>4)>=0||(n->kind==1&&iabs(nx-px)<12&&iabs(ny-py)<9&&(iabs(nx-px)<iabs(n->x-px)||iabs(ny-py)<iabs(n->y-py))) /* bé Tí không đi vào người chơi, nhưng được đi ra xa */){n->mv=0;}else{n->x=nx;n->y=ny;}}
@@ -389,9 +404,12 @@ static void moveNpcs(void){
 /* bé Tí đứng chắn lối thì bước tránh: sang ngang nếu còn chỗ, không thì đi tiếp ra xa người chơi */
 static int tiFree(Npc*n,int d){for(int t=1;t<=14;t++){int nx=n->x+DX[d]*t,ny=n->y+DY[d]*t;
   if(iabs(nx-n->hx)>60||iabs(ny-n->hy)>30||solidAt(nx-6,ny)||solidAt(nx+6,ny)||plotAt(nx>>4,ny>>4)>=0)return 0;}return 1;}
-static void tiYield(void){Npc*n=&npc[N_TI];if(iabs(n->x-px)>=24||iabs(n->y-py)>=20)return;
+static void tiYield(void){Npc*n=&npc[N_TI];if(n->z!=zone||iabs(n->x-px)>=24||iabs(n->y-py)>=20)return;
   int side=dir<2?(n->x<px?2:3):(n->y<py?1:0),ahead=dir<2?(n->y<py?1:0):(n->x<px?2:3);
   n->dir=tiFree(n,side)?side:tiFree(n,ahead)?ahead:side;n->mv=1;n->t=50;}
+static int transT;static const Warp*transW;
+/* chuyển khu: tối dần, đổi bản đồ, sáng dần */
+static void trans(void){if(++transT==10){const Warp*w=transW;setzone(w->to);px=w->tx*16+8;py=w->ty*16+10;dir=w->d;autoN=0;botDirty=1;}if(transT>=20)mode=PLAY;}
 static void play(void){
   /* thời gian: 10 phút game mỗi 4 giây */
   if(++ttick>=120){ttick=0;tmin+=10;botDirty=1;if(tmin==1260)say_("Khuya rồi, về nhà ngủ thôi!");if(tmin>=1320){mode=NIGHT;nightT=0;nightKind=1;return;}}
@@ -420,11 +438,13 @@ static void play(void){
     if(v>=0&&d<0&&py==oy){if(!blocked(px-5,py+DY[v]))px--;else if(!blocked(px+5,py+DY[v]))px++;}
     moving=1;walk++;
   }
+  {int cx=px>>4,cy=(py-2)>>4;for(int i=0;i<Z->nwarp;i++){const Warp*w=&Z->warp[i];   /* bước vào lối sang khu khác */
+    if(cx>=w->x0&&cx<=w->x1&&cy>=w->y0&&cy<=w->y1){mode=TRANS;transT=0;transW=w;autoN=0;return;}}}
   if(down&K_A)action(); else if(down&K_R)cycle(1);else if(down&K_L)cycle(-1);
   else if(down&K_X){mode=BAG;sel=0;botDirty=1;sfx(SFX_MOVE);}else if(down&K_START){mode=PAUSE;sel=0;botDirty=1;sfx(SFX_MOVE);}else if(down&K_SELECT){mode=HELP;botDirty=1;}
   if(down&K_TOUCH){
     if(ty>=146&&tx>=8&&tx<248){int i=(tx-8)/24;if(i<nslots()){if(i>2&&!S.seed[i-3])say_("Chưa có giống này.");else{tool=i;sfx(SFX_MOVE);}botDirty=1;}}
-    else if(tx>=8&&tx<128&&ty>=50&&ty<140){autoStall=0;route((tx-8)/3,(ty-50)/3);sfx(SFX_MOVE);}
+    else if(tx>=mmox()&&tx<mmox()+MAPW*Z->ms&&ty>=mmoy()&&ty<mmoy()+MAPH*Z->ms){autoStall=0;route((tx-mmox())/Z->ms,(ty-mmoy())/Z->ms);sfx(SFX_MOVE);}
     else if(tx>=132&&ty>=122&&ty<142){mode=BAG;sel=0;botDirty=1;sfx(SFX_MOVE);}
   }
 }
@@ -480,15 +500,17 @@ static void push(int sp,int x,int y,int fl,int sy){
 static int psp(int base,int d,int f){return base+(d==0?0:d==1?3:6)+f;}
 static void world(void){
   fb=fbTop;camx=px-128;camy=py-104;if(camx<0)camx=0;if(camy<0)camy=0;if(camx>MAPW*16-256)camx=MAPW*16-256;if(camy>MAPH*16-192)camy=MAPH*16-192;
-  const u8*m=gfx_bin+MAP_OFF+camy*MAPW*16+camx;u8*p=fbTop;
-  for(int y=0;y<192;y++,m+=MAPW*16,p+=256){if(camx&3){for(int i=0;i<256;i++)p[i]=m[i];}else cpy(p,m,256);}
+  if(MAPW*16<256)camx=(MAPW*16-256)/2;
+  for(int ty=camy>>4;ty<=(camy+191)>>4&&ty<MAPH;ty++)for(int tx=camx>>4;tx<=(camx+255)>>4&&tx<MAPW;tx++){   /* chép từng ô 16x16 */
+    const u8*t=gfx_bin+TILE_OFF+Z->map[ty*MAPW+tx]*256;int X=tx*16-camx,Y=ty*16-camy,x0=X<0?-X:0,x1=X+16>256?256-X:16,y0=Y<0?-Y:0,y1=Y+16>192?192-Y:16;
+    for(int j=y0;j<y1;j++){const u8*q=t+j*16;u8*d=fbTop+(Y+j)*256+X;if(!x0&&x1==16&&!((X)&3))cpy(d,q,16);else for(int i=x0;i<x1;i++)d[i]=q[i];}}
   nL=0;
-  for(int i=0;i<NP;i++){Plot*q=&S.p[i];int g=i<NG,x=(g?G0X+i%GW:P0X+(i-NG)%PW)*16,y=(g?G0Y+i/GW:P0Y+(i-NG)/PW)*16;
+  for(int i=0;i<NP&&zone==Z_FARM;i++){Plot*q=&S.p[i];int g=i<NG,x=(g?G0X+i%GW:P0X+(i-NG)%PW)*16,y=(g?G0Y+i/GW:P0Y+(i-NG)/PW)*16;
     if(x-camx<-20||x-camx>256||y-camy<-20||y-camy>215)continue;
     if(q->st)spr(g?SP_SOIL0+(q->wet?1:0):SP_PADDY,x-camx,y-camy,0);
     if(q->st==2){int a=q->age,n=crop[q->crop].days;int s=a>=n?3:a==0?0:a*2<n?1:2;if(n<=4&&a==1)s=1;push(crop[q->crop].sp+s,x,y,0,y+14);}}
-  for(int i=0;i<NOBJ;i++)push(objs[i].s,objs[i].x,objs[i].y,0,objs[i].y);
-  if(market()){push(SP_STALL1,432,262,0,262);push(SP_STALL2,496,262,0,262);push(SP_STALL3,560,262,0,262);}
+  for(int i=0;i<Z->nobj;i++)push(Z->obj[i].s,Z->obj[i].x,Z->obj[i].y,0,Z->obj[i].y);
+  if(market()&&zone==SPOT_STALL1_Z){push(SP_STALL1,SPOT_STALL1_X,SPOT_STALL1_Y,0,SPOT_STALL1_Y);push(SP_STALL2,SPOT_STALL2_X,SPOT_STALL2_Y,0,SPOT_STALL2_Y);push(SP_STALL3,SPOT_STALL3_X,SPOT_STALL3_Y,0,SPOT_STALL3_Y);}
   for(int i=0;i<9;i++)if(npcOn(i)){Npc*n=&npc[i];int an=n->mv?(frame>>3&1):0,x=n->x;
     if(n->kind==2)push(n->sp+(i==N_DOG?(frame>>2&1):an),x,n->y,n->dir==3,n->y);
     else push(psp(n->sp,n->dir,n->mv?1+(frame>>3&1):0),x,n->y,n->dir==3,n->y);
@@ -498,7 +520,7 @@ static void world(void){
   if(actT>0&&mode==PLAY){int ic=tool==0?SP_I_HOE:tool==1?SP_I_CAN:tool==2?SP_I_ROD:crop[tool-3].seed;push(ic,px-8+DX[dir]*9,py-22+DY[dir]*6-(actT>5?4:0)+(dir==1?-6:0),dir==2,dir==1?py-1:py+1);}
   if(mode==FISH)push(SP_I_ROD,px-8+DX[dir]*10+(dir<2?7:0),py-24,dir==2,dir==1?py-1:py+1);
   for(int i=0;i<nL;i++)spr(L[i].sp,L[i].x,L[i].y,L[i].fl);
-  if(S.quest==6){static const u8 fc[5]={C_E2,C_Z1,C_U2,C_V1,C_L3};for(int k=0;k<2;k++){int x=436+k*152-camx,y=100-camy;fill(x,y,2,62,C_K2);for(int j=0;j<5;j++)fill(x+2,y+j*2,18-j*0,2,fc[j]),fill(x+4+j,y+2+j,14-j*2,10-j*2,fc[j]);}}
+  if(S.quest==6&&zone==SPOT_FLAG_Z){static const u8 fc[5]={C_E2,C_Z1,C_U2,C_V1,C_L3};for(int k=0;k<2;k++){int x=SPOT_FLAG_X+k*152-camx,y=SPOT_FLAG_Y-camy;fill(x,y,2,62,C_K2);for(int j=0;j<5;j++)fill(x+2,y+j*2,18-j*0,2,fc[j]),fill(x+4+j,y+2+j,14-j*2,10-j*2,fc[j]);}}
   if(mode==PLAY&&!moving){int cx,cy;target(&cx,&cy);if(plotAt(cx,cy)>=0)spr(SP_CURSOR,cx*16-camx,cy*16-camy,0);}
   if(rain)for(int i=0;i<46;i++){int x=(i*73+frame*-3)&255,y=(i*41+frame*9+i*i)%192;for(int k=0;k<6&&y+k<192;k++)fbTop[(y+k)*256+((x-(k>>1))&255)]=C_W3;}
 }
@@ -535,11 +557,12 @@ static void botPlay(void){
   sbeg();snum(tmin/60);sadd(":");if(tmin%60<10)sadd("0");snum(tmin%60);textr(246,8,sb,C_K0); sbeg();snum(S.money);sadd("đ");textr(246,21,sb,C_D0);
   text(9,35,"Sức",C_K2);fill(34,37,94,9,C_K1);fill(35,38,92,7,C_L0);int w=S.energy*92/100;fill(35,38,w,7,S.energy>50?C_V1:S.energy>20?C_Z2:C_E2);fill(35,38,w,2,S.energy>50?C_V2:S.energy>20?C_Z1:C_E3);
   text(134,35,"Nước",C_K2);for(int i=0;i<12;i++)fill(166+i*6,38,5,7,i<S.water?C_W2:C_L0);
-  fill(7,49,122,92,C_K1);spr(SP_MINIMAP,8,50,0);
-  if(market())for(int i=0;i<3;i++)fill(8+25*3+i*12,50+15*3,8,5,i==0?C_E2:i==1?C_U2:C_V1);
-  for(int i=0;i<NP;i++)if(S.p[i].st==2){int g=i<NG,x=g?G0X+i%GW:P0X+(i-NG)%PW,y=g?G0Y+i/GW:P0Y+(i-NG)/PW,r=S.p[i].age>=crop[S.p[i].crop].days;fill(8+x*3,50+y*3,2,2,r?C_Z1:C_V2);}
-  static const u8 nc[5]={C_U1,C_P1,C_V0,C_O0,C_E2};for(int i=0;i<5;i++)if(npcOn(i))fill(7+npc[i].x*3/16,49+npc[i].y*3/16-2,3,3,nc[i]);
-  if(frame&8){fill(6+px*3/16,48+py*3/16-2,5,5,C_O1);fill(7+px*3/16,49+py*3/16-2,3,3,C_Z0);}
+  int ms=Z->ms,ox=mmox(),oy=mmoy();fill(7,49,122,92,C_K1);fill(8,50,120,90,C_F0);spr(Z->mini,ox,oy,0);
+  if(market()&&zone==SPOT_STALL1_Z){int xs[3]={SPOT_STALL1_X,SPOT_STALL2_X,SPOT_STALL3_X};for(int i=0;i<3;i++)fill(ox+(xs[i]-26)*ms/16,oy+(SPOT_STALL1_Y-14)*ms/16,ms*3,ms*2,i==0?C_E2:i==1?C_U2:C_V1);}
+  for(int i=0;i<NP&&zone==Z_FARM;i++)if(S.p[i].st==2){int g=i<NG,x=g?G0X+i%GW:P0X+(i-NG)%PW,y=g?G0Y+i/GW:P0Y+(i-NG)/PW,r=S.p[i].age>=crop[S.p[i].crop].days;fill(ox+x*ms,oy+y*ms,ms>2?2:ms,ms>2?2:ms,r?C_Z1:C_V2);}
+  static const u8 nc[5]={C_U1,C_P1,C_V0,C_O0,C_E2};for(int i=0;i<5;i++)if(npcOn(i))fill(ox-1+npc[i].x*ms/16,oy-1+npc[i].y*ms/16-2,3,3,nc[i]);
+  if(frame&8){fill(ox-2+px*ms/16,oy-2+py*ms/16-2,5,5,C_O1);fill(ox-1+px*ms/16,oy-1+py*ms/16-2,3,3,C_Z0);}
+  {int w=textw(Z->name);fill(8,128,w+6,12,C_K1);text(11,126,Z->name,C_Z0);}
   text(134,50,"Việc làng",C_E0);text(135,50,"Việc làng",C_E0);wrap(134,64,114,vline(),C_K1,13,999);
   fill(134,122,112,18,C_K1);fill(135,123,110,16,C_S3);textc(190,124,"Túi đồ (X)",C_K0);
   for(int i=0;i<nslots();i++){int x=8+i*24,on=i==tool,have=i<3||S.seed[i-3];fill(x,146,23,22,on?C_E1:C_K2);fill(x+(on?2:1),146+(on?2:1),on?19:21,on?18:20,have?(on?C_S4:C_L1):C_L0);
@@ -596,6 +619,7 @@ void game_frame(u32 h,int x,int y){
   case PAUSE:{int r=menuIn(4);if(r==0||down&(K_B|K_START))mode=PLAY;else if(r==1){mkcode();mode=CODE;}else if(r==2)musicOn^=1;else if(r==3){mode=TITLE;sel=0;S.day=0;setday();}break;}
   case CODE:if(down&(K_A|K_B|K_TOUCH))mode=PLAY;break;
   case HELP:if(down&(K_A|K_B|K_SELECT|K_TOUCH)){mode=hint0?TITLE:PLAY;hint0=0;sel=0;}break;
+  case TRANS:trans();break;
   case ENTRY:{int add=0;if(rep&K_RIGHT)sel=(sel+1)&31;if(rep&K_LEFT)sel=(sel+31)&31;if(rep&K_DOWN)sel=(sel+8)&31;if(rep&K_UP)sel=(sel+24)&31;if(down&K_A)add=1;
     if(down&K_TOUCH&&ty>=98&&ty<170&&tx>=10&&tx<250){sel=(ty-98)/18*8+(tx-10)/30;add=1;}
     if(add&&codeN<144){code[codeN++]=AL[sel];code[codeN]=0;codeMsg=0;sfx(SFX_MOVE);}if(down&K_Y&&codeN){codeN--;codeMsg=0;}
@@ -609,6 +633,7 @@ void game_frame(u32 h,int x,int y){
   else{
     world();hudTop();if(mode==FISH)drawFish();if(mode==DLG)drawDlg();
     if(tmin<420){tintColor=C_T6;tintAmt=(420-tmin)/15;}else if(tmin>=1020&&tmin<1110){tintColor=C_T5;tintAmt=(tmin-1020)/18;}else if(tmin>=1110){tintColor=C_U0;tintAmt=5+(tmin-1110)/50;if(tintAmt>8)tintAmt=8;}else if(rain){tintColor=C_U1;tintAmt=3;}
+    if(mode==TRANS)fadeAmt=transT<10?transT*16/10:(20-transT)*16/10;
     if(mode==NIGHT){fadeAmt=nightT<30?nightT*16/30:nightT<46?16:(64-nightT)*16/18;if(fadeAmt>16)fadeAmt=16;}
   }
   if((frame&7)==0&&(mode==PLAY||mode==FISH))botDirty=1;

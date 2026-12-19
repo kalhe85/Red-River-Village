@@ -12,36 +12,36 @@ static int fishSold,cropSold,caught,fishOn=1;static long fr0;
 static void mins(const char*s){printf("  ngay %2d %02d:%02d  %-26s tien %4d  | %.0f phut\n",S.day+1,tmin/60,tmin%60,s,S.money,frame/30./60);}
 static int keepFor(int it){int k=vcur();if(k<0)return 0;const VTask*v=&VT[k];
   if(v->type==VG_GIVE&&v->a==it)return v->need; if(v->type==VG_RELEASE&&v->a==it)return 1; return 0;}
-static void toPlot(int i){int g=i<NG,x=g?G0X+i%GW:P0X+(i-NG)%PW,y=g?G0Y+i/GW:P0Y+(i-NG)/PW;go(x,y+1);face(1);}
+static void toPlot(int i){int g=i<NG,x=g?G0X+i%GW:P0X+(i-NG)%PW,y=g?G0Y+i/GW:P0Y+(i-NG)/PW;travel(Z_FARM,x,y+1);face(1);}
 static void need(int c){if(S.energy<c)for(sel=0;sel<NI;sel++)while(S.energy<c&&S.item[sel]>keepFor(sel)&&sel!=DO&&sel!=RICE)eat();mode=PLAY;}
-static void water_(void){for(int i=0;i<NG;i++)if(S.p[i].st==2&&!S.p[i].wet&&S.p[i].age<crop[S.p[i].crop].days){if(!S.water){go(10,9);face(3);tool=1;act();}need(1);toPlot(i);tool=1;act();if(mode!=PLAY)return;}}
+static void water_(void){for(int i=0;i<NG;i++)if(S.p[i].st==2&&!S.p[i].wet&&S.p[i].age<crop[S.p[i].crop].days){if(!S.water){travel(Z_FARM,10,9);face(3);tool=1;act();}need(1);toPlot(i);tool=1;act();if(mode!=PLAY)return;}}
 static void reap(void){for(int i=0;i<NP;i++)if(S.p[i].st==2&&S.p[i].age>=crop[S.p[i].crop].days){toPlot(i);act();}}
 static void sow(int c,int n){for(int i=c==RICE?NG:0;i<(c==RICE?NP:NG)&&n&&S.seed[c]&&inseason(c);i++)if(S.p[i].st<2&&S.energy>8){toPlot(i);if(!S.p[i].st){tool=0;act();}tool=3+c;act();n--;}}
-static void chief(void){int q=S.quest;go(31,10);face(1);P(K_A);if(mode==DLG)skip();if(S.quest!=q)mins(qtext[q]);}
-static void fish_(int until){go(14,13);face(0);tool=2;while(S.energy>=4&&tmin<until&&mode==PLAY&&fishToday<FISHMAX){P(K_A);int n=0,b=fishc();while(mode==FISH&&n++<3000){if(fishSt<2){if(fishSt==1)F(0,9),P(K_A);else F(0,1);}else{int f=(fishPos>>4)+5,bb=(barPos>>4)+15+barV/2;F(f<bb?K_A:0,1);}}caught+=fishc()>b;}}
-static void sell(int keepFish){go(market()?31:23,market()?16:10);if(market())face(1);else{go(23,11);face(1);}P(K_A);if(mode==DLG)skip();if(mode!=SHOP){printf("ban hut %d %d\n",px,py);return;}
+static void chief(void){int q=S.quest;toChief();P(K_A);if(mode==DLG)skip();if(S.quest!=q)mins(qtext[q]);}
+static void fish_(int until){travel(Z_FARM,14,13);face(0);tool=2;while(S.energy>=4&&tmin<until&&mode==PLAY&&fishToday<FISHMAX){P(K_A);int n=0,b=fishc();while(mode==FISH&&n++<3000){if(fishSt<2){if(fishSt==1)F(0,9),P(K_A);else F(0,1);}else{int f=(fishPos>>4)+5,bb=(barPos>>4)+15+barV/2;F(f<bb?K_A:0,1);}}caught+=fishc()>b;}}
+static void sell(int keepFish){if(market())travel(SPOT_STALL1_Z,36,27);else travel(SPOT_BACA_Z,SPOT_BACA_X>>4,((SPOT_BACA_Y-2)>>4)+1);face(1);P(K_A);if(mode==DLG)skip();if(mode!=SHOP){printf("ban hut %d %d\n",px,py);return;}
   shopTab=1;for(sel=0;sel<NI;sel++){int keep=sel==DO&&S.quest<=2?4:sel==RICE&&S.quest<=4?12:0;if(S.quest>=6){keep=keepFor(sel);if(sel==RICE&&keep<12)keep=12;}while(S.item[sel]>keep&&!(sel>=NC&&sel!=CHEP&&fishc()<=keepFish)){int m=S.money;buysell(1);if(sel<NC)cropSold+=S.money-m;else fishSold+=S.money-m;}}F(0,30);
   shopTab=0;if(S.quest<6){int b=month<4?DO:month==4?NGO:RAU;int free_=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;for(sel=b;inseason(b)&&S.seed[b]<free_&&S.money>=crop[b].cost;)buysell(1);}
   else{static const u8 pref[6]={SUHAO,NGO,CA,KHOAI,DO,RAU};int free_=0,fr=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;for(int i=NG;i<NP;i++)fr+=S.p[i].st<2;
     for(int j=0;j<6;j++){int b=pref[j];if(!inseason(b))continue;for(sel=b;S.seed[b]<free_&&S.money>=crop[b].cost+250;)buysell(1);break;}
     for(sel=RICE;inseason(RICE)&&S.seed[RICE]<fr&&S.seed[RICE]<20&&S.money>=crop[RICE].cost+250;)buysell(1);}P(K_B);mode=PLAY;}
 static void talkTo(int i){for(int t=0;t<8&&mode==PLAY;t++){   /* đứng dưới, trái, phải, trên người cần gặp */
-    int s=t&3,x=npc[i].x>>4,y=(npc[i].y-2)>>4;if(i==N_CHIEF&&!s){go(31,10);face(1);}else if(i==N_BACA&&!s){go(23,11);face(1);}
-    else{static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};go(x+ox[s],y+oy[s]);face(fd[s]);}P(K_A);}
+    int s=t&3,x=npc[i].x>>4,y=(npc[i].y-2)>>4;if(i==N_CHIEF&&!s)toChief();else if(i==N_BACA&&!s){travel(SPOT_BACA_Z,SPOT_BACA_X>>4,((SPOT_BACA_Y-2)>>4)+1);face(1);}
+    else{static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};travel(npc[i].z,x+ox[s],y+oy[s]);face(fd[s]);}P(K_A);}
   if(mode==DLG)skip();if(mode==SHOP)P(K_B);mode=PLAY;}
 static int vcount;
 static void vcheck(void){if(S.vdone>vcount){vcount=S.vdone;mins(VT[S.vq-1].title);}}  /* in ra mỗi việc làng vừa xong */
 static void village(void){int k=vcur();if(k<0||mode!=PLAY)return;const VTask*v=&VT[k];
   if(!S.vst)talkTo(v->who);
   if(vcur()==k&&S.vst){
-    if(v->type==VG_DIKE&&!dikeToday&&S.vprog<v->need){need(15);go(19,2);face(1);tool=0;act();}
-    if(v->type==VG_RELEASE&&S.item[v->a]){go(14,13);face(0);tool=1;act();if(mode==DLG)skip();}
+    if(v->type==VG_DIKE&&!dikeToday&&S.vprog<v->need){need(15);travel(Z_DIKE,20,13);face(1);tool=0;act();}
+    if(v->type==VG_RELEASE&&S.item[v->a]){travel(Z_FARM,14,13);face(0);tool=1;act();if(mode==DLG)skip();}
     if(v->type==VG_NIGHT&&dayi==v->e){while(tmin<1090&&mode==PLAY)F(0,30);talkTo(v->who);}
     else if(v->type!=VG_RELEASE&&vready(k))talkTo(v->who);}
   if(vcur()==k&&S.vst&&v->type==VG_PLANT&&v->a!=RICE&&inseason(v->a)){int fr=0;for(int i=0;i<NG;i++)fr+=S.p[i].st<2;   /* vườn đầy thì nhổ bớt */
     for(int i=0;i<NG&&fr+vplanted(v->a)<v->need;i++)if(S.p[i].st==2&&S.p[i].crop!=v->a){toPlot(i);tool=0;P(K_A);P(K_A);F(0,12);fr++;}}
 }
-static void bed(void){if(mode==PLAY){go(5,9);face(1);P(K_A);}F(0,70);if(mode!=PLAY)mode=PLAY;}
+static void bed(void){if(mode==PLAY){travel(Z_FARM,5,9);face(1);P(K_A);}F(0,70);if(mode!=PLAY)mode=PLAY;}
 static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;frame=0;caught=fishSold=cropSold=0;game_init(seed);F(0,2);P(K_A);skip();chief();sow(DO,6);sow(KHOAI,4);sow(RICE,6);water_();
   for(int d=0;year?S.day<120:d<130&&S.quest<6;d++){if(d>200)break;
     if(d){reap();water_();}

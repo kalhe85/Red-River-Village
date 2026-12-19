@@ -18,7 +18,8 @@ Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow n
 - `src/game.c` là lõi, không đụng phần cứng. Vẽ vào hai khung 256x192, 8 bit màu, 30 khung/giây.
 - `src/nds9.c` (hình, phím) và `src/nds7.c` (cảm ứng, nhạc) tự viết, không dùng libnds. Nhạc chỉ phát sóng vuông theo nốt, chưa phát được WAV.
 - `tools/art.py` vẽ mọi hình bằng mã và sinh `build/gfx.h`, `build/gfx.bin`. Bảng màu chung tối đa 255 màu; màu cỏ và lá đổi theo mùa.
-- RAM máy DS thường là 4 MB; game đang dùng khoảng 0,7 MB.
+- Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 5 khu hiện có khoảng 1.770 ô khác nhau (440 KB); mỗi khu mới thêm khoảng 300-400 ô.
+- RAM máy DS thường là 4 MB; game đang dùng khoảng 1 MB.
 - Đổi dữ liệu trong `mkcode`/`loadcode` sẽ làm mã lưu cũ hết dùng được: phải giữ tương thích hoặc ghi rõ trong CHANGELOG.
 
 ## Tình trạng 0.1.0
@@ -40,7 +41,8 @@ Chủ dự án đã chốt (2026-12-19):
 - Làm đủ cả năm âm lịch, mục tiêu 8-12 giờ chơi. Thứ tự: việc làng (xong) → thân thiết với dân làng và sổ tay phong tục → nấu ăn → nuôi gà vịt.
 - Người chơi chính là con gái chủ dự án, 9 tuổi: câu ngắn, dễ hiểu, giải thích phong tục làng quê đồng bằng Bắc Bộ.
 - Nấu ăn cần nhiều món đặc trưng Việt Nam, ví dụ: bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè, cốm, rượu nếp, giò lụa, thịt đông, dưa hành, nem rán, canh cua rau đay, rau muống luộc, cà pháo muối, cá kho, bún riêu, bánh cuốn, canh chua, đậu phụ rán.
-- Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá (đi qua lại giữa các khu), và game đáng chơi so với Stardew Valley mà con đã chơi. Bản đồ hiện là một ảnh vẽ sẵn 40x30 ô (khoảng 300 KB); muốn rộng phải đổi sang vẽ bằng ô lặp lại (tileset). Đang chờ chủ dự án chốt có làm phần này trước các phần nội dung còn lại không.
+- Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá, và game đáng chơi so với Stardew Valley mà con đã chơi. Mục tiêu đã chốt: 6-8 khu khám phá; khoảng 20 loại cây, 10-15 loại cá; 10 dân làng có chuyện thân thiết; nuôi gà vịt lợn; khoảng 25 món ăn Việt.
+4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 5 khu (nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn, trong nhà các gian; sau đó lần lượt thân thiết và sổ tay → nấu ăn → gà vịt lợn, thêm cây và cá.
 
 Ghi chú từ bot chơi cả năm: cuối năm có 12.000-16.000đ mà không có gì để tiêu. Cần chỗ tiêu tiền (gà vịt, sửa nhà, dụng cụ tốt hơn, mở rộng vườn).
 
