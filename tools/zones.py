@@ -287,7 +287,8 @@ F.rect('v',3,13,8,16); F.rect('w',12,12,17,16); F.T[12][14]='k'; F.T[13][14]='k'
 F.rect('o',2,20,11,26); F.rect('r',3,21,10,25)
 F.rect('p',21,19,30,19); F.rect('v',23,14,30,17)                  # đất hoang, sau này mở rộng vườn
 F.rect('o',23,22,36,26); F.rect('q',24,23,35,25)
-F.o('HOUSE',92,142,(3,5,8,8)); F.o('WELL',184,152,(11,8,11,9)); F.o('JAR',40,152,(2,9,2,9)); F.o('STRAW',232,150,(13,8,15,9))
+F.solid.append((3,5,8,8))   # nhà mình do game vẽ theo cấp nhà
+F.o('WELL',184,152,(11,8,11,9)); F.o('JAR',40,152,(2,9,2,9)); F.o('STRAW',232,150,(13,8,15,9))
 for x in range(3,9):
     if x!=5: F.ot('FENCE',x,12); F.solid.append((x,12,x,12))
 for y in range(12,17): F.ot('FENCE',2,y); F.solid.append((2,y,2,y))
@@ -411,7 +412,7 @@ for z in ZONES:
 print('o 16x16 khac nhau:',len(TILEB),'=',len(TILEB)*256//1024,'KB')
 # bản đồ nhỏ cho màn dưới
 COL={'X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
-BIG={'HOUSE':'R3','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
+BIG={'HOUSE':'R3','HOUSE0':'S2','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
 for z in ZONES:
     s=max(1,min(120//z.w,90//z.h)); a=np.zeros((z.h*s,z.w*s),np.uint8)
     for y in range(z.h):

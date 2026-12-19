@@ -2,6 +2,20 @@
 
 ## Chưa phát hành
 
+- Kỹ năng: 4 kỹ năng (Trồng trọt, Câu cá, Chăn nuôi, Nấu ăn), mỗi kỹ năng 5 cấp. Làm việc nào thì kỹ năng đó lên dần; lên cấp thì báo kèm cái lợi mới:
+  - Trồng trọt: gáo chứa 18 nước, cuốc bớt sức, có lúc thu hoạch gấp đôi, tưới không tốn sức
+  - Câu cá: cá cắn câu nhanh hơn, thanh câu rộng hơn, mỗi ngày câu thêm được 1-2 con
+  - Chăn nuôi: gà vịt ăn no là đẻ, lợn lớn nhanh hơn, có lúc được trứng đôi, bán lợn và trứng được giá hơn
+  - Nấu ăn: món ăn hồi sức nhiều hơn, nấu nhanh hơn, có lúc nấu được hai phần
+- Nhà 4 cấp theo kiểu nhà xưa Bắc Bộ. Chơi mới bắt đầu ở nhà tranh vách đất (lá thư của bà sửa theo). Nhờ bác Thiết ở xóm làng làm nhà: lần đầu bác nói giá, lần sau trả tiền và thóc, thợ làm 3 ngày rồi làm lễ cất nóc
+  - Nhà ngói ba gian (2.000đ, 20 thóc): mái không dột, ngủ muộn vẫn dậy đủ sức
+  - Nhà ngói năm gian, sân gạch (5.000đ, 30 thóc): phơi thóc, bán thóc được giá hơn; trong nhà treo tranh Đông Hồ, câu đối
+  - Nhà gỗ lim chạm khắc (12.000đ, 40 thóc): khách quý hay ghé, trò chuyện thân nhanh gấp đôi; trong nhà có hoành phi
+  - Mỗi cấp nhà thêm 10 sức tối đa. Nhà bên ngoài, sân, vách và nền trong nhà đổi theo cấp
+- Sổ tay thêm mục Kỹ năng: cấp, thanh kinh nghiệm, cái lợi cấp kế tiếp của từng kỹ năng, và cấp nhà; bấm A để xem lợi từng cấp
+- Mã lưu thêm cấp nhà, nhà đang làm, kinh nghiệm 4 kỹ năng ở cuối. Mã cũ vẫn nạp được: nhà là nhà ngói ba gian như trước, kỹ năng bắt đầu từ cấp 0
+- Bot pace cả năm có nuôi và làm nhà: lên nhà ngói ba gian khoảng ngày 63, năm gian ngày 78-80, nhà gỗ lim khoảng ngày 92 (một lượt thiếu thóc nên chưa lên); Trồng trọt cấp 5 khoảng ngày 69, Câu cá cấp 5 ngày 89, Chăn nuôi cấp 5 ngày 108. Bot còn 9.500-21.700đ cuối năm, cả năm 6 giờ 25 phút
+- `test.sh` thêm kỹ năng (lời báo lên cấp vừa khung, từng cái lợi) và làm nhà đủ 3 lần (ảnh 80-87)
 - Tạo nhân vật khi chơi mới: chọn bạn gái (áo hồng, tóc tết) hay bạn trai, đặt tên; chọn thú cưng là chó hay mèo, đặt tên. Bàn phím có đủ chữ cái tiếng Việt và 5 dấu thanh (gõ chữ rồi bấm dấu). Chưa đặt tên thì dùng tên mặc định: Mai hoặc Nam, chó Vàng hoặc mèo Mướp. Lá thư của bà gọi đúng tên
 - Thú cưng: trò chuyện mỗi ngày thì thân hơn; đủ 10 và 30 ngày thì có lời kể về chó giữ nhà, mèo bắt chuột giữ thóc
 - Nuôi gà vịt lợn ở vườn nhà: chuồng gà, ao vịt, chuồng lợn cũ của bà đã hỏng, sửa lại hết 300đ, 400đ, 600đ (bấm A ở chuồng hai lần)

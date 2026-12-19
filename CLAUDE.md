@@ -46,9 +46,10 @@ Chủ dự án đã chốt (2026-12-19):
 5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. 
 6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
 7. Gà vịt lợn: xong (chuồng, con giống, cho ăn, trứng, bán lợn). Tạo nhân vật bạn gái/bạn trai, thú cưng chó/mèo, đặt tên có dấu: xong.
-8. Chủ dự án hỏi thêm (2026-12-19): kỹ năng và cấp độ nhân vật, nâng cấp nhà từ lều tranh lên các kiểu nhà xưa. Tiếp theo: phần này, rồi thêm cây và cá, phố huyện.
+8. Kỹ năng và nhà: xong. 4 kỹ năng x 5 cấp (`skNeed`, `skPerk`, `gainxp`), nhà 4 cấp (`hlv`, `hMoney`, `houseTalk` ở bác Thiết, thợ làm 3 ngày `hb`). Sổ tay có mục Kỹ năng.
+9. Chủ dự án đã duyệt chuyển sang BlocksDS để lưu vào thẻ SD (2026-12-19). Cần mở mạng tới `wonderful.asie.pl` (chỗ tải bộ công cụ). Sau đó: thêm cây và cá, phố huyện.
 
-Ghi chú từ bot chơi cả năm: cuối năm có 12.000-16.000đ mà không có gì để tiêu. Cần chỗ tiêu tiền (gà vịt, sửa nhà, dụng cụ tốt hơn, mở rộng vườn).
+Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 
 ## Nhạc và hình mới
 

@@ -106,6 +106,82 @@ for x in(43,50,58,65): d.rectangle([x,48,x+6,71],fill=ci('K2'));d.rectangle([x+1
 d.rectangle([54,47,61,71],fill=ci('O0'))
 for x in(41,74): d.rectangle([x-1,50,x+1,60],fill=ci('E1'));d.line([x-1,52,x-1,52],fill=ci('Z1'));d.line([x+1,57,x+1,57],fill=ci('Z1'))
 im=roof(im,2,8,113,44,14); im=outline(im); add('HOUSE',im,58,76)
+# các cấp nhà của mình: 0 nhà tranh vách đất, 1 nhà ngói ba gian (HOUSE), 2 nhà ngói năm gian, 3 nhà gỗ lim hai tầng mái
+def thatch(im,x0,y0,x1,y1,inset):
+    a=arr(im).copy()
+    for y in range(y0,y1+1):
+        t=(y-y0)/(y1-y0); ins=int(inset*(1-t)**1.1)
+        for x in range(x0+ins,x1-ins+1):
+            k=2+((x*7+y*3)%5==0)-((x*3+y*5)%7==0)+(1 if t<.2 else 0)-(1 if t>.85 else 0)
+            if (y-y0)%5==4 and (x+y)%3: k-=1
+            a[y,x]=ci('S%d'%max(0,min(4,k)))
+    im=Image.fromarray(a);d=dr(im);d.line([x0+inset,y0,x1-inset,y0],fill=ci('S0'));d.line([x0,y1,x1,y1],fill=ci('S0'))
+    for x in range(x0+2,x1,4): d.line([x,y1,x+1,y1+2],fill=ci('S1'))
+    return im
+im=new(116,78);d=dr(im)
+d.rectangle([10,42,105,75],fill=ci('D2'))
+for y in range(44,75,3):
+    for x in range(11+(y%2)*2,105,5): d.point([x,y],fill=ci('D1' if (x+y)%3 else 'D3'))
+for x in(10,56,102): d.rectangle([x,42,x+3,75],fill=ci('K1'))
+d.rectangle([48,52,63,75],fill=ci('K1'));d.rectangle([49,53,62,75],fill=ci('O1'));d.rectangle([49,53,55,75],fill=ci('K2'))
+for a in(22,76): d.rectangle([a,52,a+16,63],fill=ci('O1'));[d.line([x,52,x,63],fill=ci('K3')) for x in range(a+2,a+16,3)]
+im=thatch(im,0,10,115,46,16); im=outline(im); add('HOUSE0',im,58,76)
+im=new(116,78);d=dr(im)
+d.rectangle([6,40,109,74],fill=ci('L1'));d.rectangle([6,40,109,45],fill=ci('L0'))
+d.rectangle([2,71,113,77],fill=ci('B1'));d.line([2,71,113,71],fill=ci('B3'));[d.line([x,72,x,77],fill=ci('B0')) for x in range(4,113,8)]
+for x in(6,26,46,66,86,106): d.rectangle([x,40,x+3,70],fill=ci('K2'));d.line([x,40,x,70],fill=ci('K3'))
+for a in(10,30,70,90):
+    d.rectangle([a,48,a+15,70],fill=ci('K1'));[d.rectangle([a+1+i*5,49,a+4+i*5,69],fill=ci('K3')) for i in range(3)]
+d.rectangle([50,46,65,70],fill=ci('E1'));d.rectangle([51,47,57,69],fill=ci('E2'));d.rectangle([58,47,64,69],fill=ci('E2'));d.rectangle([53,55,55,58],fill=ci('Z1'));d.rectangle([60,55,62,58],fill=ci('Z1'))
+for x in(47,67): d.rectangle([x,47,x+1,66],fill=ci('E1'));[d.point([x,y],fill=ci('Z1')) for y in(50,55,60)]
+im=roof(im,0,6,115,40,12,curl=6); im=outline(im); add('HOUSE2',im,58,76)
+im=new(116,78);d=dr(im)
+d.rectangle([6,44,109,74],fill=ci('K1'))
+for a in range(8,108,16):
+    d.rectangle([a,47,a+13,70],fill=ci('K2'));d.rectangle([a+2,49,a+11,57],fill=ci('K0'));d.rectangle([a+2,60,a+11,68],fill=ci('K0'))
+    d.ellipse([a+4,50,a+9,55],outline=ci('K3'));d.line([a+3,64,a+10,64],fill=ci('K3'))
+d.rectangle([2,71,113,77],fill=ci('A2'));d.line([2,71,113,71],fill=ci('A4'))
+d.rectangle([48,47,67,70],fill=ci('E0'));d.rectangle([50,49,65,70],fill=ci('E1'));d.line([57,49,57,70],fill=ci('O1'));[d.point([x,58],fill=ci('Z1')) for x in(55,59)]
+d.rectangle([42,40,73,44],fill=ci('E1'));d.rectangle([44,41,71,43],fill=ci('Z1'))
+im=roof(im,4,26,111,44,10,curl=5)
+im=roof(im,14,4,101,24,14,curl=7)
+d=dr(im);d.rectangle([20,24,95,27],fill=ci('K0'));[d.rectangle([x,24,x+2,27],fill=ci('Z2')) for x in range(22,94,8)]
+im=outline(im); add('HOUSE3',im,58,76)
+# sân trước nhà tranh: đất nện thay sân gạch
+a=np.zeros((48,128),np.uint8)
+for y in range(48):
+    for x in range(128):
+        v=(x*37+y*91+(x*y)%13)%17; a[y,x]=ci('D3' if v<9 else 'D2' if v<14 else 'D4')
+add('YARD0',Image.fromarray(a))
+# trong nhà: nền đất nện, vách đất (nhà tranh); vách gỗ lim (nhà gỗ); tranh Đông Hồ, câu đối, hoành phi
+a=np.zeros((128,224),np.uint8)
+for y in range(128):
+    for x in range(224):
+        v=(x*53+y*29+(x//7)*(y//5))%19; a[y,x]=ci('D2' if v<11 else 'D1' if v<15 else 'D3')
+add('FLOOR0',Image.fromarray(a))
+im=new(256,48);d=dr(im);d.rectangle([0,0,255,47],fill=ci('D2'))
+for y in range(2,46,3):
+    for x in range((y%2)*3,256,6): d.point([x,y],fill=ci('D1'));d.point([x+2,y+1],fill=ci('D3'))
+for x in(0,88,168,252): d.rectangle([x,0,x+3,47],fill=ci('K1'))
+d.rectangle([0,0,255,4],fill=ci('K1'));d.rectangle([0,40,255,47],fill=ci('D1'))
+add('WALL0',im)
+im=new(256,48);d=dr(im);d.rectangle([0,0,255,47],fill=ci('K1'))
+for a0 in range(4,252,24): d.rectangle([a0,8,a0+19,38],fill=ci('K2'));d.rectangle([a0+3,11,a0+16,35],fill=ci('K0'));d.ellipse([a0+6,17,a0+13,28],outline=ci('K3'))
+for x in(0,88,168,252): d.rectangle([x,0,x+3,47],fill=ci('K0'));d.line([x+1,0,x+1,47],fill=ci('Z2'))
+d.rectangle([0,0,255,5],fill=ci('K0'));d.line([0,5,255,5],fill=ci('Z2'));d.rectangle([0,41,255,47],fill=ci('K0'))
+add('WALL3',im)
+def dongho(kind):
+    im=new(18,22);d=dr(im);d.rectangle([0,0,17,21],fill=ci('L2'));d.rectangle([1,1,16,20],fill=ci('L3'))
+    if kind==0:   # tranh lợn
+        d.ellipse([3,9,15,17],fill=ci('A0'));d.ellipse([2,10,6,14],fill=ci('A0'));d.arc([5,10,13,16],200,340,fill=ci('L3'));d.line([5,17,5,19],fill=ci('A0'));d.line([13,17,13,19],fill=ci('A0'))
+        d.line([9,3,9,8],fill=ci('F2'));d.ellipse([6,2,12,6],fill=ci('V1'))
+    else:         # tranh gà
+        d.ellipse([4,8,13,16],fill=ci('E2'));d.ellipse([10,4,15,9],fill=ci('E2'));d.polygon([(4,10),(1,4),(6,8)],fill=ci('U2'));d.rectangle([12,2,14,4],fill=ci('E1'));d.point([16,6],fill=ci('Z2'))
+        d.line([8,16,8,19],fill=ci('Z2'));d.line([11,16,11,19],fill=ci('Z2'))
+    return outline(im)
+add('TRANH0',dongho(0),9,21);add('TRANH1',dongho(1),9,21)
+im=new(5,34);d=dr(im);d.rectangle([0,0,4,33],fill=ci('E1'));[d.rectangle([1,y,3,y+3],fill=ci('Z1')) for y in range(3,31,7)];add('CAUDOI',outline(im),2,33)
+im=new(52,12);d=dr(im);d.rectangle([0,0,51,11],fill=ci('O1'));d.rectangle([1,1,50,10],fill=ci('E0'));[d.rectangle([x,3,x+5,8],fill=ci('Z1')) for x in(9,20,31,42)];add('HOANHPHI',outline(im),26,11)
 
 # đình làng
 im=new(168,96);d=dr(im)
@@ -457,6 +533,7 @@ crop('SUHAO',suhao)
 # ------------------------------------------------ biểu tượng 16x16
 def icon(n,f):
     im=new(16,16);f(dr(im)); add(n,outline(im),0,0)
+icon('I_HOUSE',lambda d:(d.polygon([(1,8),(8,2),(15,8)],fill=ci('R2')),d.rectangle([3,8,13,14],fill=ci('L1')),d.rectangle([7,10,9,14],fill=ci('K1')),d.line([1,8,15,8],fill=ci('R0'))))
 icon('I_HOE',lambda d:(d.line([3,13,11,4],fill=ci('K3'),width=2),d.polygon([(8,2),(14,4),(13,9),(10,6)],fill=ci('A4')),d.line([13,9,14,4],fill=ci('A2'))))
 icon('I_CAN',lambda d:(d.polygon([(2,6),(11,6),(10,14),(3,14)],fill=ci('K3')),d.line([2,8,11,8],fill=ci('S3')),d.line([3,12,10,12],fill=ci('S3')),d.rectangle([3,5,10,6],fill=ci('W3')),d.arc([2,1,11,11],180,360,fill=ci('K1')),d.line([13,9,13,11],fill=ci('W2'))))
 icon('I_ROD',lambda d:(d.line([2,14,12,2],fill=ci('S2'),width=2),d.line([12,2,13,10],fill=ci('A5')),d.ellipse([12,10,14,13],fill=ci('E2'))))

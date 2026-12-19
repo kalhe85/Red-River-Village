@@ -19,7 +19,7 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 | A | Dùng dụng cụ, nói chuyện, thu hoạch |
 | L / R | Đổi dụng cụ, hạt giống |
 | X | Túi đồ (nông sản, món ăn), ăn để hồi sức; đứng trước ai thì biếu quà |
-| Y | Sổ tay: dân làng, chuyện kể, ngày lễ, món ăn |
+| Y | Sổ tay: dân làng, chuyện kể, ngày lễ, món ăn, kỹ năng |
 | START | Tạm dừng, lấy mã lưu |
 | Chạm bản đồ | Tự đi tới chỗ đó trong khu đang đứng |
 | Đi ra mép bản đồ, theo đường đất | Sang khu bên cạnh |
@@ -30,6 +30,8 @@ Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa
 Bắt đầu chơi thì chọn làm bạn gái hay bạn trai, đặt tên, chọn nuôi chó hay mèo. Vườn nhà có chuồng gà, ao vịt, chuồng lợn cũ của bà: sửa lại, mua con giống ở chợ phiên, cho ăn mỗi ngày để nhặt trứng, nuôi lợn lớn.
 
 Trong nhà có bếp để nấu 27 món Việt (bánh chưng, bánh trôi, xôi gấc, bún riêu, canh cua rau đay...), giường để ngủ và bàn thờ để cúng ngày lễ. Dân làng thân thiết sẽ dạy thêm món; đồ bếp mua ở quán bà Cả và chợ phiên.
+
+Làm việc gì thì kỹ năng đó lên cấp (trồng trọt, câu cá, chăn nuôi, nấu ăn; mỗi kỹ năng 5 cấp, mỗi cấp một cái lợi). Bắt đầu ở nhà tranh vách đất; dành tiền và thóc nhờ bác Thiết làm nhà ngói ba gian, nhà năm gian sân gạch, rồi nhà gỗ lim. Xem trong sổ tay, mục Kỹ năng.
 
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
