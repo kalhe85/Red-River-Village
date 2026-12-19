@@ -10,7 +10,7 @@ Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao c�
 
 Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 
-- **Giả lập:** mở file bằng melonDS hoặc DeSmuME.
+- **Giả lập:** mở file bằng melonDS hoặc DeSmuME. Trên melonDS, muốn lưu game thì bật thẻ SD ảo (DLDI) và tắt mục "sync SD to folder"; bật mục này mà tắt ngang giả lập thì mất bài lưu (do giả lập, không phải do game).
 - **Máy thật:** cần flashcart, hoặc DSi đã cài homebrew (TWiLight Menu++). Chưa thử trên máy thật.
 - **Lưu game:** mỗi sáng game tự lưu vào tệp `lang-ven-de.sav` nằm cạnh file `.nds` trên thẻ nhớ; lần sau chọn "Chơi tiếp" ở màn tiêu đề. Máy hay giả lập không có thẻ nhớ thì dùng mã lưu (START, "Lấy mã lưu").
 
@@ -49,7 +49,7 @@ Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ng
 
 ## Hạn chế hiện tại
 
-- Lưu vào thẻ nhớ chưa thử trên máy thật (giả lập DeSmuME không có thẻ nhớ). Nếu không lưu được, mã lưu ký tự vẫn dùng được như cũ.
+- Lưu vào thẻ nhớ đã chạy đúng trên melonDS có thẻ SD ảo, chưa thử trên máy thật (DeSmuME không có thẻ nhớ). Nếu không lưu được, mã lưu ký tự vẫn dùng được như cũ.
 
 ## Build
 
