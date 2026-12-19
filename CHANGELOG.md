@@ -2,6 +2,18 @@
 
 ## Chưa phát hành
 
+- Nấu ăn: 27 món Việt. Món thường ngày: cơm trắng, rau muống luộc, khoai lang luộc, ngô luộc, cà pháo muối, su hào xào, đậu phụ rán, cá rô rán, cá kho, canh cá nấu chua, canh cua rau đay, bún riêu cua, bánh cuốn, nem rán. Món ngày lễ: giò lụa, thịt đông, dưa hành, bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè đỗ, cốm, rượu nếp
+- Khu mới "Trong nhà": vào cửa nhà ở khu nhà mình. Có bếp kiềng, chạn bát, bàn thờ tổ tiên, giường, chum nước, hòm gỗ. Ngủ ở giường (thay cho bấm A ở cửa nhà), sáng thức dậy trong nhà. Chum nước múc bằng gáo như giếng
+- 5 món biết sẵn; 22 món còn lại do dân làng dạy khi đủ tim (ví dụ bà Cả dạy chè đỗ, bánh chưng, giò lụa; sư cô dạy bánh trôi, bánh chay; ông Bảy dạy cá kho). Học được món mới thì báo ngay sau câu chuyện
+- Bếp (bấm A ở bếp hoặc chạn): danh sách món, món nào đủ đồ thì nấu được; dòng dưới ghi đồ cần và đồ đang có. Nấu một món mất 10 phút trong game
+- Đồ bếp: quán bà Cả bán đồ khô (gạo nếp, bột gạo, đường, vừng, mắm muối, hành, lá dong), chợ phiên bán đồ tươi (gấc, thịt lợn, trứng, đậu phụ, cua đồng, bún, rau đay). Nông sản và cá trong túi cũng dùng để nấu
+- Túi có hai ngăn: Nông sản và Món ăn (L/R). Ăn món nấu hồi nhiều sức hơn ăn đồ sống (20-90 sức, bánh chưng nhiều nhất)
+- Biếu món ăn: món người đó thích nhất được 12 điểm thân, món khác 5 điểm, ngày lễ gấp đôi. Sư cô không nhận món có thịt, cá, cua, rượu; bé Tí không ăn dưa hành
+- Cúng ngày lễ: ngày lễ bày một món hợp lễ lên bàn thờ (Tết có bánh chưng, giò lụa; Hàn thực có bánh trôi, bánh chay; Đoan Ngọ có rượu nếp, bánh tro; Trung thu có cốm, xôi gấc...). Cúng xong hạ lộc, sức hồi đầy. Không có món thì bàn thờ nói cần nấu món gì
+- Sổ tay thêm mục Món ăn: món đã học đọc được chuyện món ăn (ăn khi nào, vì sao), xem đồ cần; món chưa học ghi ai dạy, mấy tim. Mục Lễ Tết ghi món cúng, ngày lễ đã cúng thì tô xanh
+- Mã lưu thêm đồ bếp, món ăn, ngày lễ đã cúng ở cuối; mã cũ vẫn nạp được. Màn nhập mã giờ 28 ký tự một dòng, nhận tới 196 ký tự
+- Bot pace cả năm có cúng ngày lễ: bot thăm dân làng cúng được 6/11 ngày lễ năm đầu, cả năm 5 giờ 48 phút (trước 5 giờ 37 phút)
+- `test.sh` nấu đủ 27 món, kiểm tra mọi trang chuyện món ăn vừa khung, biếu món, mua đồ bếp, cúng đủ 11 ngày lễ, ngủ ở giường, múc nước ở chum
 - Thân thiết với dân làng: 10 người, mỗi người 5 tim. Trò chuyện mỗi ngày và biếu quà thì thân dần; lên một tim thì người đó kể một chuyện về phong tục làng quê Bắc Bộ, tổng 50 chuyện (cây đa giếng nước sân đình, lũy tre, trầu cau, bánh chưng, chợ phiên, áo tứ thân, ông đồ cho chữ, lịch nhà nông, thả diều, ô ăn quan, ăn chay, Vu Lan, phù sa sông Hồng, đò ngang, cấy lúa, tát nước, lò rèn, làng nghề, “Có công mài sắt”, hoa sen, lời ru...)
 - 5 dân làng mới, mỗi người một khu: sư cô Tâm (chùa làng), ông Bảy lái đò (đê sông Hồng), chị Mận và bé Mít (cánh đồng), bác Thiết thợ rèn (xóm làng, có lò rèn). Cô Lụa ngày thường ở nhà cuối xóm, ngày chợ phiên ra chợ
 - Biếu quà: đứng trước ai đó, mở túi (X), chọn món rồi bấm A. Mỗi người mỗi ngày nhận một món. Món thích nhất được nhiều tim nhất; ngày lễ biếu quà được gấp đôi. Món người ta không hợp thì họ không nhận (nhà chùa không nhận cá, bảo thả về ao)

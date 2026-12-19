@@ -18,7 +18,7 @@ Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow n
 - `src/game.c` là lõi, không đụng phần cứng. Vẽ vào hai khung 256x192, 8 bit màu, 30 khung/giây.
 - `src/nds9.c` (hình, phím) và `src/nds7.c` (cảm ứng, nhạc) tự viết, không dùng libnds. Nhạc chỉ phát sóng vuông theo nốt, chưa phát được WAV.
 - `tools/art.py` vẽ mọi hình bằng mã và sinh `build/gfx.h`, `build/gfx.bin`. Bảng màu chung tối đa 255 màu; màu cỏ và lá đổi theo mùa.
-- Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 5 khu hiện có khoảng 1.770 ô khác nhau (440 KB); mỗi khu mới thêm khoảng 300-400 ô.
+- Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 6 khu hiện có khoảng 1.850 ô khác nhau (460 KB); mỗi khu mới thêm khoảng 300-400 ô.
 - RAM máy DS thường là 4 MB; game đang dùng khoảng 1 MB.
 - Đổi dữ liệu trong `mkcode`/`loadcode` sẽ làm mã lưu cũ hết dùng được: phải giữ tương thích hoặc ghi rõ trong CHANGELOG.
 
@@ -42,8 +42,9 @@ Chủ dự án đã chốt (2026-12-19):
 - Người chơi chính là con gái chủ dự án, 9 tuổi: câu ngắn, dễ hiểu, giải thích phong tục làng quê đồng bằng Bắc Bộ.
 - Nấu ăn cần nhiều món đặc trưng Việt Nam, ví dụ: bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè, cốm, rượu nếp, giò lụa, thịt đông, dưa hành, nem rán, canh cua rau đay, rau muống luộc, cà pháo muối, cá kho, bún riêu, bánh cuốn, canh chua, đậu phụ rán.
 - Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá, và game đáng chơi so với Stardew Valley mà con đã chơi. Mục tiêu đã chốt: 6-8 khu khám phá; khoảng 20 loại cây, 10-15 loại cá; 10 dân làng có chuyện thân thiết; nuôi gà vịt lợn; khoảng 25 món ăn Việt.
-4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 5 khu (nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn, trong nhà các gian (làm cùng nấu ăn vì bếp ở trong nhà).
-5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. Tiếp theo: nấu ăn (khoảng 25 món) → gà vịt lợn, thêm cây và cá, chỗ tiêu tiền.
+4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 6 khu (trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn.
+5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. 
+6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. Tiếp theo: gà vịt lợn, thêm cây và cá, chỗ tiêu tiền.
 
 Ghi chú từ bot chơi cả năm: cuối năm có 12.000-16.000đ mà không có gì để tiêu. Cần chỗ tiêu tiền (gà vịt, sửa nhà, dụng cụ tốt hơn, mở rộng vườn).
 

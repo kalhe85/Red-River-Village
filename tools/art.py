@@ -422,6 +422,59 @@ def fish(a,b,c,long=0):
     return f
 icon('P_RO',fish('F3','F1','S3'));icon('P_CHEP',fish('E2','E1','S3'));icon('P_TRE',fish('A2','A1','L0',1));icon('P_TRAM',fish('A4','A2','L2'))
 icon('I_TRAU',lambda d:(d.ellipse([3,5,12,14],fill=ci('A2')),d.ellipse([4,10,11,15],fill=ci('A3')),d.line([4,6,1,2],fill=ci('L1'),width=2),d.line([11,6,14,2],fill=ci('L1'),width=2),d.point([6,8],fill=ci('O1')),d.point([9,8],fill=ci('O1'))))
+# ---- đồ bếp (mua ở quán, chợ)
+def q_nep(d): d.polygon([(4,4),(11,4),(13,14),(2,14)],fill=ci('L2'));d.line([5,4,10,4],fill=ci('K2'));d.polygon([(6,1),(9,1),(10,4),(5,4)],fill=ci('L1'));[d.point([x,y],fill=ci('S4')) for x,y in((5,8),(8,10),(10,7),(7,12))]
+def q_bot(d): d.chord([1,5,14,15],0,180,fill=ci('K2'));d.ellipse([3,3,12,9],fill=ci('L3'));d.line([2,10,13,10],fill=ci('K3'))
+def q_duong(d): d.rectangle([2,6,13,13],fill=ci('K4'));d.rectangle([3,4,12,8],fill=ci('S1'));d.line([2,10,13,10],fill=ci('K3'));d.line([7,4,7,13],fill=ci('K3'))
+def q_vung(d): [d.point([x,y],fill=ci('A0' if (x+y)%3 else 'L2')) for x in range(3,13) for y in range(8,14) if (x-8)**2+(y-12)**2*2<30 and (x*5+y)%2]; d.line([3,14,12,14],fill=ci('K2'))
+def q_mam(d): d.rectangle([5,5,10,14],fill=ci('K1'));d.rectangle([6,2,9,5],fill=ci('K2'));d.rectangle([6,8,9,11],fill=ci('Z1'));d.point([7,9],fill=ci('E1'))
+def q_hanh(d): [(d.ellipse([x-3,8,x+3,14],fill=ci('P1')),d.line([x,8,x,2],fill=ci('V1')),d.point([x-1,10],fill=ci('P3'))) for x in(5,11)]
+def q_ladong(d): d.polygon([(2,13),(5,5),(10,2),(14,3),(12,9),(6,14)],fill=ci('F2'));d.line([2,13,13,3],fill=ci('F4'));d.line([7,8,5,6],fill=ci('F3'))
+def q_gac(d): d.ellipse([2,3,14,14],fill=ci('E2'));[d.point([x,y],fill=ci('E1')) for x,y in((4,6),(7,4),(11,5),(12,9),(9,12),(5,11),(8,8))];d.line([8,3,9,1],fill=ci('F1'))
+def q_thit(d): d.polygon([(1,8),(13,5),(15,10),(3,14)],fill=ci('E3'));d.line([1,8,13,5],fill=ci('L3'));d.line([2,10,14,7],fill=ci('L2'));d.line([3,14,15,10],fill=ci('N3'))
+def q_trung(d): d.ellipse([1,5,8,14],fill=ci('L2'));d.ellipse([7,4,14,13],fill=ci('L3'));d.point([9,6],fill=ci('L3'))
+def q_dauphu(d): d.rectangle([2,6,13,13],fill=ci('L3'));d.polygon([(2,6),(5,3),(15,3),(13,6)],fill=ci('L2'));d.line([13,6,13,13],fill=ci('L0'))
+def q_cua(d): d.ellipse([3,6,12,13],fill=ci('D1'));d.ellipse([4,6,10,10],fill=ci('D2'));[d.line([x,11,x+(x-7),14],fill=ci('D0')) for x in(4,6,9,11)];d.ellipse([0,3,4,7],fill=ci('D1'));d.ellipse([11,3,15,7],fill=ci('D1'))
+def q_bun(d): d.chord([1,6,14,15],0,180,fill=ci('K3'));[d.arc([2+i,1+i%3,13-i%2,11],190,350,fill=ci('L3')) for i in range(0,5)]
+def q_rauday(d): [(d.line([8,14,x,4],fill=ci('V0')),d.ellipse([x-3,y-2,x+2,y+3],fill=ci(c))) for x,y,c in((4,5,'F2'),(8,3,'F3'),(12,5,'F2'),(6,8,'F3'),(11,9,'F1'))]
+for n,f in(('NEP',q_nep),('BOT',q_bot),('DUONG',q_duong),('VUNG',q_vung),('MAM',q_mam),('HANH',q_hanh),('LADONG',q_ladong),('GAC',q_gac),('THIT',q_thit),('TRUNG',q_trung),('DAUPHU',q_dauphu),('CUA',q_cua),('BUN',q_bun),('RAUDAY',q_rauday)): icon('Q_'+n,f)
+# ---- món ăn: bát men lam, đĩa, niêu
+def bowl(d,a,b=None,dome=0):
+    d.chord([1,4,14,15],0,180,fill=ci('L3'));d.line([2,13,13,13],fill=ci('U2'));d.line([5,15,10,15],fill=ci('U1'))
+    d.ellipse([1,6-dome,14,11],fill=ci(a))
+    if b: [d.point([x,y],fill=ci(b)) for x,y in((4,8),(7,7),(10,9),(12,8),(6,9))]
+    d.line([1,10,14,10],fill=ci('U2'))
+def plate(d): d.ellipse([0,10,15,15],fill=ci('L3'));d.arc([0,10,15,15],0,180,fill=ci('U2'))
+def leaf(d): d.ellipse([0,9,15,15],fill=ci('F2'));d.line([1,12,14,12],fill=ci('F4'))
+F={}
+F['COM']=lambda d:bowl(d,'L3','L1',3)
+F['RAU']=lambda d:(plate(d),[d.line([2+i*2,11,6+i,4+i%3],fill=ci('V1' if i%2 else 'F3')) for i in range(6)])
+F['KHOAI']=lambda d:(plate(d),d.ellipse([1,6,9,12],fill=ci('P1')),d.ellipse([6,5,14,11],fill=ci('P0')),d.ellipse([7,6,11,8],fill=ci('Z1')))
+F['NGO']=lambda d:(plate(d),d.ellipse([3,3,13,12],fill=ci('Z1')),[d.point([x,y],fill=ci('Z2')) for x in(5,8,11) for y in(5,7,9)])
+F['CAMUOI']=lambda d:(plate(d),[ (d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L2')),d.point([x,y-2],fill=ci('V1'))) for x,y in((4,10),(8,9),(12,10),(6,7),(10,7))])
+F['SUHAO']=lambda d:(plate(d),[d.line([2+i*2,12,4+i*2,6],fill=ci('V3' if i%2 else 'V2')) for i in range(6)])
+F['DAUPHU']=lambda d:(plate(d),[(d.rectangle([x,y,x+4,y+3],fill=ci('Z2')),d.line([x,y,x+4,y],fill=ci('Z1'))) for x,y in((2,8),(7,9),(5,5),(10,6))])
+F['CARO']=lambda d:(plate(d),d.ellipse([2,6,11,12],fill=ci('S1')),d.polygon([(10,9),(14,6),(14,12)],fill=ci('S0')),d.line([4,9,9,9],fill=ci('K3')))
+F['CAKHO']=lambda d:(d.ellipse([1,5,14,15],fill=ci('D1')),d.ellipse([2,4,13,9],fill=ci('K1')),d.ellipse([4,5,10,8],fill=ci('K3')),d.line([1,9,14,9],fill=ci('D0')))
+F['CANHCHUA']=lambda d:bowl(d,'S3','V2')
+F['CANHCUA']=lambda d:bowl(d,'F3','D2')
+F['BUNRIEU']=lambda d:(bowl(d,'E3','D2'),d.arc([3,5,12,10],200,340,fill=ci('L3')),d.point([7,7],fill=ci('V2')))
+F['BANHCUON']=lambda d:(plate(d),[ (d.rounded_rectangle([x,6,x+3,12],1,fill=ci('L3')),d.point([x+1,9],fill=ci('K2'))) for x in(2,6,10)])
+F['NEM']=lambda d:(plate(d),[d.rounded_rectangle([2,y,13,y+3],1,fill=ci('S1')) for y in(5,9)],d.line([3,6,12,6],fill=ci('S2')))
+F['GIO']=lambda d:(d.ellipse([0,4,8,14],fill=ci('F2')),d.rectangle([4,4,12,14],fill=ci('F2')),d.ellipse([8,4,15,14],fill=ci('P3')),d.ellipse([10,7,13,11],fill=ci('L3')))
+F['THITDONG']=lambda d:(bowl(d,'L1','E3'),d.point([8,8],fill=ci('O0')))
+F['DUAHANH']=lambda d:(plate(d),[d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L3' if x%3 else 'P2')) for x,y in((4,10),(8,9),(12,10),(6,7),(10,7))])
+F['CHUNG']=lambda d:(d.rectangle([2,3,13,14],fill=ci('F2')),d.rectangle([3,4,12,13],fill=ci('F3')),d.line([7,3,7,14],fill=ci('S3')),d.line([2,8,13,8],fill=ci('S3')),d.line([2,10,13,10],fill=ci('S3')))
+F['GIAY']=lambda d:(leaf(d),d.ellipse([1,5,9,11],fill=ci('L3')),d.ellipse([6,3,14,9],fill=ci('L2')),d.point([10,5],fill=ci('L3')))
+F['TROI']=lambda d:(plate(d),[ (d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L3')),d.point([x+1,y-1],fill=ci('L2'))) for x,y in((4,10),(8,10),(12,10),(6,7),(10,7))])
+F['CHAY']=lambda d:(bowl(d,'K4'),[d.ellipse([x-2,y-2,x+2,y+1],fill=ci('L3')) for x,y in((5,8),(10,8),(8,6))],d.point([6,7],fill=ci('L0')),d.point([10,7],fill=ci('L0')))
+F['TRO']=lambda d:(leaf(d),d.polygon([(2,12),(8,3),(14,12)],fill=ci('Z2')),d.polygon([(5,11),(8,6),(11,11)],fill=ci('Z1')))
+F['XOIGAC']=lambda d:(plate(d),d.chord([2,3,14,15],180,360,fill=ci('E2')),d.point([6,6],fill=ci('E3')),d.point([10,8],fill=ci('E3')))
+F['XOIDO']=lambda d:(plate(d),d.chord([2,3,14,15],180,360,fill=ci('S3')),d.point([6,6],fill=ci('Z1')),d.point([10,8],fill=ci('L3')))
+F['CHE']=lambda d:bowl(d,'S2','S3',1)
+F['COM2']=lambda d:(leaf(d),d.chord([2,4,14,15],180,360,fill=ci('V2')),[d.point([x,y],fill=ci('V3')) for x,y in((5,7),(8,6),(11,8),(7,9))])
+F['RUOU']=lambda d:(bowl(d,'L2','S4'),d.point([8,7],fill=ci('L3')))
+for n,f in F.items(): icon('F_'+n,f)
 im=new(18,18);d=dr(im)
 for (x,y,a,b) in((0,0,1,1),(17,0,-1,1),(0,17,1,-1),(17,17,-1,-1)): d.line([x,y,x+a*4,y],fill=ci('Z0'));d.line([x,y,x,y+b*4],fill=ci('Z0'))
 add('CURSOR',im,1,1)
@@ -506,7 +559,7 @@ add('TITLE',im)
 import re
 src=open('src/game.c',encoding='utf8').read() if os.path.exists('src/game.c') else ''
 al="aăâeêioôơuưyAĂÂEÊIOÔƠUƯY"; import unicodedata
-chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●♥♡')|set(al)
+chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●♥♡✓')|set(al)
 for c in al:
     for t in '\u0300\u0301\u0303\u0309\u0323': chars.add(unicodedata.normalize('NFC',c+t))
 chars=sorted(chars)

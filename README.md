@@ -1,6 +1,6 @@
 # Làng Ven Đê: Red River Village
 
-Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Năm khu để đi: nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng. Toàn bộ bằng tiếng Việt.
+Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Sáu khu để đi: trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng. Toàn bộ bằng tiếng Việt.
 
 *A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
 
@@ -18,14 +18,16 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 | Mũi tên, giữ B | Đi, chạy |
 | A | Dùng dụng cụ, nói chuyện, thu hoạch |
 | L / R | Đổi dụng cụ, hạt giống |
-| X | Túi đồ, ăn để hồi sức; đứng trước ai thì biếu quà |
-| Y | Sổ tay: dân làng, chuyện kể, ngày lễ |
+| X | Túi đồ (nông sản, món ăn), ăn để hồi sức; đứng trước ai thì biếu quà |
+| Y | Sổ tay: dân làng, chuyện kể, ngày lễ, món ăn |
 | START | Tạm dừng, lấy mã lưu |
 | Chạm bản đồ | Tự đi tới chỗ đó trong khu đang đứng |
 | Đi ra mép bản đồ, theo đường đất | Sang khu bên cạnh |
 | Cuốc, bấm A hai lần vào cây | Nhổ cây |
 
 Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa, cụ Đồ, bé Tí, sư cô Tâm, ông Bảy lái đò, chị Mận, bác Thiết thợ rèn, bé Mít. Trò chuyện, biếu quà để thân hơn; mỗi tim mới là một câu chuyện về phong tục làng quê, ghi vào sổ tay.
+
+Trong nhà có bếp để nấu 27 món Việt (bánh chưng, bánh trôi, xôi gấc, bún riêu, canh cua rau đay...), giường để ngủ và bàn thờ để cúng ngày lễ. Dân làng thân thiết sẽ dạy thêm món; đồ bếp mua ở quán bà Cả và chợ phiên.
 
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
@@ -48,6 +50,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
+- `src/food.h`: đồ bếp, 27 món ăn, món cúng ngày lễ, món dân làng thích
 - `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
 - `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
 - `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`

@@ -21,7 +21,7 @@ static int near(int i){static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={
   for(int t=0;t<4;t++){int x=(npc[i].x>>4)+ox[t],y=((npc[i].y-2)>>4)+oy[t];travel(npc[i].z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(facing()==i)return 1;}
   printf("khong toi duoc %s\n",ppl[i].name);return 0;}
 static void toChief(void){travel(SPOT_CHIEF_Z,SPOT_CHIEF_X>>4,((SPOT_CHIEF_Y-2)>>4)+1);face(1);}
-static void sleep_(void){travel(Z_FARM,5,9);face(1);P(K_A);assert(mode==NIGHT);F(0,70);assert(mode==PLAY);}
+static void sleep_(void){travel(Z_INSIDE,13,5);face(1);P(K_A);assert(mode==NIGHT);F(0,70);assert(mode==PLAY);}
 static void act(void){P(K_A);F(0,14);}
 /* kiểm tra từng trang (cách nhau bởi |) xuống dòng không quá n dòng */
 static void fits(const char*t,int w,int n){static char b[400];while(*t){int i=0;while(*t&&*t!='|')b[i++]=*t++;b[i]=0;if(*t)t++;fb=fbTop;int l=wrap(0,0,w,b,0,14,0);if(l>n){printf("qua dai (%d dong): %s\n",l,b);assert(0);}}}
@@ -45,13 +45,13 @@ int main(void){
   mode=TITLE;S.money=0;strcpy(code,c);codeN=strlen(c);assert(loadcode());assert(S.day==d0&&S.money==mo);for(int i=0;i<NP;i++)assert(S.p[i].st==sv.p[i].st&&S.p[i].crop==sv.p[i].crop&&S.p[i].age==sv.p[i].age);
   for(int i=0;i<NI;i++)assert(S.item[i]==sv.item[i]);c[5]=c[5]=='A'?'B':'A';strcpy(code,c);assert(!loadcode());mode=PLAY;
   /* kiểm tra ngẫu nhiên mã lưu */
-  int mx=0;for(int r=0;r<3000;r++){S.day=rn(2047);S.money=rn(2)?rn(1023):rn(999999);S.quest=rn(7);for(int i=0;i<NC;i++)S.seed[i]=rn(3)?0:rn(99);for(int i=0;i<NI;i++)S.item[i]=rn(99);Plot pl={0};for(int i=0;i<NP;i++){if(i==NG||!rn(r%9+1)){pl.st=rn(3);pl.crop=pl.st==2&&i<NG?1+rn(NC-1):0;pl.age=pl.st==2?rn(crop[pl.crop].days+1):0;}S.p[i]=pl;}for(int i=0;i<NPPL;i++){S.fr[i]=rn(3)?rn(5*HEART+1):0;S.fl[i]=rn(2)?S.fr[i]/HEART:rn(6);}S.fseen=rn(1<<NFEST);sv=S;mkcode();if(codeN>mx)mx=codeN;assert(codeN<=168);assert(loadcode());assert(S.day==sv.day&&S.money==sv.money&&(S.fseen&sv.fseen)==sv.fseen);for(int i=0;i<NPPL;i++)assert(S.fr[i]==sv.fr[i]&&S.fl[i]==sv.fl[i]);for(int i=0;i<NP;i++)assert(S.p[i].st==sv.p[i].st&&S.p[i].crop==sv.p[i].crop&&S.p[i].age==sv.p[i].age);}
+  int mx=0;for(int r=0;r<3000;r++){S.day=rn(2047);S.money=rn(2)?rn(1023):rn(999999);S.quest=rn(7);for(int i=0;i<NC;i++)S.seed[i]=rn(3)?0:rn(99);for(int i=0;i<NI;i++)S.item[i]=rn(99);Plot pl={0};for(int i=0;i<NP;i++){if(i==NG||!rn(r%9+1)){pl.st=rn(3);pl.crop=pl.st==2&&i<NG?1+rn(NC-1):0;pl.age=pl.st==2?rn(crop[pl.crop].days+1):0;}S.p[i]=pl;}for(int i=0;i<NPPL;i++){S.fr[i]=rn(3)?rn(5*HEART+1):0;S.fl[i]=rn(2)?S.fr[i]/HEART:rn(6);}S.fseen=rn(1<<NFEST);for(int i=0;i<NPAN;i++)S.pan[i]=rn(3)?0:rn(99);for(int i=0;i<ND;i++)S.dsh[i]=rn(3)?0:rn(99);S.fcung=rn(1<<NFEST);sv=S;mkcode();if(codeN>mx)mx=codeN;assert(codeN<=196);assert(loadcode());assert(S.day==sv.day&&S.money==sv.money&&(S.fseen&sv.fseen)==sv.fseen);for(int i=0;i<NPPL;i++)assert(S.fr[i]==sv.fr[i]&&S.fl[i]==sv.fl[i]);for(int i=0;i<NPAN;i++)assert(S.pan[i]==sv.pan[i]);for(int i=0;i<ND;i++)assert(S.dsh[i]==sv.dsh[i]);assert((S.fcung&sv.fcung)==sv.fcung);for(int i=0;i<NP;i++)assert(S.p[i].st==sv.p[i].st&&S.p[i].crop==sv.p[i].crop&&S.p[i].age==sv.p[i].age);}
   printf("ma dai nhat %d\n",mx);
   /* chơi qua cốt truyện */
-  newgame();mode=PLAY;S.quest=5;S.money=1500;S.day=44;morning();S.trau=1;for(int i=0;i<NP;i++){S.p[i].st=2;S.p[i].crop=i<NG?(i%6)+1:0;S.p[i].age=i<NG?crop[S.p[i].crop].days-(i/6==0?0:i/6*2-1):i%13;}F(0,9);go(6,18);F(0,3);shot("20_he");go(7,20);F(0,3);shot("21_lua");
-  toChief();P(K_A);F(0,5);skip();P(K_A);skip();printf("quest %d\n",S.quest);F(0,3);shot("22_hoi");S.day=74;morning();F(0,9);go(20,14);F(0,3);shot("23_thu");
+  newgame();mode=PLAY;S.quest=5;S.money=1500;S.day=44;morning();S.trau=1;for(int i=0;i<NP;i++){S.p[i].st=2;S.p[i].crop=i<NG?(i%6)+1:0;S.p[i].age=i<NG?crop[S.p[i].crop].days-(i/6==0?0:i/6*2-1):i%13;}F(0,9);travel(Z_FARM,6,18);F(0,3);shot("20_he");go(7,20);F(0,3);shot("21_lua");
+  toChief();P(K_A);F(0,5);skip();P(K_A);skip();printf("quest %d\n",S.quest);F(0,3);shot("22_hoi");S.day=74;morning();F(0,9);travel(Z_FARM,20,14);F(0,3);shot("23_thu");
   /* đi một vòng các khu, chụp ảnh từng khu */
-  {static const char*const nm[NZONE]={"30_nha","31_xom","32_de","33_dong","34_chua"};static const u8 at[NZONE][2]={{20,11},{30,19},{31,9},{27,11},{20,13}};
+  {static const char*const nm[NZONE]={"30_nha","31_xom","32_de","33_dong","34_chua","35_trongnha"};static const u8 at[NZONE][2]={{20,11},{30,19},{31,9},{27,11},{20,13},{7,8}};
    for(int z=1;z<NZONE;z++){travel(z,at[z][0],at[z][1]);assert(zone==z);F(0,3);shot(nm[z]);printf("khu %s: o %d,%d\n",Z->name,px>>4,(py-2)>>4);}travel(Z_FARM,20,11);}
   /* lối sang khu nào cũng có lối về, chỗ đến không bị chắn */
   for(int z=0;z<NZONE;z++)for(int i=0;i<zones[z].nwarp;i++){const Warp*w=&zones[z].warp[i];const ZoneDef*t=&zones[w->to];assert(!t->sol[w->ty*t->w+w->tx]);int back=0;for(int j=0;j<t->nwarp;j++)back|=t->warp[j].to==z;assert(back);}
@@ -73,6 +73,35 @@ int main(void){
   openBook();F(0,2);shot("50_so_tay_dan_lang");P(K_R);F(0,2);shot("51_so_tay_chuyen");P(K_A);assert(mode==DLG);skip();assert(mode==BOOK);P(K_R);F(0,2);shot("52_so_tay_le_tet");P(K_B);assert(mode==PLAY);
   /* cuốc nhẹ của bác Thiết */
   travel(Z_FARM,3,14);face(1);tool=0;S.p[0].st=0;S.energy=50;P(K_A);assert(S.energy==48);F(0,14);
+  /* nấu ăn: mọi người đã thân 5 tim nên biết hết 27 món */
+  {for(int d=0;d<ND;d++)assert(dknown(d));
+   travel(Z_INSIDE,1,5);face(1);P(K_A);assert(mode==COOK);F(0,2);shot("60_bep");
+   for(int d=0;d<ND;d++){for(int k=0;k<4&&dish[d].ing[k][1];k++){int c=dish[d].ing[k][0];if(c<NI)S.item[c]=dish[d].ing[k][1];else S.pan[c-NI]=dish[d].ing[k][1];}
+     assert(dcan(d));sel=d;int t0=tmin;P(K_A);assert(S.dsh[d]==1&&!dcan(d)&&tmin>t0);if(d==D_CHUNG){botDirty=1;F(0,2);shot("61_nau_banh_chung");}
+     fits(dish[d].desc,224,4);assert(textw(dish[d].n)<120);for(int k=0;k<4&&dish[d].ing[k][1];k++)assert(dish[d].ing[k][0]<NI+NPAN);}
+   sel=D_COM;P(K_A);assert(S.dsh[D_COM]==1);P(K_B);assert(mode==PLAY);
+   /* món chưa học thì không nấu được */
+   S.fl[N_BAY]=0;assert(!dknown(D_CAKHO)&&dknown(D_COM));S.item[TRAM]=1;S.pan[P_MAM]=9;S.pan[P_HANH]=9;cookOne(D_CAKHO);assert(S.dsh[D_CAKHO]==1);S.fl[N_BAY]=5;
+   /* túi món ăn, ăn cho lại sức */
+   P(K_X);assert(mode==BAG);P(K_R);assert(bagTab==1);F(0,2);shot("62_tui_mon_an");S.energy=40;sel=0;P(K_A);assert(S.dsh[D_COM]==0&&S.energy==40+dish[D_COM].eat);P(K_B);bagTab=0;
+   /* biếu món: sư cô không nhận món mặn, món thích được nhiều tình cảm hơn */
+   assert(near(N_SU));S.fr[N_SU]=20;int f0=20;giveDish(N_SU,D_CAKHO);assert(mode==DLG&&S.dsh[D_CAKHO]==1&&!gifted[N_SU]);fits(dlgAll,224,4);skip();
+   S.dsh[D_TROI]=1;giveDish(N_SU,D_TROI);assert(S.dsh[D_TROI]==0&&gifted[N_SU]);fits(dlgAll,224,4);skip();printf("su co: %d->%d\n",f0,S.fr[N_SU]);assert(S.fr[N_SU]==f0+(dlove[N_SU]>>D_TROI&1?12:5));
+   for(int i=0;i<NPPL;i++){if(dhateLine[i])fits(dhateLine[i],224,4);for(int d=0;d<ND;d++){assert(!((dlove[i]&dhate[i])>>d&1));sbeg();adddish(ppl[i].love,d);sadd("|Ngày lễ được biếu quà, ai cũng vui gấp đôi!");fits(sb,224,4);}}
+   /* mua đồ bếp: quán bà Cả có đồ khô, chợ phiên có đồ tươi */
+   mode=SHOP;shopMkt=0;shopTab=0;S.money=500;for(int r=0;r<buyN();r++)if(buyAt(r)==100+P_NEP)sel=r;int pn=S.pan[P_NEP];P(K_A);assert(S.pan[P_NEP]==pn+1&&S.money==500-pan[P_NEP].cost);F(0,2);sel=buyN()-1;botDirty=1;F(0,2);shot("63_quan_do_bep");
+   shopMkt=1;for(int r=0;r<buyN();r++){assert(buyAt(r)!=NC);if(buyAt(r)>=100)assert(buyAt(r)-100>=PAN_CA);}sel=buyN()-1;assert(buyAt(sel)==100+NPAN-1);P(K_A);assert(S.pan[NPAN-1]>=1);P(K_B);mode=PLAY;
+   /* cúng ngày lễ ở bàn thờ: thiếu món thì được chỉ món cần nấu */
+   int nf=0;for(int d=0;d<120;d++){S.day=d;morning();int f=festToday();if(f<0)continue;nf++;assert(festDish[f]);
+     for(int x=0;x<ND;x++)S.dsh[x]=0;mode=PLAY;travel(Z_INSIDE,7,5);face(1);P(K_A);if(mode!=DLG)printf("ban tho: ngay %d le %d khu %d o %d,%d mode %d\n",d,f,zone,px>>4,(py-2)>>4,mode);assert(mode==DLG&&!(S.fcung>>f&1));fits(dlgAll,224,4);skip();
+     int x=0;while(!(festDish[f]>>x&1))x++;S.dsh[x]=1;S.energy=20;P(K_A);assert(mode==DLG&&S.fcung>>f&1&&S.dsh[x]==0&&S.energy==100);fits(dlgAll,224,4);if(nf==1){F(0,60);shot("64_cung");}skip();
+     P(K_A);assert(mode==DLG);skip();}
+   assert(nf==NFEST);S.day=4;morning();travel(Z_INSIDE,7,5);face(1);P(K_A);assert(mode==DLG);fits(dlgAll,224,4);skip();
+   /* giường, chum nước, sổ tay món ăn */
+   travel(Z_INSIDE,13,5);face(1);P(K_A);assert(mode==NIGHT);F(0,70);assert(mode==PLAY&&zone==Z_INSIDE);
+   travel(Z_INSIDE,2,9);face(2);tool=1;S.water=0;act();assert(S.water==12);
+   bookTab=0;openBook();P(K_R);P(K_R);P(K_R);assert(bookTab==3);F(0,2);shot("65_so_tay_mon_an");sel=D_CHUNG;P(K_A);assert(mode==DLG);skip();assert(mode==BOOK);P(K_L);F(0,2);shot("66_so_tay_cung");P(K_B);
+   printf("nau an ok\n");}
   /* lời chào, lời thường ngày, lời cảm ơn quà đều vừa khung */
   for(int i=0;i<NPPL;i++){const Person*q=&ppl[i];if(q->intro)fits(q->intro,224,4);for(int k=0;k<5;k++)if(q->lines[k])fits(q->lines[k],224,4);
     for(int it=0;it<NI;it++){const char*t[3]={q->love,q->like,q->hate};for(int k=0;k<3;k++)if(t[k]){sbeg();addname(t[k],it);sadd("|Ngày lễ được biếu quà, ai cũng vui gấp đôi!");fits(sb,224,4);}}

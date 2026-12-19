@@ -13,8 +13,8 @@ PN1=pnoise(32);PN2=pnoise(8);PN3=prng.rand(PER,PER);PNX=pnoise(8);PNY=pnoise(8);
 TUFT=[(prng.randint(2,PER-3),prng.randint(3,PER-2),['G0','G0','G4'][prng.randint(3)]) for _ in range(70)]
 FLOW=[(prng.randint(2,PER-3),prng.randint(3,PER-3),['Z0','Z1','P3'][prng.randint(3)]) for _ in range(7)]
 def per(a,H,W): return np.tile(a,(H//PER+1,W//PER+1))[:H,:W]
-BASE={'D':'b','W':'b','T':'m','#':'g','c':'s','B':'g'}      # ô đánh dấu vẽ giống ô nào
-SOLIDCH='~wq#DWcB'
+BASE={'D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f'}      # ô đánh dấu vẽ giống ô nào
+SOLIDCH='~wq#DWcBVZSACJH'
 ZONES=[];SPOTS={}
 class Zone:
     def __init__(s,key,name,w,h,fill='g'):
@@ -123,6 +123,51 @@ add('GAO',outline(im,'K0'),42,108)
 # tầng tháp nhỏ (tháp chuông) dùng lại mái
 im=new(40,70);d=dr(im);d.rectangle([8,30,31,68],fill=ci('L1'));d.rectangle([14,38,25,52],fill=ci('O0'));d.ellipse([15,40,24,50],fill=ci('D0'))
 im=roof(im,2,20,37,32,6,3);im=roof(im,6,4,33,20,6,3);add('BELL',outline(im),20,68)
+# ---- đồ đạc trong nhà ba gian
+# bàn thờ tổ tiên: hoành phi, câu đối, bát hương, đôi đèn, mâm ngũ quả
+im=new(64,70);d=dr(im)
+d.rectangle([10,0,53,9],fill=ci('E0'));d.rectangle([11,1,52,8],outline=ci('Z2'))
+for x in range(16,50,7): d.rectangle([x,3,x+3,6],fill=ci('Z1'))
+for x in(2,56): d.rectangle([x,4,x+5,40],fill=ci('E0'));d.line([x+1,5,x+1,39],fill=ci('Z2'));[d.rectangle([x+2,y,x+3,y+2],fill=ci('Z1')) for y in range(8,38,6)]
+d.rectangle([6,40,57,46],fill=ci('E1'));d.line([6,40,57,40],fill=ci('Z2'));d.rectangle([8,46,55,68],fill=ci('K1'));d.rectangle([10,48,53,66],fill=ci('K2'))
+d.rectangle([12,50,51,52],fill=ci('Z2'));d.line([31,52,31,66],fill=ci('K0'))
+d.ellipse([25,31,38,40],fill=ci('A3'));d.ellipse([25,31,38,35],fill=ci('A4'))
+for x in(28,31,34): d.line([x,20,x,32],fill=ci('K4'));d.point([x,20],fill=ci('E2'))
+for x in(13,47): d.rectangle([x,28,x+3,39],fill=ci('Z2'));d.ellipse([x-1,24,x+4,29],fill=ci('Z0'));d.point([x+1,25],fill=ci('E2'))
+d.ellipse([39,33,47,39],fill=ci('L2'));d.ellipse([40,30,44,34],fill=ci('Z1'));d.ellipse([43,31,47,35],fill=ci('E2'));d.ellipse([17,34,23,39],fill=ci('F3'))
+add('ALTAR',outline(im),32,68)
+# bếp kiềng: ba ông đầu rau, nồi đất, lửa, củi
+im=new(40,34);d=dr(im)
+d.rectangle([1,20,38,33],fill=ci('D1'));d.rectangle([1,20,38,22],fill=ci('D2'))
+for x in(7,18,29): d.polygon([(x,30),(x+2,18),(x+5,18),(x+7,30)],fill=ci('A2'))
+d.ellipse([9,4,30,22],fill=ci('D0'));d.ellipse([11,4,28,10],fill=ci('O0'));d.chord([9,6,30,22],0,180,fill=ci('M1'))
+d.polygon([(12,30),(16,22),(19,28),(22,20),(26,30)],fill=ci('E2'));d.polygon([(15,30),(19,25),(23,30)],fill=ci('Z1'))
+d.line([0,31,13,26],fill=ci('K2'),width=2);d.line([26,26,39,32],fill=ci('K3'),width=2)
+d.arc([14,0,20,6],180,360,fill=ci('A4'));d.arc([18,-2,24,4],0,180,fill=ci('A4'))
+add('STOVE',outline(im),20,32)
+# chạn bát
+im=new(26,44);d=dr(im)
+d.rectangle([1,1,24,43],fill=ci('K2'));d.rectangle([3,3,22,41],fill=ci('K1'))
+for y in(14,27): d.line([3,y,22,y],fill=ci('K3'))
+for x in(5,11,17): d.chord([x,7,x+5,14],0,180,fill=ci('L3'));d.line([x,12,x+5,12],fill=ci('U2'))
+for x in(5,13): d.rectangle([x,19,x+6,26],fill=ci('D1'))
+d.ellipse([6,32,19,40],fill=ci('L2'));d.line([1,43,24,43],fill=ci('K0'))
+add('CUPBOARD',outline(im),13,43)
+# chum nước có gáo dừa
+im=new(20,24);d=dr(im);d.ellipse([1,4,18,23],fill=ci('D1'));d.ellipse([3,4,16,13],fill=ci('D2'));d.ellipse([3,2,16,8],fill=ci('K0'));d.ellipse([5,3,14,7],fill=ci('W1'));d.line([12,4,18,0],fill=ci('K3'));d.ellipse([9,3,13,6],fill=ci('K2'))
+add('CHUM',outline(im),10,23)
+# giường gỗ trải chiếu hoa, chăn gấp
+im=new(56,52);d=dr(im)
+d.rectangle([1,6,54,46],fill=ci('K2'));d.rectangle([1,0,54,8],fill=ci('K1'));d.rectangle([3,2,52,6],fill=ci('K3'))
+d.rectangle([4,10,51,42],fill=ci('S3'))
+for y in range(12,42,4): d.line([4,y,51,y],fill=ci('S2'))
+for x,y in((14,20),(30,28),(44,18),(22,36)): d.rectangle([x-2,y-1,x+2,y+1],fill=ci('E2'));d.point([x,y],fill=ci('Z1'))
+d.rounded_rectangle([8,10,47,17],2,fill=ci('U2'));d.line([8,13,47,13],fill=ci('U3'))
+for x in(2,51): d.rectangle([x,46,x+3,51],fill=ci('K0'))
+add('BED',outline(im),28,51)
+# hòm gỗ
+im=new(30,24);d=dr(im);d.rectangle([1,6,28,23],fill=ci('K2'));d.rectangle([1,1,28,8],fill=ci('K3'));d.line([1,8,28,8],fill=ci('K0'));d.rectangle([12,8,17,13],fill=ci('Z2'));d.rectangle([3,10,26,21],outline=ci('K1'))
+add('CHEST',outline(im),15,23)
 # ------------------------------------------------------------ vẽ một khu
 def paint(z):
     W,H=z.w*16,z.h*16
@@ -207,8 +252,26 @@ def paint(z):
                 for k in range(9): M[y-k,x]=ci('V0' if k<3 else 'V1')
                 for k,s_ in((3,-1),(5,1),(7,-1)): M[y-k,x+s_]=ci('V2'); M[y-k-1,x+2*s_]=ci('V2')
                 M[y-9,x]=ci('S3')
+    # nền gạch bát trong nhà
+    fm=isin(hard,'f')
+    if fm.any():
+        q=((xx//16)+(yy//16))%2; out=np.where(q==0,ci('B2'),ci('B1')).astype(np.uint8)
+        out[(n3>.9)&(q==0)]=ci('B3'); out[(xx%16==0)|(yy%16==0)]=ci('B0'); M[fm]=out[fm]
+    # vách đất, xà gỗ, cột
+    vm=isin(hard,'V')
+    if vm.any():
+        out=np.where(n2>.55,ci('D3'),ci('D4')).astype(np.uint8); out[(n3>.96)]=ci('D2')
+        out[yy<6]=ci('K1'); out[yy==6]=ci('K0'); out[(yy>=42)&(yy<48)]=ci('K2'); out[yy==47]=ci('K0')
+        side=(xx<16)|(xx>=W-16)|(yy>=H-16); out[side]=ci('K1'); out[side&((xx%16==0)|(yy%16==0))]=ci('K0')
+        for cx in(88,168):
+            c=(np.abs(xx-cx)<4)&(yy<48); out[c]=ci('K2'); out[c&(np.abs(xx-cx)==3)]=ci('K0')
+        M[vm]=out[vm]
     im=Image.fromarray(M); d=dr(im)
     for kind,x,y in z.deco:
+        if kind=='mat':
+            d.rectangle([x,y,x+63,y+31],fill=ci('S3'));d.rectangle([x+2,y+2,x+61,y+29],outline=ci('E1'))
+            for k in range(x+4,x+60,6): d.line([k,y+4,k,y+27],fill=ci('S2'))
+            continue
         if kind=='lotus':
             fl=(x*7+y*3)%3==0
             d.ellipse([x-6,y-3,x+6,y+3],fill=ci('F1'));d.ellipse([x-5,y-3,x+5,y+2],fill=ci('F3'));d.line([x,y,x+5,y-1],fill=ci('F1'))
@@ -235,7 +298,7 @@ F.top_bamboo(1,gaps=[(18,21)])
 F.bamboo_edge(gaps=[(39,11,39,11),(19,29,20,29)])
 F.rect('#',0,0,39,0); F.rect('p',19,0,20,1)
 F.warp(39,11,39,11,'VILLAGE',1,21,3); F.warp(19,0,20,0,'DIKE',12,20,1)
-F.spot('HOME',92,152); F.spot('DOG',136,164); F.spot('HEN',230,172); F.spot('HEN2',60,168)
+F.warp(5,8,6,8,'INSIDE',7,10,1); F.spot('DOG',136,164); F.spot('HEN',230,172); F.spot('HEN2',60,168)
 # Xóm làng
 V=Zone('VILLAGE','Xóm làng',56,40)
 V.rect('p',27,0,28,39); V.rect('p',0,20,55,21)
@@ -308,6 +371,15 @@ C.bamboo_edge(gaps=[(0,18,0,19)])
 C.rect('#',0,0,39,0)
 C.warp(0,18,0,19,'VILLAGE',54,20,2)
 C.spot('MONK',20*16,10*16+12)
+# Trong nhà: nhà ba gian. Gian trái là bếp, gian giữa thờ tổ tiên, gian phải có giường
+Q=Zone('INSIDE','Trong nhà',16,12,'f')
+Q.rect('V',0,0,15,2); Q.rect('V',0,0,0,11); Q.rect('V',15,0,15,11); Q.rect('V',0,11,15,11); Q.rect('f',7,11,8,11)
+Q.rect('S',1,3,2,4); Q.o('STOVE',2*16,4*16+14); Q.rect('C',4,3,4,3); Q.o('CUPBOARD',4*16+8,3*16+14)
+Q.rect('J',1,9,1,9); Q.o('CHUM',1*16+8,9*16+14)
+Q.rect('A',6,3,9,4); Q.o('ALTAR',8*16,4*16+6); Q.deco.append(('mat',6*16,6*16+8))
+Q.rect('Z',12,3,14,4); Q.o('BED',13*16+8,4*16+14); Q.rect('H',13,9,14,9); Q.o('CHEST',14*16,9*16+14)
+Q.warp(7,11,8,11,'FARM',5,9,0)
+Q.spot('HOME',13*16+8,5*16+12)
 ZK={z.key:z.id for z in ZONES}
 # ------------------------------------------------------------ cắt ô, gộp ô giống nhau
 TILES={};TILEB=[];ZDATA=[]
@@ -327,7 +399,7 @@ for z in ZONES:
     z.M=M; z.idx=idx; z.sol=sol
 print('o 16x16 khac nhau:',len(TILEB),'=',len(TILEB)*256//1024,'KB')
 # bản đồ nhỏ cho màn dưới
-COL={'~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
+COL={'f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
 BIG={'HOUSE':'R3','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
 for z in ZONES:
     s=max(1,min(120//z.w,90//z.h)); a=np.zeros((z.h*s,z.w*s),np.uint8)
