@@ -308,6 +308,10 @@ int main(void){
    S.item[RICE]=2;brewAct(0);assert(mode==DLG&&!S.brew[0]);fits(dlgAll,224,4);skip();S.item[RICE]=3;brewAct(0);assert(S.brew[0]==3&&!S.item[RICE]&&S.pan[P_CUI]==1);mode=PLAY;
    brewAct(1);assert(mode==DLG);fits(dlgAll,224,4);skip();
    travel(Z_FARM,SPOT_RUOU_X>>4,(SPOT_RUOU_Y>>4)+1);F(0,2);shot("a5_vo_ruou");
+   /* con vật (trâu, gà, chó mèo) không được đứng trong ô chắn: trước đây vò rượu, chum trà đè đúng chỗ mèo và gà nằm, chúng kẹt sau chum */
+   for(int i=0;i<NNPC;i++)if(npc[i].kind==2){const ZoneDef*q=&zones[npc[i].z];int R=i==N_BUFF?40:26,ry=i==N_BUFF?4:13,x=npc[i].hx,y=npc[i].hy;
+     assert(!q->sol[(y>>4)*q->w+((x-6)>>4)]&&!q->sol[(y>>4)*q->w+((x+6)>>4)]);
+     for(int k=0;k<2;k++){int sx=k?SPOT_TRA_X:SPOT_RUOU_X,sy=k?SPOT_TRA_Y:SPOT_RUOU_Y;if(npc[i].z==Z_FARM)assert(iabs(sx-x)>R+8||iabs(sy-y)>ry+8);}}
    natureMorning();brewAct(0);assert(!S.pan[P_RUOU]);mode=PLAY;natureMorning();brewAct(0);assert(S.pan[P_RUOU]==2);mode=PLAY;
    /* cỏ dại cần liềm; liềm gặt lúa 3 ô một lượt */
    S.weed=0;S.p[0].st=0;S.weed=1;S.energy=50;assert(weedAct(0)&&S.weed==1&&S.energy==50);mode=PLAY;S.gear|=G_LIEM;assert(weedAct(0)&&!S.weed&&S.pan[P_CO]==1);mode=PLAY;

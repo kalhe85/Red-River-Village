@@ -4,6 +4,14 @@ Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao c�
 
 *A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
 
+## Cảm hứng
+
+Game lấy cảm hứng từ Stardew Valley và học nhiều cách chơi, tính năng của game này: trồng trọt theo mùa, tưới cây, câu cá, nuôi gà vịt, thân thiết với dân làng qua trò chuyện và biếu quà, lễ hội theo lịch, nấu ăn, kỹ năng lên cấp, nâng cấp nhà và đồ nghề, nhiều khu bản đồ để khám phá, chặt cây rồi cây mọc lại (ở đây là bụi tre).
+
+Game chỉ học cách chơi. Toàn bộ hình, nhạc, nhân vật, bản đồ, lời thoại và chuyện phong tục đều tự làm, đặt trong làng quê đồng bằng Bắc Bộ. Game không lấy hình, nhạc, tên hay nội dung nào của Stardew Valley. Dự án phi thương mại, không liên quan tới tác giả hay nhà phát hành Stardew Valley.
+
+*Inspired by Stardew Valley and borrowing many of its gameplay ideas (seasonal farming, fishing, befriending villagers, festivals, cooking, skills, house upgrades, regrowing trees). All art, music, characters and writing are original.*
+
 ![Ảnh trong game](docs/screenshots.png)
 
 ## Tải và chơi

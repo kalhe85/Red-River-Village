@@ -13,7 +13,7 @@ PN1=pnoise(32);PN2=pnoise(8);PN3=prng.rand(PER,PER);PNX=pnoise(8);PNY=pnoise(8);
 TUFT=[(prng.randint(2,PER-3),prng.randint(3,PER-2),['G0','G0','G4'][prng.randint(3)]) for _ in range(70)]
 FLOW=[(prng.randint(2,PER-3),prng.randint(3,PER-3),['Z0','Z1','P3'][prng.randint(3)]) for _ in range(7)]
 def per(a,H,W): return np.tile(a,(H//PER+1,W//PER+1))[:H,:W]
-BASE={'K':'g','E':'v','U':'b','O':'b','G':'g','R':'g','I':'g','D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
+BASE={'K':'g','E':'v','U':'b','O':'g','G':'g','R':'g','I':'g','D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
 SOLIDCH='~wq#DWcBVZSACJHXYLMGRIKEUO'
 ZONES=[];SPOTS={};NODES=[]   # NODES: chỗ khai thác (khu, x, y, loại): 0 bụi tre, 1 khóm sen, 2 chè dại, 3 chỗ trồng chè nhà mình, 4-9 cây thuốc
 class Zone:
@@ -317,7 +317,7 @@ pen(31,13,37,19,(34,13)); F.rect('L',32,14,33,15); F.rect('M',36,18,36,18); F.re
 for x,y in((11,4),(14,4),(17,4)): F.node(0,x,y)          # bụi tre chặt được
 for y in(14,16):
     for x in(24,26,28): F.node(3,x,y)                    # vườn chè: mua cây chè giống về trồng
-F.rect('U',8,10,8,10); F.rect('O',3,10,3,10); F.spot('RUOU',8*16+8,10*16+14); F.spot('TRA',3*16+8,10*16+14)              # vò rượu, chum ướp trà sen
+F.rect('U',9,8,9,8); F.rect('O',17,9,17,9); F.spot('RUOU',9*16+8,8*16+14); F.spot('TRA',17*16+8,9*16+14)              # vò rượu góc sân, chum ướp trà bên đường; tránh chỗ chó mèo, gà nằm (DOG, HEN, HEN2)
 F.warp(39,11,39,11,'VILLAGE',2,21,3); F.warp(19,0,20,0,'DIKE',12,20,1)
 F.warp(5,8,6,8,'INSIDE',7,10,1); F.spot('DOG',136,164); F.spot('HEN',230,172); F.spot('HEN2',60,168)
 # Xóm làng
