@@ -43,10 +43,19 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 - `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
 - `tools/art.py`: vẽ bản đồ, nhân vật, cây trồng
 - `tools/mknds.py`: đóng gói file `.nds`
-- `tests/`: kịch bản tự chơi thử
+- `tests/`: kịch bản tự chơi thử; `tests/pace.c` là bot chơi hết cốt truyện để đo độ dài game
 
 ## Cập nhật phiên bản
 
 1. Sửa mã, chạy `sh test.sh`.
 2. Chạy `sh build.sh` để làm mới file trong `release/`.
 3. Ghi thay đổi vào `CHANGELOG.md`, rồi commit cả ba.
+
+## Giấy phép
+
+- **Mã nguồn** (`src/`, `tools/`, `tests/` và các script): [MIT](LICENSE).
+- **Nội dung sáng tạo**: [CC BY-NC-SA 4.0](LICENSE-ASSETS). Gồm hình ảnh trong game và trong `docs/`, kể cả hình do `tools/art.py` vẽ ra; giai điệu trong `src/nds7.c`; cốt truyện và lời thoại trong `src/game.c`.
+- **File `.nds`** chứa cả hai phần trên: được chia sẻ phi thương mại, có ghi nguồn `kalhe85`.
+- **Phông chữ** lấy từ DejaVu Sans và DejaVu Serif, theo giấy phép riêng của DejaVu Fonts.
+
+*Code is MIT. Art, music, story and dialogue are CC BY-NC-SA 4.0. DejaVu font glyphs keep their own license.*

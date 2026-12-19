@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành
+
+- Thêm giấy phép: MIT cho mã nguồn, CC BY-NC-SA 4.0 cho hình, nhạc, lời thoại
+- Thêm `tests/pace.c`, bot đo độ dài cốt truyện
+
 ## 0.1.0 (2026-12-19)
 
 Bản chơi được đầu tiên.
