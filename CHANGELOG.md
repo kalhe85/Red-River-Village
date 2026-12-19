@@ -2,6 +2,15 @@
 
 ## Chưa phát hành
 
+- Cây trồng: thêm 13 loại, đủ 20 loại (lạc, bí đỏ, mướp, dưa hấu, mồng tơi, bầu, dưa chuột, ớt, cải bẹ, bắp cải, hành lá, khoai tây, cà chua). Mỗi cây có tháng trồng riêng; tháng nào cũng có ít nhất 4 cây đúng vụ. Cây giàn (mướp, bầu, dưa chuột, cà chua) có giàn tre và hái nhiều lứa
+- Cá: thêm 8 loại, đủ 12 loại (diếc, mè, bống, quả, lươn, ngạnh, lăng, chiên). Mỗi chỗ câu có cá riêng: ao nhà và ao làng, đầm sen ở cánh đồng, sông Hồng ở bến đò. Cá trê, lươn ra về đêm hoặc trời mưa; vài loại chỉ có theo tháng. Ao chùa là ao phóng sinh, không câu được. Lần đầu câu được loài nào thì báo và ghi vào sổ tay. Kỹ năng Câu cá cấp 4 trở lên dễ gặp cá hiếm hơn
+- Sổ tay thêm mục Cá: loài đã câu, số đang có, chỗ câu, bấm A đọc chuyện về con cá. Tên các mục rút gọn cho vừa (Người, Chuyện, Lễ Tết, Món, Kỹ năng, Cá)
+- Túi chỉ hiện món đang có, cuộn được khi nhiều món. Thanh dụng cụ hiện 3 dụng cụ và 7 ô hạt giống đang có. Quán chỉ bán hạt giống đúng vụ; ngăn Bán chỉ liệt kê đồ đang có
+- Lợn ăn thêm được bí đỏ, bầu, mồng tơi, cải bẹ, bắp cải, khoai tây
+- Dân làng có thêm món thích và món ghét trong các cây, cá mới (sư cô không nhận cá)
+- Mã lưu thêm hạt giống, nông sản, cá mới, cây mới ngoài ruộng và các loài cá đã câu ở cuối. Mã cũ vẫn nạp được. Mã dài nhất khoảng 270 ký tự; màn mã lưu giờ 30 ký tự một dòng, 9 dòng
+- Bot pace tự chọn cây lời nhất còn kịp lớn trong vụ (năm đầu chọn 9 loại). Cả năm có nuôi và làm nhà: tiền cá còn 13-14% tiền bán hàng, nhà gỗ lim khoảng ngày 83-90, cuối năm còn 13.000-15.600đ; bot mất khoảng 6 giờ 20 phút
+- `test.sh` thêm khối "cay ca": nạp mã lưu cũ, trồng đủ 13 cây mới tới lúc thu hoạch, lưu và nạp lại ruộng, túi và quán nhiều món, câu thử ở sông, tháng nào chỗ câu nào cũng có cá, chữ cá vừa khung (ảnh 90-94)
 - Lưu vào thẻ nhớ: mỗi sáng (sau khi ngủ) game tự lưu vào tệp `lang-ven-de.sav` cạnh file `.nds`. Màn tiêu đề có thêm "Chơi tiếp" khi có bài lưu. Chọn "Chơi mới" khi đã có bài lưu thì game hỏi lại một lần. "Lấy mã lưu" trong menu tạm dừng cũng lưu luôn vào thẻ. Tệp lưu chính là mã lưu, nên mã lưu ký tự vẫn dùng được như cũ, kể cả mã cũ
 - Chuyển phần máy DS sang BlocksDS (libnds) thay cho phần tự viết: game chạy ở chế độ DSi trên máy DSi (CPU nhanh gấp đôi), cảm ứng chế độ DSi và thẻ SD do thư viện lo. Nhạc và tiếng động giữ nguyên. Trên giả lập khung nặng nhất còn 28 ms (trước 32,5 ms). Bỏ `src/nds9.c`, `src/nds7.c`, `src/crt*.s`, `src/ld*.ld`, `src/rt.c`, `tools/mknds.py`; thêm `src/ds9.c`, `src/ds7.c`, `tools/icon.py`
 - Biểu tượng game trên menu máy DS là bạn gái áo hồng. Lá thư của bà chia hai trang để tên dài vẫn vừa khung

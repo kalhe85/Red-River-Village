@@ -20,11 +20,22 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 | A | Dùng dụng cụ, nói chuyện, thu hoạch |
 | L / R | Đổi dụng cụ, hạt giống |
 | X | Túi đồ (nông sản, món ăn), ăn để hồi sức; đứng trước ai thì biếu quà |
-| Y | Sổ tay: dân làng, chuyện kể, ngày lễ, món ăn, kỹ năng |
+| Y | Sổ tay: dân làng, chuyện kể, ngày lễ, món ăn, kỹ năng, cá |
 | START | Tạm dừng, lấy mã lưu |
 | Chạm bản đồ | Tự đi tới chỗ đó trong khu đang đứng |
 | Đi ra mép bản đồ, theo đường đất | Sang khu bên cạnh |
 | Cuốc, bấm A hai lần vào cây | Nhổ cây |
+
+Vườn và ruộng trồng được 20 loại cây. Mỗi cây có mùa riêng theo tháng âm lịch, quán chỉ bán hạt đúng vụ. Cây giàn (mướp, bầu, dưa chuột, cà chua) và vài loại rau hái xong lại ra lứa mới.
+
+| Mùa | Cây |
+|---|---|
+| Xuân (tháng 1–3) | lúa, đỗ, lạc, khoai lang, bí đỏ, ngô, cà pháo, dưa hấu, dưa chuột, rau muống, mướp, ớt, bắp cải, hành lá |
+| Hạ (tháng 4–6) | lúa, rau muống, mồng tơi, mướp, bầu, ớt, ngô, cà pháo, dưa hấu, dưa chuột |
+| Thu (tháng 7–9) | lúa, rau muống, mồng tơi, mướp, bầu, ớt, ngô, bí đỏ, khoai lang, su hào, cải bẹ, hành lá, cà chua |
+| Đông (tháng 10–12) | su hào, cải bẹ, bắp cải, hành lá, khoai tây, cà chua, khoai lang |
+
+Có 12 loại cá. Mỗi chỗ câu có cá riêng: ao nhà và ao làng (rô, chép, trắm, mè, diếc), đầm sen ở cánh đồng (cá quả, lươn), sông Hồng ở bến đò (bống, ngạnh, lăng, cá chiên rất hiếm). Cá trê và lươn ra nhiều về đêm hoặc trời mưa. Ao chùa là ao phóng sinh nên không câu. Mỗi ngày câu được 3 con (thêm khi lên cấp Câu cá). Sổ tay có mục Cá ghi loài đã câu, chỗ câu và chuyện về con cá.
 
 Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa, cụ Đồ, bé Tí, sư cô Tâm, ông Bảy lái đò, chị Mận, bác Thiết thợ rèn, bé Mít. Trò chuyện, biếu quà để thân hơn; mỗi tim mới là một câu chuyện về phong tục làng quê, ghi vào sổ tay.
 

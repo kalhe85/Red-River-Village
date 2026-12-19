@@ -530,6 +530,90 @@ def suhao(d,s,h):
         L=[0,5,8,10][s];x=9+math.cos(math.radians(a))*L;y=cy+math.sin(math.radians(a))*L*.9; d.line([9,cy,x,y],fill=ci('V2')); d.ellipse([x-2,y-2,x+2,y+2],fill=ci('F3'));d.point([x,y],fill=ci('F4'))
     d.ellipse([9-r,cy-r+1,9+r,cy+r],fill=ci('V2'));d.ellipse([9-r+1,cy-r+2,9,cy],fill=ci('V3'));d.arc([9-r,cy-r+1,9+r,cy+r],20,130,fill=ci('V0'))
 crop('SUHAO',suhao)
+# ---- cây mới (0.2): lạc, bí đỏ, mướp, dưa hấu, mồng tơi, bầu, dưa chuột, ớt, cải, bắp cải, hành lá, khoai tây, cà chua
+def leaves(d,pts,cols,r=2):
+    for i,(x,y) in enumerate(pts): d.ellipse([x-r,y-r+1,x+r,y+r-1],fill=ci(cols[i%len(cols)])); d.point([x,y-1],fill=ci('V3'))
+def lac(d,s,h):
+    if s==0: return sprout(d,h)
+    n=[0,5,10,13][s]
+    for i in range(n):
+        a=i*2.4;q=[0,3,5,6][s]*math.sqrt((i+1)/n);x=9+q*math.cos(a);y=h-5+q*math.sin(a)*.5-([0,1,2,2][s])
+        for dx,dy in((-1,0),(1,0),(0,-1),(0,1)): d.point([x+dx,y+dy],fill=ci(['F3','V1','F2'][i%3]))
+    if s>=2: [d.point([x,y],fill=ci('Z1')) for x,y in((5,h-7),(12,h-8),(9,h-9))]
+    if s==3: [(d.ellipse([x,y,x+3,y+2],fill=ci('L1')),d.point([x+1,y+1],fill=ci('D3'))) for x,y in((3,h-3),(8,h-2),(12,h-3))]
+crop('LAC',lac)
+def vine(d,s,h,fruit):
+    if s==0: return sprout(d,h)
+    n=[0,3,6,8][s];pts=[(9+((i*5)%11)-5,h-3-(i*3)%7) for i in range(n)]
+    d.line([4,h-3,14,h-5],fill=ci('V0'))
+    for x,y in pts: d.ellipse([x-3,y-2,x+3,y+2],fill=ci('F3'));d.ellipse([x-2,y-2,x,y],fill=ci('F4'));d.line([x,y,x,y+2],fill=ci('V0'))
+    if s==2: [ (d.ellipse([x-1,y-1,x+1,y+1],fill=ci('Z1')),d.point([x,y],fill=ci('Z2'))) for x,y in((6,h-9),(13,h-7))]
+    if s==3: fruit(d,h)
+def f_bido(d,h): d.ellipse([3,h-9,14,h-1],fill=ci('Z2'));[d.line([x,h-8,x,h-2],fill=ci('T5')) for x in(6,9,12)];d.line([8,h-11,9,h-9],fill=ci('F1'),width=2);d.point([5,h-7],fill=ci('S4'))
+def f_duahau(d,h): d.ellipse([2,h-9,15,h-1],fill=ci('F2'));[d.arc([2+k,h-9,15-k,h-1],250,290,fill=ci('V1')) for k in(0,3)];[d.line([x,h-8,x+1,h-2],fill=ci('F4')) for x in(5,9,12)];d.point([6,h-7],fill=ci('V3'))
+crop('BIDO',lambda d,s,h:vine(d,s,h,f_bido))
+crop('DUAHAU',lambda d,s,h:vine(d,s,h,f_duahau))
+def trellis(d,s,h,flower,fruit,big=0):
+    if s==0: return sprout(d,h)
+    for x in(2,15): d.line([x,h-1,x,h-22],fill=ci('K3'))
+    d.line([1,h-21,16,h-21],fill=ci('S2'));d.line([1,h-14,16,h-14],fill=ci('S1'))
+    H_=[0,8,18,20][s]
+    for i in range(H_//2):
+        y=h-2-i*2;x=9+int(3*math.sin(i*1.3))
+        if i%2==0: d.ellipse([x-2,y-2,x+2,y+1],fill=ci(['F3','F2','V1'][i%3]));d.point([x-1,y-1],fill=ci('F4'))
+        else: d.point([x,y],fill=ci('V0'))
+    if s>=2: [(d.ellipse([x-1,y-1,x+1,y+1],fill=ci(flower)),d.point([x,y],fill=ci('Z2'))) for x,y in((5,h-18),(13,h-15),(7,h-11))]
+    if s==3: fruit(d,h)
+def f_muop(d,h): [(d.line([x,h-19,x,h-19+L],fill=ci('V1'),width=2),d.line([x+1,h-18,x+1,h-20+L],fill=ci('V0'))) for x,L in((5,11),(11,13))]
+def f_bau(d,h): [(d.ellipse([x-2,h-19,x+2,h-14],fill=ci('V3')),d.ellipse([x-3,h-15,x+3,h-7],fill=ci('V3')),d.arc([x-3,h-15,x+3,h-7],0,140,fill=ci('V2'))) for x in(6,12)]
+def f_duachuot(d,h): [(d.rounded_rectangle([x-1,y,x+2,y+6],1,fill=ci('F3')),d.point([x,y+2],fill=ci('V3')),d.point([x+1,y+4],fill=ci('V2'))) for x,y in((5,h-17),(11,h-13),(8,h-9))]
+crop('MUOP',lambda d,s,h:trellis(d,s,h,'Z1',f_muop),26)
+crop('BAU',lambda d,s,h:trellis(d,s,h,'L3',f_bau),26)
+crop('DUACHUOT',lambda d,s,h:trellis(d,s,h,'Z1',f_duachuot),26)
+def mongtoi(d,s,h):
+    if s==0: return sprout(d,h)
+    H_=[0,7,13,17][s];d.line([9,h-1,9,h-1-H_],fill=ci('K3'))
+    for i in range(H_//3+1):
+        y=h-3-i*3;x=9+(4 if i%2 else -4); d.line([9,y+1,x,y],fill=ci('P0'));d.ellipse([x-3,y-3,x+3,y+2],fill=ci('F2'));d.ellipse([x-2,y-2,x,y],fill=ci('F3'))
+    if s==3: [d.point([x,y],fill=ci('P1')) for x,y in((6,h-14),(12,h-11),(7,h-8))]
+crop('MONGTOI',mongtoi)
+def bush(d,s,h,fruit,flower='L3',H=(0,6,11,13)):
+    if s==0: return sprout(d,h)
+    H_=H[s];d.line([9,h-1,9,h-1-H_],fill=ci('V0'),width=2)
+    for i in range([0,4,8,10][s]):
+        y=h-3-i*H_//9;x=9+(-1)**i*(3+i%3);d.ellipse([x-2,y-2,x+2,y+1],fill=ci(['F3','F2','V1'][i%3]));d.point([x,y-1],fill=ci('F4'))
+    if s==2: [d.point([x,y],fill=ci(flower)) for x,y in((5,h-8),(13,h-10),(8,h-12))]
+    if s==3: fruit(d,h)
+def f_ot(d,h): [(d.line([x,y,x+1,y-4],fill=ci('E2'),width=2),d.point([x,y+1],fill=ci('V0')),d.point([x+1,y-3],fill=ci('E3'))) for x,y in((4,h-5),(12,h-6),(7,h-10),(11,h-12),(6,h-14))]
+def f_cachua(d,h):
+    d.line([15,h-1,15,h-18],fill=ci('K3'))
+    [(d.ellipse([x-2,y-2,x+2,y+2],fill=ci('E2')),d.point([x-1,y-1],fill=ci('E3')),d.point([x,y-2],fill=ci('V0'))) for x,y in((5,h-5),(12,h-7),(8,h-11),(4,h-12))]
+def f_khoaitay(d,h): [(d.ellipse([x,y,x+5,y+3],fill=ci('D4')),d.point([x+2,y+1],fill=ci('D2'))) for x,y in((1,h-4),(11,h-3))]
+crop('OT',lambda d,s,h:bush(d,s,h,f_ot))
+crop('CACHUA',lambda d,s,h:bush(d,s,h,f_cachua,'Z1',(0,7,13,16)),26)
+crop('KHOAITAY',lambda d,s,h:bush(d,s,h,f_khoaitay,'P2',(0,5,8,9)))
+def cai(d,s,h):
+    if s==0: return sprout(d,h)
+    L=[0,6,10,13][s]
+    for a,c in((-50,'V2'),(-20,'V3'),(10,'V2'),(40,'V3'),(-35,'V1'),(25,'V1')):
+        x=9+math.sin(math.radians(a))*L*.55;y=h-2-math.cos(math.radians(a))*L
+        d.line([9,h-2,x,y],fill=ci('L2'));d.ellipse([x-2,y-1,x+2,y+L//3],fill=ci(c))
+crop('CAI',cai)
+def bapcai(d,s,h):
+    if s==0: return sprout(d,h)
+    r=[0,3,5,6][s];cy=h-3-r//2
+    for a in(160,200,240,300,340,20):
+        x=9+math.cos(math.radians(a))*(r+3);y=cy+math.sin(math.radians(a))*(r+1)*.6;d.ellipse([x-3,y-2,x+3,y+2],fill=ci('V1'));d.line([9,cy,x,y],fill=ci('V0'))
+    if s>=2: d.ellipse([9-r,cy-r,9+r,cy+r-1],fill=ci('V3'));d.arc([9-r,cy-r,9+r,cy+r-1],200,340,fill=ci('V2'));d.line([9,cy-r+1,9,cy+r-2],fill=ci('V2'))
+crop('BAPCAI',bapcai)
+def hanhla(d,s,h):
+    if s==0: return sprout(d,h)
+    H_=[0,6,10,13][s]
+    for x0 in(4,9,14):
+        for k,dx in enumerate((-1,0,1)):
+            d.line([x0,h-2,x0+dx*2,h-2-H_+k],fill=ci(['V1','V2','F3'][k]))
+        if s==3: d.ellipse([x0-1,h-4,x0+1,h-1],fill=ci('L3'))
+crop('HANHLA',hanhla)
 # ------------------------------------------------ biểu tượng 16x16
 def icon(n,f):
     im=new(16,16);f(dr(im)); add(n,outline(im),0,0)
@@ -537,7 +621,9 @@ icon('I_HOUSE',lambda d:(d.polygon([(1,8),(8,2),(15,8)],fill=ci('R2')),d.rectang
 icon('I_HOE',lambda d:(d.line([3,13,11,4],fill=ci('K3'),width=2),d.polygon([(8,2),(14,4),(13,9),(10,6)],fill=ci('A4')),d.line([13,9,14,4],fill=ci('A2'))))
 icon('I_CAN',lambda d:(d.polygon([(2,6),(11,6),(10,14),(3,14)],fill=ci('K3')),d.line([2,8,11,8],fill=ci('S3')),d.line([3,12,10,12],fill=ci('S3')),d.rectangle([3,5,10,6],fill=ci('W3')),d.arc([2,1,11,11],180,360,fill=ci('K1')),d.line([13,9,13,11],fill=ci('W2'))))
 icon('I_ROD',lambda d:(d.line([2,14,12,2],fill=ci('S2'),width=2),d.line([12,2,13,10],fill=ci('A5')),d.ellipse([12,10,14,13],fill=ci('E2'))))
-cc={'RICE':('S3','S1'),'RAU':('V2','V0'),'KHOAI':('P1','P0'),'DO':('S2','K3'),'CA':('L2','V1'),'NGO':('Z1','Z2'),'SUHAO':('V3','V1')}
+cc={'RICE':('S3','S1'),'RAU':('V2','V0'),'KHOAI':('P1','P0'),'DO':('S2','K3'),'CA':('L2','V1'),'NGO':('Z1','Z2'),'SUHAO':('V3','V1'),
+    'LAC':('L1','D3'),'BIDO':('Z2','T5'),'MUOP':('V1','V0'),'DUAHAU':('F2','E2'),'MONGTOI':('F2','P0'),'BAU':('V3','V2'),'DUACHUOT':('F3','V1'),'OT':('E2','E1'),
+    'CAI':('V3','L2'),'BAPCAI':('V2','V3'),'HANHLA':('V1','L3'),'KHOAITAY':('D4','D2'),'CACHUA':('E2','E3')}
 for n,(a,b) in cc.items():
     icon('S_'+n,lambda d:(d.polygon([(4,5),(11,5),(13,12),(11,14),(4,14),(2,12)],fill=ci('D4')),d.line([4,5,11,5],fill=ci('E1')),d.polygon([(5,4),(7,1),(9,1),(10,4)],fill=ci('D3')),d.ellipse([5,7,10,12],fill=ci(a)),d.arc([5,7,10,12],0,120,fill=ci(b))))
 def p_rice(d):
@@ -550,12 +636,32 @@ icon('P_DO',lambda d:[(d.ellipse([x,y,x+5,y+4],fill=ci('S3')),d.line([x+1,y+3,x+
 icon('P_CA',lambda d:(d.ellipse([3,5,13,14],fill=ci('L2')),d.arc([3,5,13,14],10,120,fill=ci('L0')),d.polygon([(4,6),(8,3),(12,6),(8,8)],fill=ci('V1')),d.line([8,1,8,4],fill=ci('V0'))))
 icon('P_NGO',lambda d:(d.ellipse([5,1,11,13],fill=ci('Z1')),[d.point([x,y],fill=ci('Z2')) for x in(6,8,10) for y in range(3,12,2)],d.polygon([(3,7),(6,14),(8,14),(5,9)],fill=ci('V1')),d.polygon([(13,7),(10,14),(8,14),(11,9)],fill=ci('V2'))))
 icon('P_SUHAO',lambda d:(d.line([8,8,4,2],fill=ci('V1')),d.line([8,8,8,1],fill=ci('V1')),d.line([8,8,12,2],fill=ci('V1')),d.ellipse([3,1,5,4],fill=ci('F3')),d.ellipse([11,1,13,4],fill=ci('F3')),d.ellipse([3,5,13,14],fill=ci('V2')),d.ellipse([4,6,9,10],fill=ci('V3'))))
+icon('P_LAC',lambda d:[(d.rounded_rectangle([x,y,x+7,y+3],2,fill=ci('L1')),d.line([x+3,y,x+3,y+3],fill=ci('D3')),d.point([x+1,y+1],fill=ci('L3'))) for x,y in((1,4),(6,8),(3,11))])
+icon('P_BIDO',f_bido and (lambda d:(d.ellipse([1,4,15,14],fill=ci('Z2')),[d.line([x,5,x,13],fill=ci('T5')) for x in(4,8,12)],d.line([8,1,9,4],fill=ci('F1'),width=2),d.point([4,6],fill=ci('S4')))))
+icon('P_MUOP',lambda d:(d.line([3,13,13,3],fill=ci('V1'),width=3),d.line([4,13,13,4],fill=ci('V0')),d.line([12,2,14,1],fill=ci('F1')),d.point([6,9],fill=ci('V3'))))
+icon('P_DUAHAU',lambda d:(d.chord([1,2,15,16],180,360,fill=ci('F2')),d.chord([2,3,14,15],180,360,fill=ci('E2')),[d.point([x,y],fill=ci('O0')) for x,y in((5,6),(8,5),(11,6),(7,7),(10,7))],d.line([1,9,15,9],fill=ci('L3'))))
+icon('P_MONGTOI',lambda d:(d.line([8,15,8,3],fill=ci('P0')),[ (d.ellipse([x-4,y-3,x+3,y+3],fill=ci('F2')),d.ellipse([x-3,y-2,x,y],fill=ci('F3'))) for x,y in((5,5),(11,8),(5,11))]))
+icon('P_BAU',lambda d:(d.ellipse([5,1,10,7],fill=ci('V3')),d.ellipse([3,5,13,15],fill=ci('V3')),d.arc([3,5,13,15],0,140,fill=ci('V2')),d.line([7,0,8,2],fill=ci('F1'))))
+icon('P_DUACHUOT',lambda d:[(d.rounded_rectangle([x,y,x+11,y+4],2,fill=ci('F3')),[d.point([x+k,y+1],fill=ci('V3')) for k in(2,5,8)]) for x,y in((1,3),(4,9))])
+icon('P_OT',lambda d:[(d.line([x,y,x+3,y+10],fill=ci('E2'),width=2),d.line([x,y,x-1,y-2],fill=ci('V0')),d.point([x+1,y+2],fill=ci('E3'))) for x,y in((4,3),(9,2))])
+icon('P_CAI',lambda d:(d.polygon([(6,15),(3,4),(7,1),(9,6)],fill=ci('V2')),d.polygon([(9,15),(13,3),(10,1),(7,7)],fill=ci('V3')),d.line([7,15,6,5],fill=ci('L2')),d.line([9,15,11,5],fill=ci('L2'))))
+icon('P_BAPCAI',lambda d:(d.ellipse([1,3,15,15],fill=ci('V1')),d.ellipse([3,4,13,14],fill=ci('V3')),d.arc([3,4,13,14],200,340,fill=ci('V2')),d.line([8,5,8,13],fill=ci('V2'))))
+icon('P_HANHLA',lambda d:([d.line([x,14,x+dx,1],fill=ci(c)) for x,dx,c in((5,-3,'V1'),(7,0,'V2'),(9,2,'F3'),(11,4,'V1'))],d.rectangle([4,11,12,14],fill=ci('L3')),d.line([4,12,12,12],fill=ci('S2'))))
+icon('P_KHOAITAY',lambda d:[(d.ellipse([x,y,x+8,y+6],fill=ci('D4')),d.point([x+2,y+2],fill=ci('D2')),d.point([x+5,y+4],fill=ci('D2'))) for x,y in((1,3),(6,8))])
+icon('P_CACHUA',lambda d:(d.ellipse([2,4,14,15],fill=ci('E2')),d.ellipse([4,6,8,9],fill=ci('E3')),d.polygon([(5,4),(8,2),(11,4),(8,6)],fill=ci('V1'))))
 def fish(a,b,c,long=0):
     def f(d):
         d.ellipse([1,5-(0 if long else 1),11,11+(0 if long else 1)],fill=ci(a));d.polygon([(10,8),(14,4),(14,12)],fill=ci(b));d.line([3,10,9,10],fill=ci(c));d.point([3,7],fill=ci('O1'));d.line([5,6,5,9],fill=ci(b))
         if long: d.line([1,9,0,12],fill=ci(b)); d.line([2,10,2,13],fill=ci(b))
     return f
 icon('P_RO',fish('F3','F1','S3'));icon('P_CHEP',fish('E2','E1','S3'));icon('P_TRE',fish('A2','A1','L0',1));icon('P_TRAM',fish('A4','A2','L2'))
+icon('P_DIEC',fish('A4','A3','L2'));icon('P_ME',lambda d:(fish('A5','A3','L3')(d),d.ellipse([1,4,6,11],fill=ci('A4')),d.point([3,7],fill=ci('O1'))))
+icon('P_BONG',lambda d:(fish('D3','D1','D4')(d),[d.point([x,y],fill=ci('D0')) for x,y in((5,7),(7,9),(9,7))]))
+icon('P_QUA',lambda d:(fish('A1','O0','A3',1)(d),[d.point([x,6],fill=ci('O0')) for x in(4,7,10)]))
+icon('P_LUON',lambda d:[d.line([x,8+int(3*math.sin(x/2.2)),x+1,8+int(3*math.sin((x+1)/2.2))],fill=ci('S1' if x>2 else 'O1'),width=2) for x in range(1,15)])
+icon('P_NGANH',lambda d:(fish('U3','U2','L2')(d),d.line([2,10,0,13],fill=ci('U1'))))
+icon('P_LANG',lambda d:(fish('A3','A1','A5',1)(d),d.line([1,8,0,5],fill=ci('A1'))))
+icon('P_CHIEN',lambda d:(fish('K4','K2','S3',1)(d),[d.point([x,y],fill=ci('K1')) for x,y in((4,6),(7,8),(9,6),(6,10))]))
 icon('I_TRAU',lambda d:(d.ellipse([3,5,12,14],fill=ci('A2')),d.ellipse([4,10,11,15],fill=ci('A3')),d.line([4,6,1,2],fill=ci('L1'),width=2),d.line([11,6,14,2],fill=ci('L1'),width=2),d.point([6,8],fill=ci('O1')),d.point([9,8],fill=ci('O1'))))
 # ---- đồ bếp (mua ở quán, chợ)
 def q_nep(d): d.polygon([(4,4),(11,4),(13,14),(2,14)],fill=ci('L2'));d.line([5,4,10,4],fill=ci('K2'));d.polygon([(6,1),(9,1),(10,4),(5,4)],fill=ci('L1'));[d.point([x,y],fill=ci('S4')) for x,y in((5,8),(8,10),(10,7),(7,12))]

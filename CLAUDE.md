@@ -47,7 +47,8 @@ Chủ dự án đã chốt (2026-12-19):
 6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
 7. Gà vịt lợn: xong (chuồng, con giống, cho ăn, trứng, bán lợn). Tạo nhân vật bạn gái/bạn trai, thú cưng chó/mèo, đặt tên có dấu: xong.
 8. Kỹ năng và nhà: xong. 4 kỹ năng x 5 cấp (`skNeed`, `skPerk`, `gainxp`), nhà 4 cấp (`hlv`, `hMoney`, `houseTalk` ở bác Thiết, thợ làm 3 ngày `hb`). Sổ tay có mục Kỹ năng.
-9. Chuyển sang BlocksDS và lưu thẻ SD: xong (chủ dự án duyệt 2026-12-19). Tiếp theo: thêm cây và cá, phố huyện.
+9. Chuyển sang BlocksDS và lưu thẻ SD: xong (chủ dự án duyệt 2026-12-19).
+10. Cây và cá: xong. 20 cây trong bảng `crop` (13 cây mới từ `NC0`), 12 cá trong `fishd` (8 cá mới từ `NF0`), chỗ câu theo khu (`fishSpot`), sổ tay mục Cá. Mã lưu: hàng mới ghi ở cuối mã, ô ruộng trồng cây mới dùng mã 127 rồi thêm 4 bit loại cây. Tiếp theo: phố huyện có chợ lớn.
 
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 
