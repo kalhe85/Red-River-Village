@@ -1,0 +1,52 @@
+# Làng Ven Đê: Red River Village
+
+Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Toàn bộ bằng tiếng Việt.
+
+*A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
+
+![Ảnh trong game](docs/screenshots.png)
+
+## Tải và chơi
+
+Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
+
+- **Giả lập:** mở file bằng melonDS hoặc DeSmuME.
+- **Máy thật:** cần flashcart, hoặc DSi đã cài homebrew (TWiLight Menu++). Chưa thử trên máy thật.
+
+| Phím | Tác dụng |
+|---|---|
+| Mũi tên, giữ B | Đi, chạy |
+| A | Dùng dụng cụ, nói chuyện, thu hoạch |
+| L / R | Đổi dụng cụ, hạt giống |
+| X | Túi đồ, ăn để hồi sức |
+| START | Tạm dừng, lấy mã lưu |
+| Chạm bản đồ | Tự đi tới chỗ đó |
+
+## Hạn chế hiện tại
+
+- Lưu game bằng mã ký tự, chưa lưu được vào thẻ SD.
+- Cảm ứng có thể không nhận trên DSi nếu máy ở chế độ cảm ứng riêng của DSi. Khi đó vẫn chơi được hết bằng phím.
+
+## Build
+
+Trên Ubuntu:
+
+    sudo apt install clang lld llvm gcc python3-pil python3-numpy fonts-dejavu
+    sh build.sh     # ra release/lang-ven-de.nds
+    sh test.sh      # tự chơi thử trên PC, ảnh nằm ở build/shots
+
+Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/emu.py`.
+
+## Cấu trúc
+
+- `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
+- `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
+- `tools/art.py`: vẽ bản đồ, nhân vật, cây trồng
+- `tools/mknds.py`: đóng gói file `.nds`
+- `tests/`: kịch bản tự chơi thử
+
+## Cập nhật phiên bản
+
+1. Sửa mã, chạy `sh test.sh`.
+2. Chạy `sh build.sh` để làm mới file trong `release/`.
+3. Ghi thay đổi vào `CHANGELOG.md`, rồi commit cả ba.
