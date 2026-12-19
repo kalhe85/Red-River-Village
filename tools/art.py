@@ -66,118 +66,6 @@ def foliage(im,cx,cy,r,n,cols=('F0','F1','F2','F3','F4'),sq=.8):
             rel=((x-cx)+(y-cy)*1.4)/r
             if k>=3 and rel>-.1+(.3 if k==3 else -.2): continue
             x1=x+off*.6;y1=y+off; d.ellipse([x1-cr,y1-cr*.8,x1+cr,y1+cr*.8],fill=ci(cols[k]))
-# ---------------------------------------------------------------- bản đồ
-MW,MH=40,30; T=[['g']*MW for _ in range(MH)]
-def rect(c,x0,y0,x1,y1):
-    for y in range(y0,y1+1):
-        for x in range(x0,x1+1): T[y][x]=c
-rect('~',0,0,39,1); rect('d',0,2,39,2)
-rect('b',2,8,9,10)                     # sân gạch
-rect('p',10,10,20,10); rect('p',19,3,20,27); rect('p',21,11,37,11); rect('p',11,19,19,19)
-rect('p',5,11,5,12); rect('p',2,18,11,18); rect('p',10,11,10,18)
-rect('x',27,8,36,10)                   # sân đình
-rect('m',24,13,36,18)                  # chợ
-rect('p',20,26,38,26)
-rect('v',3,13,8,16)                    # vườn 6x4
-rect('w',12,12,17,16)                  # ao
-T[12][14]='k'; T[13][14]='k'; T[11][14]='p'
-rect('o',2,20,11,26); rect('r',3,21,6,25); rect('r',7,21,10,25)
-rect('o',12,20,18,26); rect('q',13,21,17,25)
-rect('o',22,20,37,25); rect('q',23,21,29,24); rect('q',31,21,36,24)
-H,W=MH*16,MW*16
-TT=np.array([[ord(c) for c in r] for r in T])
-nx=((noise(H,W,6)-.5)*9).astype(int); ny=((noise(H,W,6)-.5)*9).astype(int)
-yy,xx=np.mgrid[0:H,0:W]
-soft=TT[np.clip((yy+ny)//16,0,MH-1),np.clip((xx+nx)//16,0,MW-1)]
-hard=TT[yy//16,xx//16]
-def isin(a,s): return np.isin(a,[ord(c) for c in s])
-M=np.zeros((H,W),np.uint8)
-n1=noise(H,W,20);n2=noise(H,W,5);n3=rng.rand(H,W)
-def shade(mask,cols,v,th):
-    out=np.full(mask.shape,ci(cols[0]),np.uint8)
-    for c,t in zip(cols[1:],th): out[v>t]=ci(c)
-    M[mask]=out[mask]
-gv=n1*.6+n2*.4+(n3-.5)*.16
-shade(np.ones((H,W),bool),['G1','G2','G3'],gv,[.36,.66])
-for _ in range(1500):                  # khóm cỏ
-    x,y=random.randrange(2,W-3),random.randrange(3,H-2); c=random.choice(['G0','G0','G4'])
-    for dx,dy in((0,0),(0,-1),(-1,-2),(1,-2),(2,-1)): M[y+dy,x+dx]=ci(c)
-for _ in range(130):                   # hoa dại
-    x,y=random.randrange(2,W-3),random.randrange(3,H-3); c=random.choice(['Z0','Z1','P3'])
-    for dx,dy in((0,-1),(0,1),(-1,0),(1,0)): M[y+dy,x+dx]=ci(c)
-    M[y,x]=ci('Z2')
-pm=isin(soft,'pdmk')&~isin(hard,'bxvrqow~')
-pe=pm&~(np.roll(pm,2,0)&np.roll(pm,-1,0)&np.roll(pm,1,1)&np.roll(pm,-1,1))
-shade(pm,['D2','D3','D4'],n1*.4+n2*.4+n3*.2,[.36,.7]); M[pe]=ci('D1')
-peb=pm&~pe&(n3>.993); M[peb]=ci('D1'); M[np.roll(peb,1,0)&pm]=ci('D4')
-# sông
-rv=yy<30+nx//2
-shade(rv,['W0','W1','W2'],n1*.5+noise(H,W,9)*.5,[.4,.62])
-M[(yy>=30+nx//2)&(yy<33+nx//2)]=ci('D1'); M[(yy>=33+nx//2)&(yy<35+nx//2)]=ci('D4')
-for _ in range(90):
-    x,y=random.randrange(0,W-10),random.randrange(1,27); M[y,x:x+random.randrange(3,9)]=ci('Y%d'%random.randrange(4))
-# chân đê
-for x in range(W):
-    y0=48+int((noise_row:=nx[40,x])//3)
-    M[y0:y0+2,x]=ci('G0'); M[y0+2:y0+4,x]=np.where(n3[y0+2:y0+4,x]>.5,ci('G1'),M[y0+2:y0+4,x])
-# sân gạch Bát Tràng
-def brick(mask):
-    r=yy//6; bx=(xx+(r%2)*6)//12; h=((bx*73+r*151)%7)
-    out=np.where(h<2,ci('B1'),np.where(h<5,ci('B2'),ci('B3'))).astype(np.uint8)
-    out[(yy%6==5)|((xx+(r%2)*6)%12==11)]=ci('B0'); M[mask]=out[mask]
-bm=isin(hard,'bx'); brick(bm)
-be=bm&~(np.roll(bm,2,0)&np.roll(bm,-2,0)&np.roll(bm,2,1)&np.roll(bm,-2,1)); M[be]=ci('A3'); 
-be=bm&~(np.roll(bm,1,0)&np.roll(bm,-1,0)&np.roll(bm,1,1)&np.roll(bm,-1,1)); M[be]=ci('A2')
-# vườn
-vm=isin(hard,'v'); shade(vm,['D1','D2'],n2*.6+n3*.4,[.52])
-M[vm&((yy%16==15)|(xx%16==15))&(n3>.25)]=ci('D0')
-# ao
-wm=isin(TT[np.clip((yy+ny//2)//16,0,MH-1),np.clip((xx+nx//2)//16,0,MW-1)],'w')|(isin(hard,'k'))
-wy=wm&isin(hard,'wkgpo')
-shade(wy,['W0','W1','W2'],n1*.5+n2*.3+n3*.06+.1,[.42,.64])
-top=wy&~np.roll(wy,5,0); M[top]=ci('D1'); M[wy&~np.roll(wy,2,0)]=ci('D0'); M[top&~(wy&~np.roll(wy,4,0))]=ci('W0')
-ed=~wy&(np.roll(wy,1,0)|np.roll(wy,-1,0)|np.roll(wy,1,1)|np.roll(wy,-1,1)); M[ed]=ci('G0')
-for _ in range(60):
-    x,y=random.randrange(12*16,18*16-8),random.randrange(12*16+8,17*16-2)
-    if wy[y,x:x+7].all(): M[y,x:x+random.randrange(3,7)]=ci('Y%d'%random.randrange(4))
-im=Image.fromarray(M);d=dr(im)
-def lotus(x,y,fl):
-    d.ellipse([x-6,y-3,x+6,y+3],fill=ci('F1'));d.ellipse([x-5,y-3,x+5,y+2],fill=ci('F3'));d.line([x,y,x+5,y-1],fill=ci('F1'))
-    if fl:
-        d.polygon([(x-5,y-5),(x,y-1),(x+5,y-5),(x+2,y-7),(x,y-11),(x-2,y-7)],fill=ci('P2'));d.line([x,y-10,x,y-3],fill=ci('P3'));d.point([x-3,y-5],fill=ci('P3'))
-for p in[(204,246,1),(220,256,0),(212,264,0),(262,240,1),(274,250,0),(252,262,1),(270,264,0),(266,212,0)]: lotus(*p)
-# cầu ao
-for i in range(5):
-    y=193+i*6; d.rectangle([225,y,238,y+4],fill=ci('K3'));d.line([225,y,238,y],fill=ci('K4'));d.line([225,y+5,238,y+5],fill=ci('K1'))
-d.rectangle([224,193,225,224],fill=ci('K1'));d.rectangle([238,193,239,224],fill=ci('K1'))
-M=arr(im).copy()
-# ruộng
-om=isin(hard,'o'); shade(om,['G1','G2','D2'],n2*.6+n3*.4,[.45,.68])
-for c in 'rq':
-    rm=isin(hard,c); shade(rm,['M1','M2','W1'],n2*.5+n3*.2+n1*.3,[.42,.6])
-    rt=rm&~np.roll(rm,3,0); M[rt]=ci('M0'); rl=rm&~np.roll(rm,1,1); M[rl]=ci('M0')
-rm=isin(hard,'r')
-M[(xx//16==6)&(xx%16>=14)&rm]=ci('G1'); M[(xx//16==7)&(xx%16<2)&rm]=ci('G2')   # bờ giữa
-# ruộng láng giềng: lúa xanh (dùng màu cỏ theo mùa)
-for y in range(MH*16):
-    if y%5: continue
-    for x in range(0,W,5):
-        xx0=x+(y//5%2)*2
-        if xx0<W-3 and T[y//16][min(MW-1,(xx0)//16)]=='q' and y%16 not in(0,):
-            for dx,h in((-1,4),(0,6),(1,4)):
-                for k in range(h):
-                    if y-k>0: M[y-k,xx0+dx]=ci(['G0','G1','G2','G3','G3','G4'][k])
-np.save('build/map.npy',M)
-# ------------------------------------------------ va chạm và vật thể
-SOL=np.zeros((MH,MW),np.uint8)
-for y in range(MH):
-    for x in range(MW):
-        if T[y][x] in '~w': SOL[y,x]=2
-        if T[y][x]=='q': SOL[y,x]=1
-OBJ=[]
-def obj(s,x,y,sol=None):      # x,y: tâm chân (pixel); sol: danh sách ô chắn
-    OBJ.append((s,x,y))
-    for (a,b,c,e) in (sol or []): SOL[b:e+1,a:c+1]=1
 def roof(im,x0,y0,x1,y1,inset,curl=0):
     """mái ngói: thang, hàng ngói vảy"""
     a=arr(im).copy()
@@ -218,7 +106,83 @@ for x in(43,50,58,65): d.rectangle([x,48,x+6,71],fill=ci('K2'));d.rectangle([x+1
 d.rectangle([54,47,61,71],fill=ci('O0'))
 for x in(41,74): d.rectangle([x-1,50,x+1,60],fill=ci('E1'));d.line([x-1,52,x-1,52],fill=ci('Z1'));d.line([x+1,57,x+1,57],fill=ci('Z1'))
 im=roof(im,2,8,113,44,14); im=outline(im); add('HOUSE',im,58,76)
-obj('HOUSE',92,142,[(3,5,8,8)]); SOL[8,5]=0; SOL[8,5]=1
+# các cấp nhà của mình: 0 nhà tranh vách đất, 1 nhà ngói ba gian (HOUSE), 2 nhà ngói năm gian, 3 nhà gỗ lim hai tầng mái
+def thatch(im,x0,y0,x1,y1,inset):
+    a=arr(im).copy()
+    for y in range(y0,y1+1):
+        t=(y-y0)/(y1-y0); ins=int(inset*(1-t)**1.1)
+        for x in range(x0+ins,x1-ins+1):
+            k=2+((x*7+y*3)%5==0)-((x*3+y*5)%7==0)+(1 if t<.2 else 0)-(1 if t>.85 else 0)
+            if (y-y0)%5==4 and (x+y)%3: k-=1
+            a[y,x]=ci('S%d'%max(0,min(4,k)))
+    im=Image.fromarray(a);d=dr(im);d.line([x0+inset,y0,x1-inset,y0],fill=ci('S0'));d.line([x0,y1,x1,y1],fill=ci('S0'))
+    for x in range(x0+2,x1,4): d.line([x,y1,x+1,y1+2],fill=ci('S1'))
+    return im
+im=new(116,78);d=dr(im)
+d.rectangle([10,42,105,75],fill=ci('D2'))
+for y in range(44,75,3):
+    for x in range(11+(y%2)*2,105,5): d.point([x,y],fill=ci('D1' if (x+y)%3 else 'D3'))
+for x in(10,56,102): d.rectangle([x,42,x+3,75],fill=ci('K1'))
+d.rectangle([48,52,63,75],fill=ci('K1'));d.rectangle([49,53,62,75],fill=ci('O1'));d.rectangle([49,53,55,75],fill=ci('K2'))
+for a in(22,76): d.rectangle([a,52,a+16,63],fill=ci('O1'));[d.line([x,52,x,63],fill=ci('K3')) for x in range(a+2,a+16,3)]
+im=thatch(im,0,10,115,46,16); im=outline(im); add('HOUSE0',im,58,76)
+im=new(116,78);d=dr(im)
+d.rectangle([6,40,109,74],fill=ci('L1'));d.rectangle([6,40,109,45],fill=ci('L0'))
+d.rectangle([2,71,113,77],fill=ci('B1'));d.line([2,71,113,71],fill=ci('B3'));[d.line([x,72,x,77],fill=ci('B0')) for x in range(4,113,8)]
+for x in(6,26,46,66,86,106): d.rectangle([x,40,x+3,70],fill=ci('K2'));d.line([x,40,x,70],fill=ci('K3'))
+for a in(10,30,70,90):
+    d.rectangle([a,48,a+15,70],fill=ci('K1'));[d.rectangle([a+1+i*5,49,a+4+i*5,69],fill=ci('K3')) for i in range(3)]
+d.rectangle([50,46,65,70],fill=ci('E1'));d.rectangle([51,47,57,69],fill=ci('E2'));d.rectangle([58,47,64,69],fill=ci('E2'));d.rectangle([53,55,55,58],fill=ci('Z1'));d.rectangle([60,55,62,58],fill=ci('Z1'))
+for x in(47,67): d.rectangle([x,47,x+1,66],fill=ci('E1'));[d.point([x,y],fill=ci('Z1')) for y in(50,55,60)]
+im=roof(im,0,6,115,40,12,curl=6); im=outline(im); add('HOUSE2',im,58,76)
+im=new(116,78);d=dr(im)
+d.rectangle([6,44,109,74],fill=ci('K1'))
+for a in range(8,108,16):
+    d.rectangle([a,47,a+13,70],fill=ci('K2'));d.rectangle([a+2,49,a+11,57],fill=ci('K0'));d.rectangle([a+2,60,a+11,68],fill=ci('K0'))
+    d.ellipse([a+4,50,a+9,55],outline=ci('K3'));d.line([a+3,64,a+10,64],fill=ci('K3'))
+d.rectangle([2,71,113,77],fill=ci('A2'));d.line([2,71,113,71],fill=ci('A4'))
+d.rectangle([48,47,67,70],fill=ci('E0'));d.rectangle([50,49,65,70],fill=ci('E1'));d.line([57,49,57,70],fill=ci('O1'));[d.point([x,58],fill=ci('Z1')) for x in(55,59)]
+d.rectangle([42,40,73,44],fill=ci('E1'));d.rectangle([44,41,71,43],fill=ci('Z1'))
+im=roof(im,4,26,111,44,10,curl=5)
+im=roof(im,14,4,101,24,14,curl=7)
+d=dr(im);d.rectangle([20,24,95,27],fill=ci('K0'));[d.rectangle([x,24,x+2,27],fill=ci('Z2')) for x in range(22,94,8)]
+im=outline(im); add('HOUSE3',im,58,76)
+# sân trước nhà tranh: đất nện thay sân gạch
+a=np.zeros((48,128),np.uint8)
+for y in range(48):
+    for x in range(128):
+        v=(x*37+y*91+(x*y)%13)%17; a[y,x]=ci('D3' if v<9 else 'D2' if v<14 else 'D4')
+add('YARD0',Image.fromarray(a))
+# trong nhà: nền đất nện, vách đất (nhà tranh); vách gỗ lim (nhà gỗ); tranh Đông Hồ, câu đối, hoành phi
+a=np.zeros((128,224),np.uint8)
+for y in range(128):
+    for x in range(224):
+        v=(x*53+y*29+(x//7)*(y//5))%19; a[y,x]=ci('D2' if v<11 else 'D1' if v<15 else 'D3')
+add('FLOOR0',Image.fromarray(a))
+im=new(256,48);d=dr(im);d.rectangle([0,0,255,47],fill=ci('D2'))
+for y in range(2,46,3):
+    for x in range((y%2)*3,256,6): d.point([x,y],fill=ci('D1'));d.point([x+2,y+1],fill=ci('D3'))
+for x in(0,88,168,252): d.rectangle([x,0,x+3,47],fill=ci('K1'))
+d.rectangle([0,0,255,4],fill=ci('K1'));d.rectangle([0,40,255,47],fill=ci('D1'))
+add('WALL0',im)
+im=new(256,48);d=dr(im);d.rectangle([0,0,255,47],fill=ci('K1'))
+for a0 in range(4,252,24): d.rectangle([a0,8,a0+19,38],fill=ci('K2'));d.rectangle([a0+3,11,a0+16,35],fill=ci('K0'));d.ellipse([a0+6,17,a0+13,28],outline=ci('K3'))
+for x in(0,88,168,252): d.rectangle([x,0,x+3,47],fill=ci('K0'));d.line([x+1,0,x+1,47],fill=ci('Z2'))
+d.rectangle([0,0,255,5],fill=ci('K0'));d.line([0,5,255,5],fill=ci('Z2'));d.rectangle([0,41,255,47],fill=ci('K0'))
+add('WALL3',im)
+def dongho(kind):
+    im=new(18,22);d=dr(im);d.rectangle([0,0,17,21],fill=ci('L2'));d.rectangle([1,1,16,20],fill=ci('L3'))
+    if kind==0:   # tranh lợn
+        d.ellipse([3,9,15,17],fill=ci('A0'));d.ellipse([2,10,6,14],fill=ci('A0'));d.arc([5,10,13,16],200,340,fill=ci('L3'));d.line([5,17,5,19],fill=ci('A0'));d.line([13,17,13,19],fill=ci('A0'))
+        d.line([9,3,9,8],fill=ci('F2'));d.ellipse([6,2,12,6],fill=ci('V1'))
+    else:         # tranh gà
+        d.ellipse([4,8,13,16],fill=ci('E2'));d.ellipse([10,4,15,9],fill=ci('E2'));d.polygon([(4,10),(1,4),(6,8)],fill=ci('U2'));d.rectangle([12,2,14,4],fill=ci('E1'));d.point([16,6],fill=ci('Z2'))
+        d.line([8,16,8,19],fill=ci('Z2'));d.line([11,16,11,19],fill=ci('Z2'))
+    return outline(im)
+add('TRANH0',dongho(0),9,21);add('TRANH1',dongho(1),9,21)
+im=new(5,34);d=dr(im);d.rectangle([0,0,4,33],fill=ci('E1'));[d.rectangle([1,y,3,y+3],fill=ci('Z1')) for y in range(3,31,7)];add('CAUDOI',outline(im),2,33)
+im=new(52,12);d=dr(im);d.rectangle([0,0,51,11],fill=ci('O1'));d.rectangle([1,1,50,10],fill=ci('E0'));[d.rectangle([x,3,x+5,8],fill=ci('Z1')) for x in(9,20,31,42)];add('HOANHPHI',outline(im),26,11)
+
 # đình làng
 im=new(168,96);d=dr(im)
 d.rectangle([14,88,153,95],fill=ci('A3'));d.line([14,88,153,88],fill=ci('A5'));d.line([14,92,153,92],fill=ci('A2'))
@@ -241,7 +205,7 @@ for s in(1,-1):
     for k in range(26):
         x=84+s*(10+k);y=9+round(1.6*math.sin(k*.75)); d.rectangle([x,y,x+1,y+2],fill=ci('R3'));d.point([x,y],fill=ci('Z2'))
     d.rectangle([min(84+s*8,84+s*11),6,max(84+s*8,84+s*11),9],fill=ci('R4'))
-im=outline(im); add('DINH',im,84,94); obj('DINH',512,142,[(28,5,35,8)])
+im=outline(im); add('DINH',im,84,94)
 # quán tranh của bà Cả
 im=new(76,62);d=dr(im)
 d.rectangle([8,30,67,60],fill=ci('D3'))
@@ -255,7 +219,7 @@ for y in range(3,36):
     for x in range(2+ins,74-ins):
         k=2+(x*7+ (y//6)*5)%3-(1 if y%6==5 else 0)-(1 if t>.8 else 0)+(1 if t<.2 else 0); a[y,x]=ci('S%d'%max(0,min(4,k)))
         if y==35 and x%3==0:a[y,x]=0
-im=outline(Image.fromarray(a)); add('SHOP',im,38,60); obj('SHOP',382,166,[(22,7,25,9)])
+im=outline(Image.fromarray(a)); add('SHOP',im,38,60)
 # lều chợ
 def stall(c1,c2,goods):
     im=new(52,46);d=dr(im)
@@ -277,7 +241,7 @@ for k in range(8): d.line([38+k*2,94,30+k*4,97],fill=ci('K1'))
 d.rectangle([43,84,49,92],fill=ci('E1'));d.rectangle([44,86,48,91],fill=ci('O0'));d.point([46,90],fill=ci('Z1'))
 foliage(im,46,36,36,130); d=dr(im)
 for x in(20,28,64,72,56): d.line([x,56,x,random.randrange(66,78)],fill=ci('K2'))
-add('BANYAN',outline(im,'F0'),46,96); obj('BANYAN',424,120,[(25,6,27,7)])
+add('BANYAN',outline(im,'F0'),46,96)
 # bụi tre
 for k in range(2):
     im=new(44,66);d=dr(im)
@@ -328,21 +292,6 @@ d.rectangle([4,18,67,32],fill=ci('L1'));d.rectangle([18,21,53,29],fill=ci('E0'))
 for x in range(24,50,6): d.rectangle([x,24,x+3,26],fill=ci('Z1'))
 im=roof(im,0,6,71,18,10); add('GATE',outline(im),36,67)
 im=new(16,16);d=dr(im);[ (d.rectangle([x,3,x+2,14],fill=ci('K3')),d.line([x+2,3,x+2,14],fill=ci('K1')),d.point([x+1,2],fill=ci('K4'))) for x in(2,7,12)];d.rectangle([0,6,15,7],fill=ci('K4'));d.rectangle([0,11,15,12],fill=ci('K2'));add('FENCE',im,8,15)
-# vật thể phụ
-for x,k in((8,0),(40,1),(120,0),(168,1),(248,0),(280,1),(360,1),(470,0),(560,1),(600,0),(632,1)): obj('BAMBOO%d'%k,x,62 if 300<x or x<30 else 58); SOL[3,min(39,x//16)]=1
-for y in range(100,480,44): obj('BAMBOO%d'%(y//44%2),8,y); obj('BAMBOO%d'%(y//44%2),632,y+10)
-for x in range(30,640,40):
-    if not(17*16<x<22*16): obj('BAMBOO%d'%(x//40%2),x,474)
-SOL[:,0]=1; SOL[:,39]=1; SOL[28:,:]=1
-obj('GATE',320,452); SOL[27,18]=1; SOL[27,21]=1
-for x,y in((34,146),(26,180),(196,96),(214,104)): obj('BANANA',x,y); SOL[(y-4)//16,x//16]=1
-for x,y in((158,92),(170,128),(444,168),(584,164)): obj('CAU',x,y); SOL[(y-4)//16,x//16]=1
-obj('WELL',184,152,[(11,8,11,9)]); obj('JAR',40,152); SOL[9,2]=1
-obj('STRAW',232,150,[(13,8,15,9)])
-for x in range(3,9):
-    if x!=5: obj('FENCE',x*16+8,12*16+14); SOL[12,x]=1
-for y in range(12,17): SOL[y,2]=1; obj('FENCE',2*16+8,y*16+14)
-STALLS=[(432,262,27),(496,262,31),(560,262,35)]
 # ------------------------------------------------ nhân vật
 FR='''
 ................
@@ -403,17 +352,28 @@ LF=[['....OPPOOPpO....','....OPPOOPpO....','....OSSOOSSO....','.....OO..OO.....'
 LS=[['.....OPPPpO.....','.....OPPPpO.....','.....OSSSsO.....','......OOOO......'],
     ['....OPPPPPpO....','...OPPOOOPpO....','...OSSO..OSSO...','....OO....OO....'],
     ['.....OPPPpO.....','.....OPPpO......','.....OSSSO......','......OOO.......']]
-def person(name,hat=None,hair='O0',cl=('C1','C0'),pt=('A0','O0'),skin=('N2','N1'),kerchief=None):
+def setc(r,y,xs,c): r[y]=''.join(c if i in xs else ch for i,ch in enumerate(r[y]))
+def person(name,hat=None,hair='O0',cl=('C1','C0'),pt=('A0','O0'),skin=('N2','N1'),kerchief=None,braid=0):
     m=dict(O='O0',S=skin[0],s=skin[1],Q='E3',E='O1',B=hair,K=kerchief or hair,C=cl[0],c=cl[1],P=pt[0],p=pt[1],H='S3',h='S1')
     for dn,b,l in(('D',FR,LF),('U',BK,LF),('L',SD,LS)):
-        bb=b if hat else HAIR+b[8:]
+        bb=list(b if hat else HAIR+b[8:])
+        if braid:   # tóc dài tết bím: thò ra hai bên mặt, sau lưng một bím
+            if dn=='D': [setc(bb,y,(4,11),'B') for y in(9,10)]
+            if dn=='U': [setc(bb,y,(7,8),'B') for y in(14,15,16)]
+            if dn=='L': [setc(bb,y,(10,),'B') for y in(12,13,14)]
         for f in range(3): add(f'{name}_{dn}{f}',rows('\n'.join(bb+l[f]),m),8,22)
 person('HERO',hat=1)
+person('HEROF',hat=1,hair='C0',cl=('P2','P1'),pt=('A0','O0'),braid=1)   # nhân vật chính là bạn nữ: áo hồng, tóc tết
 person('CHIEF',hair='A4',cl=('U1','U0'),pt=('L2','L0'),kerchief='A0')
 person('BACA',hair='A1',cl=('P1','P0'),pt=('O0','O1'),kerchief='K1')
 person('LUA',hat=1,hair='O0',cl=('V1','V0'),pt=('A0','O0'))
 person('CUDO',hair='A5',cl=('L2','L0'),pt=('L1','L0'),kerchief='O0')
 person('TI',hair='O0',cl=('E2','E1'),pt=('U2','U1'))
+person('SU',hair='N2',kerchief='N2',cl=('C2','C1'),pt=('C1','C0'))          # sư cô: đầu cạo, áo nâu sồng
+person('BAY',hat=1,cl=('U1','U0'),pt=('A2','A1'),skin=('N1','N0'))         # ông lái đò
+person('MAN',hat=1,cl=('K3','K2'),pt=('A0','O0'))                          # chị Mận
+person('THIET',hair='O0',cl=('A1','A0'),pt=('C1','C0'),skin=('N1','N0'))   # bác thợ rèn
+person('MIT',hair='O0',kerchief='E2',cl=('Z1','Z2'),pt=('P1','P0'))        # bé Mít
 # trâu
 def buff(f):
     im=new(40,28);d=dr(im)
@@ -441,6 +401,58 @@ for f in(0,1):
     d.line([18,7,21,3 if f else 5],fill=ci('S1'),width=2)
     for x in(7,10,15,18): d.rectangle([x,12,x+1,16],fill=ci('S1'))
     add('DOG%d'%f,outline(im),11,16)
+# mèo mướp (thú cưng nếu chọn mèo)
+for f in(0,1):
+    im=new(18,16);d=dr(im)
+    d.ellipse([5,6,15,14],fill=ci('K3'));d.ellipse([1,2,10,10],fill=ci('K3'));d.polygon([(2,4),(2,0),(5,3)],fill=ci('K2'));d.polygon([(7,3),(9,0),(9,4)],fill=ci('K2'))
+    for x in(7,10,13): d.line([x,7,x-1,11],fill=ci('K1'))
+    d.line([3,4,5,5],fill=ci('K1'));d.point([3,6],fill=ci('V2'));d.point([7,6],fill=ci('V2'));d.point([5,8],fill=ci('E3'))
+    d.ellipse([5,11,8,15],fill=ci('L2'));d.ellipse([10,11,13,15],fill=ci('L2'))
+    d.line([15,12,17,6 if f else 9],fill=ci('K2'),width=2)
+    add('CAT%d'%f,outline(im),9,15)
+# vịt (trắng, mỏ cam), vịt bơi, lợn ỉ (lợn con, lợn lớn)
+for f in(0,1):
+    im=new(13,11);d=dr(im)
+    d.ellipse([3,3,12,9],fill=ci('L2'));d.ellipse([4,3,11,6],fill=ci('L3'));d.ellipse([1,0,6,5],fill=ci('L3'));d.rectangle([0,2,1,3],fill=ci('Z2'));d.point([3,1],fill=ci('O1'))
+    d.line([6+f,9,6+f,10],fill=ci('Z2'));d.line([9-f,9,9-f,10],fill=ci('Z2'));d.line([10,5,12,4],fill=ci('L1'))
+    add('VIT%d'%f,outline(im),6,10)
+im=new(13,9);d=dr(im);d.ellipse([3,3,12,8],fill=ci('L2'));d.ellipse([4,3,11,6],fill=ci('L3'));d.ellipse([1,0,6,5],fill=ci('L3'));d.rectangle([0,2,1,3],fill=ci('Z2'));d.point([3,1],fill=ci('O1'))
+add('VITS',outline(im),6,7)
+def pig(w,h,f):
+    im=new(w,h);d=dr(im);b=h-3
+    for i,x in enumerate((3,5,w-6,w-4)): d.rectangle([x,b-1,x+1,h-1-((i+f)%2 if f else 0)],fill=ci('A0'))
+    d.ellipse([2,1,w-1,b+1],fill=ci('A1'));d.ellipse([4,1,w-3,b-3],fill=ci('A2'));d.chord([4,b-4,w-3,b+2],0,180,fill=ci('A0'))   # bụng ỉ
+    d.ellipse([0,2,6,b-1],fill=ci('A1'));d.ellipse([0,b-5,3,b-2],fill=ci('N1'));d.point([1,b-4],fill=ci('O1'));d.point([3,3],fill=ci('O1'));d.polygon([(3,1),(6,0),(6,3)],fill=ci('A0'))
+    d.line([w-1,3,w,2],fill=ci('A1'));return outline(im)
+for f in(0,1): add('LONC%d'%f,pig(14,10,f),7,9); add('LON%d'%f,pig(22,15,f),11,14)
+# chuồng gà, chuồng vịt (mái rạ, vách tre), chuồng lợn (tường gạch, mái ngói); bản cũ hỏng của bà để lại
+def shed(w,h,roofh,kind,broken):
+    im=new(w,h);d=dr(im);wt=roofh-3
+    if kind=='LON':
+        d.rectangle([1,wt,w-2,h-2],fill=ci('B1'));[d.line([1,y,w-2,y],fill=ci('B0')) for y in range(wt+3,h-2,4)]
+        [d.line([x+(y//4%2)*3,y,x+(y//4%2)*3,y+3],fill=ci('B0')) for y in range(wt,h-2,4) for x in range(3,w-2,6)]
+        d.rectangle([w//2-4,h-12,w//2+4,h-2],fill=ci('O1'));d.rectangle([w//2-4,h-12,w//2+4,h-11],fill=ci('B3'))
+        rc=('R1','R2','R3','R4')
+    else:
+        d.rectangle([2,wt,w-3,h-2],fill=ci('K2'));[d.line([x,wt,x,h-2],fill=ci('K1')) for x in range(3,w-3,3)]
+        d.rectangle([w//2-3,h-10,w//2+3,h-2],fill=ci('O1'));d.line([w//2-3,h-10,w//2+3,h-10],fill=ci('K3'))
+        if kind=='GA': d.line([2,h-1,2,h+2],fill=ci('K1'))
+        rc=('S0','S1','S2','S3')
+    pts=[(0,roofh),(w//2,0),(w-1,roofh)]
+    d.polygon(pts,fill=ci(rc[1]));d.polygon([(3,roofh-1),(w//2,2),(w//2,roofh-1)],fill=ci(rc[2]))
+    for y in range(3,roofh,3): d.line([w//2-y*w//(2*roofh),y,w//2+y*w//(2*roofh),y],fill=ci(rc[0]))
+    d.line([0,roofh,w-1,roofh],fill=ci(rc[0]))
+    if broken:
+        d.polygon([(w//2-2,3),(w//2+7,roofh-2),(w//2+1,roofh-2)],fill=0)
+        d.line([w//2+1,roofh-2,w//2+9,4],fill=ci('K1'))
+        for x in range(4,w-4,7): d.rectangle([x,wt+3,x+1,h-6],fill=ci('O1'))
+        d.line([3,h-3,w-6,wt+4],fill=ci('K1'))
+    return outline(im)
+for k,(w,h,r) in{'GA':(36,34,18),'VIT':(34,28,15),'LON':(36,30,14)}.items():
+    add('SHED_'+k,shed(w,h,r,k,0),w//2,h-1); add('SHED_'+k+'_OLD',shed(w,h,r,k,1),w//2,h-1)
+im=new(16,9);d=dr(im);d.polygon([(0,1),(15,1),(13,8),(2,8)],fill=ci('K2'));d.rectangle([2,2,13,4],fill=ci('K0'));d.line([0,1,15,1],fill=ci('K4'));add('TROUGH',outline(im),8,8)
+im=new(16,9);d=dr(im);d.polygon([(0,1),(15,1),(13,8),(2,8)],fill=ci('K2'));d.rectangle([2,2,13,4],fill=ci('S2'));[d.point([x,3],fill=ci('S4')) for x in(4,7,10,12)];d.line([0,1,15,1],fill=ci('K4'));add('TROUGH_F',outline(im),8,8)
+im=new(12,8);d=dr(im);d.chord([0,2,11,9],180,360,fill=ci('S1'));d.chord([0,0,11,10],0,180,fill=ci('S2'));d.ellipse([2,1,6,6],fill=ci('L3'));d.ellipse([6,0,10,5],fill=ci('L2'));add('NEST',outline(im),6,7)
 # ------------------------------------------------ đất & cây trồng
 def soil(wet,):
     b=('M0','M1','M2') if wet else ('M1','M2','M3')
@@ -518,13 +530,100 @@ def suhao(d,s,h):
         L=[0,5,8,10][s];x=9+math.cos(math.radians(a))*L;y=cy+math.sin(math.radians(a))*L*.9; d.line([9,cy,x,y],fill=ci('V2')); d.ellipse([x-2,y-2,x+2,y+2],fill=ci('F3'));d.point([x,y],fill=ci('F4'))
     d.ellipse([9-r,cy-r+1,9+r,cy+r],fill=ci('V2'));d.ellipse([9-r+1,cy-r+2,9,cy],fill=ci('V3'));d.arc([9-r,cy-r+1,9+r,cy+r],20,130,fill=ci('V0'))
 crop('SUHAO',suhao)
+# ---- cây mới (0.2): lạc, bí đỏ, mướp, dưa hấu, mồng tơi, bầu, dưa chuột, ớt, cải, bắp cải, hành lá, khoai tây, cà chua
+def leaves(d,pts,cols,r=2):
+    for i,(x,y) in enumerate(pts): d.ellipse([x-r,y-r+1,x+r,y+r-1],fill=ci(cols[i%len(cols)])); d.point([x,y-1],fill=ci('V3'))
+def lac(d,s,h):
+    if s==0: return sprout(d,h)
+    n=[0,5,10,13][s]
+    for i in range(n):
+        a=i*2.4;q=[0,3,5,6][s]*math.sqrt((i+1)/n);x=9+q*math.cos(a);y=h-5+q*math.sin(a)*.5-([0,1,2,2][s])
+        for dx,dy in((-1,0),(1,0),(0,-1),(0,1)): d.point([x+dx,y+dy],fill=ci(['F3','V1','F2'][i%3]))
+    if s>=2: [d.point([x,y],fill=ci('Z1')) for x,y in((5,h-7),(12,h-8),(9,h-9))]
+    if s==3: [(d.ellipse([x,y,x+3,y+2],fill=ci('L1')),d.point([x+1,y+1],fill=ci('D3'))) for x,y in((3,h-3),(8,h-2),(12,h-3))]
+crop('LAC',lac)
+def vine(d,s,h,fruit):
+    if s==0: return sprout(d,h)
+    n=[0,3,6,8][s];pts=[(9+((i*5)%11)-5,h-3-(i*3)%7) for i in range(n)]
+    d.line([4,h-3,14,h-5],fill=ci('V0'))
+    for x,y in pts: d.ellipse([x-3,y-2,x+3,y+2],fill=ci('F3'));d.ellipse([x-2,y-2,x,y],fill=ci('F4'));d.line([x,y,x,y+2],fill=ci('V0'))
+    if s==2: [ (d.ellipse([x-1,y-1,x+1,y+1],fill=ci('Z1')),d.point([x,y],fill=ci('Z2'))) for x,y in((6,h-9),(13,h-7))]
+    if s==3: fruit(d,h)
+def f_bido(d,h): d.ellipse([3,h-9,14,h-1],fill=ci('Z2'));[d.line([x,h-8,x,h-2],fill=ci('T5')) for x in(6,9,12)];d.line([8,h-11,9,h-9],fill=ci('F1'),width=2);d.point([5,h-7],fill=ci('S4'))
+def f_duahau(d,h): d.ellipse([2,h-9,15,h-1],fill=ci('F2'));[d.arc([2+k,h-9,15-k,h-1],250,290,fill=ci('V1')) for k in(0,3)];[d.line([x,h-8,x+1,h-2],fill=ci('F4')) for x in(5,9,12)];d.point([6,h-7],fill=ci('V3'))
+crop('BIDO',lambda d,s,h:vine(d,s,h,f_bido))
+crop('DUAHAU',lambda d,s,h:vine(d,s,h,f_duahau))
+def trellis(d,s,h,flower,fruit,big=0):
+    if s==0: return sprout(d,h)
+    for x in(2,15): d.line([x,h-1,x,h-22],fill=ci('K3'))
+    d.line([1,h-21,16,h-21],fill=ci('S2'));d.line([1,h-14,16,h-14],fill=ci('S1'))
+    H_=[0,8,18,20][s]
+    for i in range(H_//2):
+        y=h-2-i*2;x=9+int(3*math.sin(i*1.3))
+        if i%2==0: d.ellipse([x-2,y-2,x+2,y+1],fill=ci(['F3','F2','V1'][i%3]));d.point([x-1,y-1],fill=ci('F4'))
+        else: d.point([x,y],fill=ci('V0'))
+    if s>=2: [(d.ellipse([x-1,y-1,x+1,y+1],fill=ci(flower)),d.point([x,y],fill=ci('Z2'))) for x,y in((5,h-18),(13,h-15),(7,h-11))]
+    if s==3: fruit(d,h)
+def f_muop(d,h): [(d.line([x,h-19,x,h-19+L],fill=ci('V1'),width=2),d.line([x+1,h-18,x+1,h-20+L],fill=ci('V0'))) for x,L in((5,11),(11,13))]
+def f_bau(d,h): [(d.ellipse([x-2,h-19,x+2,h-14],fill=ci('V3')),d.ellipse([x-3,h-15,x+3,h-7],fill=ci('V3')),d.arc([x-3,h-15,x+3,h-7],0,140,fill=ci('V2'))) for x in(6,12)]
+def f_duachuot(d,h): [(d.rounded_rectangle([x-1,y,x+2,y+6],1,fill=ci('F3')),d.point([x,y+2],fill=ci('V3')),d.point([x+1,y+4],fill=ci('V2'))) for x,y in((5,h-17),(11,h-13),(8,h-9))]
+crop('MUOP',lambda d,s,h:trellis(d,s,h,'Z1',f_muop),26)
+crop('BAU',lambda d,s,h:trellis(d,s,h,'L3',f_bau),26)
+crop('DUACHUOT',lambda d,s,h:trellis(d,s,h,'Z1',f_duachuot),26)
+def mongtoi(d,s,h):
+    if s==0: return sprout(d,h)
+    H_=[0,7,13,17][s];d.line([9,h-1,9,h-1-H_],fill=ci('K3'))
+    for i in range(H_//3+1):
+        y=h-3-i*3;x=9+(4 if i%2 else -4); d.line([9,y+1,x,y],fill=ci('P0'));d.ellipse([x-3,y-3,x+3,y+2],fill=ci('F2'));d.ellipse([x-2,y-2,x,y],fill=ci('F3'))
+    if s==3: [d.point([x,y],fill=ci('P1')) for x,y in((6,h-14),(12,h-11),(7,h-8))]
+crop('MONGTOI',mongtoi)
+def bush(d,s,h,fruit,flower='L3',H=(0,6,11,13)):
+    if s==0: return sprout(d,h)
+    H_=H[s];d.line([9,h-1,9,h-1-H_],fill=ci('V0'),width=2)
+    for i in range([0,4,8,10][s]):
+        y=h-3-i*H_//9;x=9+(-1)**i*(3+i%3);d.ellipse([x-2,y-2,x+2,y+1],fill=ci(['F3','F2','V1'][i%3]));d.point([x,y-1],fill=ci('F4'))
+    if s==2: [d.point([x,y],fill=ci(flower)) for x,y in((5,h-8),(13,h-10),(8,h-12))]
+    if s==3: fruit(d,h)
+def f_ot(d,h): [(d.line([x,y,x+1,y-4],fill=ci('E2'),width=2),d.point([x,y+1],fill=ci('V0')),d.point([x+1,y-3],fill=ci('E3'))) for x,y in((4,h-5),(12,h-6),(7,h-10),(11,h-12),(6,h-14))]
+def f_cachua(d,h):
+    d.line([15,h-1,15,h-18],fill=ci('K3'))
+    [(d.ellipse([x-2,y-2,x+2,y+2],fill=ci('E2')),d.point([x-1,y-1],fill=ci('E3')),d.point([x,y-2],fill=ci('V0'))) for x,y in((5,h-5),(12,h-7),(8,h-11),(4,h-12))]
+def f_khoaitay(d,h): [(d.ellipse([x,y,x+5,y+3],fill=ci('D4')),d.point([x+2,y+1],fill=ci('D2'))) for x,y in((1,h-4),(11,h-3))]
+crop('OT',lambda d,s,h:bush(d,s,h,f_ot))
+crop('CACHUA',lambda d,s,h:bush(d,s,h,f_cachua,'Z1',(0,7,13,16)),26)
+crop('KHOAITAY',lambda d,s,h:bush(d,s,h,f_khoaitay,'P2',(0,5,8,9)))
+def cai(d,s,h):
+    if s==0: return sprout(d,h)
+    L=[0,6,10,13][s]
+    for a,c in((-50,'V2'),(-20,'V3'),(10,'V2'),(40,'V3'),(-35,'V1'),(25,'V1')):
+        x=9+math.sin(math.radians(a))*L*.55;y=h-2-math.cos(math.radians(a))*L
+        d.line([9,h-2,x,y],fill=ci('L2'));d.ellipse([x-2,y-1,x+2,y+L//3],fill=ci(c))
+crop('CAI',cai)
+def bapcai(d,s,h):
+    if s==0: return sprout(d,h)
+    r=[0,3,5,6][s];cy=h-3-r//2
+    for a in(160,200,240,300,340,20):
+        x=9+math.cos(math.radians(a))*(r+3);y=cy+math.sin(math.radians(a))*(r+1)*.6;d.ellipse([x-3,y-2,x+3,y+2],fill=ci('V1'));d.line([9,cy,x,y],fill=ci('V0'))
+    if s>=2: d.ellipse([9-r,cy-r,9+r,cy+r-1],fill=ci('V3'));d.arc([9-r,cy-r,9+r,cy+r-1],200,340,fill=ci('V2'));d.line([9,cy-r+1,9,cy+r-2],fill=ci('V2'))
+crop('BAPCAI',bapcai)
+def hanhla(d,s,h):
+    if s==0: return sprout(d,h)
+    H_=[0,6,10,13][s]
+    for x0 in(4,9,14):
+        for k,dx in enumerate((-1,0,1)):
+            d.line([x0,h-2,x0+dx*2,h-2-H_+k],fill=ci(['V1','V2','F3'][k]))
+        if s==3: d.ellipse([x0-1,h-4,x0+1,h-1],fill=ci('L3'))
+crop('HANHLA',hanhla)
 # ------------------------------------------------ biểu tượng 16x16
 def icon(n,f):
     im=new(16,16);f(dr(im)); add(n,outline(im),0,0)
+icon('I_HOUSE',lambda d:(d.polygon([(1,8),(8,2),(15,8)],fill=ci('R2')),d.rectangle([3,8,13,14],fill=ci('L1')),d.rectangle([7,10,9,14],fill=ci('K1')),d.line([1,8,15,8],fill=ci('R0'))))
 icon('I_HOE',lambda d:(d.line([3,13,11,4],fill=ci('K3'),width=2),d.polygon([(8,2),(14,4),(13,9),(10,6)],fill=ci('A4')),d.line([13,9,14,4],fill=ci('A2'))))
 icon('I_CAN',lambda d:(d.polygon([(2,6),(11,6),(10,14),(3,14)],fill=ci('K3')),d.line([2,8,11,8],fill=ci('S3')),d.line([3,12,10,12],fill=ci('S3')),d.rectangle([3,5,10,6],fill=ci('W3')),d.arc([2,1,11,11],180,360,fill=ci('K1')),d.line([13,9,13,11],fill=ci('W2'))))
 icon('I_ROD',lambda d:(d.line([2,14,12,2],fill=ci('S2'),width=2),d.line([12,2,13,10],fill=ci('A5')),d.ellipse([12,10,14,13],fill=ci('E2'))))
-cc={'RICE':('S3','S1'),'RAU':('V2','V0'),'KHOAI':('P1','P0'),'DO':('S2','K3'),'CA':('L2','V1'),'NGO':('Z1','Z2'),'SUHAO':('V3','V1')}
+cc={'RICE':('S3','S1'),'RAU':('V2','V0'),'KHOAI':('P1','P0'),'DO':('S2','K3'),'CA':('L2','V1'),'NGO':('Z1','Z2'),'SUHAO':('V3','V1'),
+    'LAC':('L1','D3'),'BIDO':('Z2','T5'),'MUOP':('V1','V0'),'DUAHAU':('F2','E2'),'MONGTOI':('F2','P0'),'BAU':('V3','V2'),'DUACHUOT':('F3','V1'),'OT':('E2','E1'),
+    'CAI':('V3','L2'),'BAPCAI':('V2','V3'),'HANHLA':('V1','L3'),'KHOAITAY':('D4','D2'),'CACHUA':('E2','E3')}
 for n,(a,b) in cc.items():
     icon('S_'+n,lambda d:(d.polygon([(4,5),(11,5),(13,12),(11,14),(4,14),(2,12)],fill=ci('D4')),d.line([4,5,11,5],fill=ci('E1')),d.polygon([(5,4),(7,1),(9,1),(10,4)],fill=ci('D3')),d.ellipse([5,7,10,12],fill=ci(a)),d.arc([5,7,10,12],0,120,fill=ci(b))))
 def p_rice(d):
@@ -537,13 +636,88 @@ icon('P_DO',lambda d:[(d.ellipse([x,y,x+5,y+4],fill=ci('S3')),d.line([x+1,y+3,x+
 icon('P_CA',lambda d:(d.ellipse([3,5,13,14],fill=ci('L2')),d.arc([3,5,13,14],10,120,fill=ci('L0')),d.polygon([(4,6),(8,3),(12,6),(8,8)],fill=ci('V1')),d.line([8,1,8,4],fill=ci('V0'))))
 icon('P_NGO',lambda d:(d.ellipse([5,1,11,13],fill=ci('Z1')),[d.point([x,y],fill=ci('Z2')) for x in(6,8,10) for y in range(3,12,2)],d.polygon([(3,7),(6,14),(8,14),(5,9)],fill=ci('V1')),d.polygon([(13,7),(10,14),(8,14),(11,9)],fill=ci('V2'))))
 icon('P_SUHAO',lambda d:(d.line([8,8,4,2],fill=ci('V1')),d.line([8,8,8,1],fill=ci('V1')),d.line([8,8,12,2],fill=ci('V1')),d.ellipse([3,1,5,4],fill=ci('F3')),d.ellipse([11,1,13,4],fill=ci('F3')),d.ellipse([3,5,13,14],fill=ci('V2')),d.ellipse([4,6,9,10],fill=ci('V3'))))
+icon('P_LAC',lambda d:[(d.rounded_rectangle([x,y,x+7,y+3],2,fill=ci('L1')),d.line([x+3,y,x+3,y+3],fill=ci('D3')),d.point([x+1,y+1],fill=ci('L3'))) for x,y in((1,4),(6,8),(3,11))])
+icon('P_BIDO',f_bido and (lambda d:(d.ellipse([1,4,15,14],fill=ci('Z2')),[d.line([x,5,x,13],fill=ci('T5')) for x in(4,8,12)],d.line([8,1,9,4],fill=ci('F1'),width=2),d.point([4,6],fill=ci('S4')))))
+icon('P_MUOP',lambda d:(d.line([3,13,13,3],fill=ci('V1'),width=3),d.line([4,13,13,4],fill=ci('V0')),d.line([12,2,14,1],fill=ci('F1')),d.point([6,9],fill=ci('V3'))))
+icon('P_DUAHAU',lambda d:(d.chord([1,2,15,16],180,360,fill=ci('F2')),d.chord([2,3,14,15],180,360,fill=ci('E2')),[d.point([x,y],fill=ci('O0')) for x,y in((5,6),(8,5),(11,6),(7,7),(10,7))],d.line([1,9,15,9],fill=ci('L3'))))
+icon('P_MONGTOI',lambda d:(d.line([8,15,8,3],fill=ci('P0')),[ (d.ellipse([x-4,y-3,x+3,y+3],fill=ci('F2')),d.ellipse([x-3,y-2,x,y],fill=ci('F3'))) for x,y in((5,5),(11,8),(5,11))]))
+icon('P_BAU',lambda d:(d.ellipse([5,1,10,7],fill=ci('V3')),d.ellipse([3,5,13,15],fill=ci('V3')),d.arc([3,5,13,15],0,140,fill=ci('V2')),d.line([7,0,8,2],fill=ci('F1'))))
+icon('P_DUACHUOT',lambda d:[(d.rounded_rectangle([x,y,x+11,y+4],2,fill=ci('F3')),[d.point([x+k,y+1],fill=ci('V3')) for k in(2,5,8)]) for x,y in((1,3),(4,9))])
+icon('P_OT',lambda d:[(d.line([x,y,x+3,y+10],fill=ci('E2'),width=2),d.line([x,y,x-1,y-2],fill=ci('V0')),d.point([x+1,y+2],fill=ci('E3'))) for x,y in((4,3),(9,2))])
+icon('P_CAI',lambda d:(d.polygon([(6,15),(3,4),(7,1),(9,6)],fill=ci('V2')),d.polygon([(9,15),(13,3),(10,1),(7,7)],fill=ci('V3')),d.line([7,15,6,5],fill=ci('L2')),d.line([9,15,11,5],fill=ci('L2'))))
+icon('P_BAPCAI',lambda d:(d.ellipse([1,3,15,15],fill=ci('V1')),d.ellipse([3,4,13,14],fill=ci('V3')),d.arc([3,4,13,14],200,340,fill=ci('V2')),d.line([8,5,8,13],fill=ci('V2'))))
+icon('P_HANHLA',lambda d:([d.line([x,14,x+dx,1],fill=ci(c)) for x,dx,c in((5,-3,'V1'),(7,0,'V2'),(9,2,'F3'),(11,4,'V1'))],d.rectangle([4,11,12,14],fill=ci('L3')),d.line([4,12,12,12],fill=ci('S2'))))
+icon('P_KHOAITAY',lambda d:[(d.ellipse([x,y,x+8,y+6],fill=ci('D4')),d.point([x+2,y+2],fill=ci('D2')),d.point([x+5,y+4],fill=ci('D2'))) for x,y in((1,3),(6,8))])
+icon('P_CACHUA',lambda d:(d.ellipse([2,4,14,15],fill=ci('E2')),d.ellipse([4,6,8,9],fill=ci('E3')),d.polygon([(5,4),(8,2),(11,4),(8,6)],fill=ci('V1'))))
 def fish(a,b,c,long=0):
     def f(d):
         d.ellipse([1,5-(0 if long else 1),11,11+(0 if long else 1)],fill=ci(a));d.polygon([(10,8),(14,4),(14,12)],fill=ci(b));d.line([3,10,9,10],fill=ci(c));d.point([3,7],fill=ci('O1'));d.line([5,6,5,9],fill=ci(b))
         if long: d.line([1,9,0,12],fill=ci(b)); d.line([2,10,2,13],fill=ci(b))
     return f
 icon('P_RO',fish('F3','F1','S3'));icon('P_CHEP',fish('E2','E1','S3'));icon('P_TRE',fish('A2','A1','L0',1));icon('P_TRAM',fish('A4','A2','L2'))
+icon('P_DIEC',fish('A4','A3','L2'));icon('P_ME',lambda d:(fish('A5','A3','L3')(d),d.ellipse([1,4,6,11],fill=ci('A4')),d.point([3,7],fill=ci('O1'))))
+icon('P_BONG',lambda d:(fish('D3','D1','D4')(d),[d.point([x,y],fill=ci('D0')) for x,y in((5,7),(7,9),(9,7))]))
+icon('P_QUA',lambda d:(fish('A1','O0','A3',1)(d),[d.point([x,6],fill=ci('O0')) for x in(4,7,10)]))
+icon('P_LUON',lambda d:[d.line([x,8+int(3*math.sin(x/2.2)),x+1,8+int(3*math.sin((x+1)/2.2))],fill=ci('S1' if x>2 else 'O1'),width=2) for x in range(1,15)])
+icon('P_NGANH',lambda d:(fish('U3','U2','L2')(d),d.line([2,10,0,13],fill=ci('U1'))))
+icon('P_LANG',lambda d:(fish('A3','A1','A5',1)(d),d.line([1,8,0,5],fill=ci('A1'))))
+icon('P_CHIEN',lambda d:(fish('K4','K2','S3',1)(d),[d.point([x,y],fill=ci('K1')) for x,y in((4,6),(7,8),(9,6),(6,10))]))
 icon('I_TRAU',lambda d:(d.ellipse([3,5,12,14],fill=ci('A2')),d.ellipse([4,10,11,15],fill=ci('A3')),d.line([4,6,1,2],fill=ci('L1'),width=2),d.line([11,6,14,2],fill=ci('L1'),width=2),d.point([6,8],fill=ci('O1')),d.point([9,8],fill=ci('O1'))))
+# ---- đồ bếp (mua ở quán, chợ)
+def q_nep(d): d.polygon([(4,4),(11,4),(13,14),(2,14)],fill=ci('L2'));d.line([5,4,10,4],fill=ci('K2'));d.polygon([(6,1),(9,1),(10,4),(5,4)],fill=ci('L1'));[d.point([x,y],fill=ci('S4')) for x,y in((5,8),(8,10),(10,7),(7,12))]
+def q_bot(d): d.chord([1,5,14,15],0,180,fill=ci('K2'));d.ellipse([3,3,12,9],fill=ci('L3'));d.line([2,10,13,10],fill=ci('K3'))
+def q_duong(d): d.rectangle([2,6,13,13],fill=ci('K4'));d.rectangle([3,4,12,8],fill=ci('S1'));d.line([2,10,13,10],fill=ci('K3'));d.line([7,4,7,13],fill=ci('K3'))
+def q_vung(d): [d.point([x,y],fill=ci('A0' if (x+y)%3 else 'L2')) for x in range(3,13) for y in range(8,14) if (x-8)**2+(y-12)**2*2<30 and (x*5+y)%2]; d.line([3,14,12,14],fill=ci('K2'))
+def q_mam(d): d.rectangle([5,5,10,14],fill=ci('K1'));d.rectangle([6,2,9,5],fill=ci('K2'));d.rectangle([6,8,9,11],fill=ci('Z1'));d.point([7,9],fill=ci('E1'))
+def q_hanh(d): [(d.ellipse([x-3,8,x+3,14],fill=ci('P1')),d.line([x,8,x,2],fill=ci('V1')),d.point([x-1,10],fill=ci('P3'))) for x in(5,11)]
+def q_ladong(d): d.polygon([(2,13),(5,5),(10,2),(14,3),(12,9),(6,14)],fill=ci('F2'));d.line([2,13,13,3],fill=ci('F4'));d.line([7,8,5,6],fill=ci('F3'))
+def q_gac(d): d.ellipse([2,3,14,14],fill=ci('E2'));[d.point([x,y],fill=ci('E1')) for x,y in((4,6),(7,4),(11,5),(12,9),(9,12),(5,11),(8,8))];d.line([8,3,9,1],fill=ci('F1'))
+def q_thit(d): d.polygon([(1,8),(13,5),(15,10),(3,14)],fill=ci('E3'));d.line([1,8,13,5],fill=ci('L3'));d.line([2,10,14,7],fill=ci('L2'));d.line([3,14,15,10],fill=ci('N3'))
+def q_trung(d): d.ellipse([1,5,8,14],fill=ci('L2'));d.ellipse([7,4,14,13],fill=ci('L3'));d.point([9,6],fill=ci('L3'))
+def q_dauphu(d): d.rectangle([2,6,13,13],fill=ci('L3'));d.polygon([(2,6),(5,3),(15,3),(13,6)],fill=ci('L2'));d.line([13,6,13,13],fill=ci('L0'))
+def q_cua(d): d.ellipse([3,6,12,13],fill=ci('D1'));d.ellipse([4,6,10,10],fill=ci('D2'));[d.line([x,11,x+(x-7),14],fill=ci('D0')) for x in(4,6,9,11)];d.ellipse([0,3,4,7],fill=ci('D1'));d.ellipse([11,3,15,7],fill=ci('D1'))
+def q_bun(d): d.chord([1,6,14,15],0,180,fill=ci('K3'));[d.arc([2+i,1+i%3,13-i%2,11],190,350,fill=ci('L3')) for i in range(0,5)]
+def q_trungvit(d): d.ellipse([2,2,13,15],fill=ci('W3'));d.ellipse([3,3,11,12],fill=ci('L3'));d.point([5,5],fill=ci('L3'))
+def q_cam(d): d.polygon([(3,4),(12,4),(14,15),(1,15)],fill=ci('D3'));d.rectangle([4,1,11,4],fill=ci('D2'));d.line([3,4,12,4],fill=ci('D0'));[d.point([x,y],fill=ci('D1')) for x,y in((5,8),(9,10),(7,13),(11,7))]
+def q_rauday(d): [(d.line([8,14,x,4],fill=ci('V0')),d.ellipse([x-3,y-2,x+2,y+3],fill=ci(c))) for x,y,c in((4,5,'F2'),(8,3,'F3'),(12,5,'F2'),(6,8,'F3'),(11,9,'F1'))]
+for n,f in(('NEP',q_nep),('BOT',q_bot),('DUONG',q_duong),('VUNG',q_vung),('MAM',q_mam),('HANH',q_hanh),('LADONG',q_ladong),('GAC',q_gac),('THIT',q_thit),('TRUNG',q_trung),('DAUPHU',q_dauphu),('CUA',q_cua),('BUN',q_bun),('RAUDAY',q_rauday),('TRUNGVIT',q_trungvit),('CAM',q_cam)): icon('Q_'+n,f)
+# ---- món ăn: bát men lam, đĩa, niêu
+def bowl(d,a,b=None,dome=0):
+    d.chord([1,4,14,15],0,180,fill=ci('L3'));d.line([2,13,13,13],fill=ci('U2'));d.line([5,15,10,15],fill=ci('U1'))
+    d.ellipse([1,6-dome,14,11],fill=ci(a))
+    if b: [d.point([x,y],fill=ci(b)) for x,y in((4,8),(7,7),(10,9),(12,8),(6,9))]
+    d.line([1,10,14,10],fill=ci('U2'))
+def plate(d): d.ellipse([0,10,15,15],fill=ci('L3'));d.arc([0,10,15,15],0,180,fill=ci('U2'))
+def leaf(d): d.ellipse([0,9,15,15],fill=ci('F2'));d.line([1,12,14,12],fill=ci('F4'))
+F={}
+F['COM']=lambda d:bowl(d,'L3','L1',3)
+F['RAU']=lambda d:(plate(d),[d.line([2+i*2,11,6+i,4+i%3],fill=ci('V1' if i%2 else 'F3')) for i in range(6)])
+F['KHOAI']=lambda d:(plate(d),d.ellipse([1,6,9,12],fill=ci('P1')),d.ellipse([6,5,14,11],fill=ci('P0')),d.ellipse([7,6,11,8],fill=ci('Z1')))
+F['NGO']=lambda d:(plate(d),d.ellipse([3,3,13,12],fill=ci('Z1')),[d.point([x,y],fill=ci('Z2')) for x in(5,8,11) for y in(5,7,9)])
+F['CAMUOI']=lambda d:(plate(d),[ (d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L2')),d.point([x,y-2],fill=ci('V1'))) for x,y in((4,10),(8,9),(12,10),(6,7),(10,7))])
+F['SUHAO']=lambda d:(plate(d),[d.line([2+i*2,12,4+i*2,6],fill=ci('V3' if i%2 else 'V2')) for i in range(6)])
+F['DAUPHU']=lambda d:(plate(d),[(d.rectangle([x,y,x+4,y+3],fill=ci('Z2')),d.line([x,y,x+4,y],fill=ci('Z1'))) for x,y in((2,8),(7,9),(5,5),(10,6))])
+F['CARO']=lambda d:(plate(d),d.ellipse([2,6,11,12],fill=ci('S1')),d.polygon([(10,9),(14,6),(14,12)],fill=ci('S0')),d.line([4,9,9,9],fill=ci('K3')))
+F['CAKHO']=lambda d:(d.ellipse([1,5,14,15],fill=ci('D1')),d.ellipse([2,4,13,9],fill=ci('K1')),d.ellipse([4,5,10,8],fill=ci('K3')),d.line([1,9,14,9],fill=ci('D0')))
+F['CANHCHUA']=lambda d:bowl(d,'S3','V2')
+F['CANHCUA']=lambda d:bowl(d,'F3','D2')
+F['BUNRIEU']=lambda d:(bowl(d,'E3','D2'),d.arc([3,5,12,10],200,340,fill=ci('L3')),d.point([7,7],fill=ci('V2')))
+F['BANHCUON']=lambda d:(plate(d),[ (d.rounded_rectangle([x,6,x+3,12],1,fill=ci('L3')),d.point([x+1,9],fill=ci('K2'))) for x in(2,6,10)])
+F['NEM']=lambda d:(plate(d),[d.rounded_rectangle([2,y,13,y+3],1,fill=ci('S1')) for y in(5,9)],d.line([3,6,12,6],fill=ci('S2')))
+F['GIO']=lambda d:(d.ellipse([0,4,8,14],fill=ci('F2')),d.rectangle([4,4,12,14],fill=ci('F2')),d.ellipse([8,4,15,14],fill=ci('P3')),d.ellipse([10,7,13,11],fill=ci('L3')))
+F['THITDONG']=lambda d:(bowl(d,'L1','E3'),d.point([8,8],fill=ci('O0')))
+F['DUAHANH']=lambda d:(plate(d),[d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L3' if x%3 else 'P2')) for x,y in((4,10),(8,9),(12,10),(6,7),(10,7))])
+F['CHUNG']=lambda d:(d.rectangle([2,3,13,14],fill=ci('F2')),d.rectangle([3,4,12,13],fill=ci('F3')),d.line([7,3,7,14],fill=ci('S3')),d.line([2,8,13,8],fill=ci('S3')),d.line([2,10,13,10],fill=ci('S3')))
+F['GIAY']=lambda d:(leaf(d),d.ellipse([1,5,9,11],fill=ci('L3')),d.ellipse([6,3,14,9],fill=ci('L2')),d.point([10,5],fill=ci('L3')))
+F['TROI']=lambda d:(plate(d),[ (d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L3')),d.point([x+1,y-1],fill=ci('L2'))) for x,y in((4,10),(8,10),(12,10),(6,7),(10,7))])
+F['CHAY']=lambda d:(bowl(d,'K4'),[d.ellipse([x-2,y-2,x+2,y+1],fill=ci('L3')) for x,y in((5,8),(10,8),(8,6))],d.point([6,7],fill=ci('L0')),d.point([10,7],fill=ci('L0')))
+F['TRO']=lambda d:(leaf(d),d.polygon([(2,12),(8,3),(14,12)],fill=ci('Z2')),d.polygon([(5,11),(8,6),(11,11)],fill=ci('Z1')))
+F['XOIGAC']=lambda d:(plate(d),d.chord([2,3,14,15],180,360,fill=ci('E2')),d.point([6,6],fill=ci('E3')),d.point([10,8],fill=ci('E3')))
+F['XOIDO']=lambda d:(plate(d),d.chord([2,3,14,15],180,360,fill=ci('S3')),d.point([6,6],fill=ci('Z1')),d.point([10,8],fill=ci('L3')))
+F['CHE']=lambda d:bowl(d,'S2','S3',1)
+F['COM2']=lambda d:(leaf(d),d.chord([2,4,14,15],180,360,fill=ci('V2')),[d.point([x,y],fill=ci('V3')) for x,y in((5,7),(8,6),(11,8),(7,9))])
+F['RUOU']=lambda d:(bowl(d,'L2','S4'),d.point([8,7],fill=ci('L3')))
+for n,f in F.items(): icon('F_'+n,f)
 im=new(18,18);d=dr(im)
 for (x,y,a,b) in((0,0,1,1),(17,0,-1,1),(0,17,1,-1),(17,17,-1,-1)): d.line([x,y,x+a*4,y],fill=ci('Z0'));d.line([x,y,x,y+b*4],fill=ci('Z0'))
 add('CURSOR',im,1,1)
@@ -575,19 +749,8 @@ bam(0,0,255,4,1);bam(0,187,255,191,1);bam(0,0,4,191,0);bam(251,0,255,191,0)
 for x in(0,251):
     for y in(0,187): d.rectangle([x,y,x+4,y+4],fill=ci('E1'))
 add('PAPER',im)
-# bản đồ nhỏ 120x90: 3px/ô
-COL={'~':'W1','d':'D3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3'}
-a=np.zeros((90,120),np.uint8)
-for y in range(MH):
-    for x in range(MW): a[y*3:y*3+3,x*3:x*3+3]=ci(COL[T[y][x]])
-im=Image.fromarray(a);d=dr(im)
-def mh(x,y,w,h,c): d.rectangle([x,y,x+w,y+h],fill=ci(c));d.line([x,y+h//2,x+w,y+h//2],fill=ci('R1'));d.rectangle([x,y+h,x+w,y+h+1],fill=ci('K1'))
-mh(9,15,17,8,'R3');mh(84,14,23,9,'R3');mh(66,20,11,7,'S3')
-for x,y in((8,22),(80,18)): pass
-d.ellipse([74,12,83,20],fill=ci('F2'))
-for s,x,y in OBJ:
-    if s.startswith('BAMBOO'): d.rectangle([x*3/16-1,y*3/16-2,x*3/16+1,y*3/16],fill=ci('F1'))
-add('MINIMAP',im)
+# các khu, bản đồ nhỏ
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zones.py'),encoding='utf8').read())
 # ------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8); bay=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16.
 Y,X=np.mgrid[0:192,0:256]; v=(Y/112.)**.9*7; a=np.clip((v+bay[Y%4,X%4]).astype(int),0,7)+I['T0']; a=a.astype(np.uint8)
@@ -639,7 +802,7 @@ add('TITLE',im)
 import re
 src=open('src/game.c',encoding='utf8').read() if os.path.exists('src/game.c') else ''
 al="aăâeêioôơuưyAĂÂEÊIOÔƠUƯY"; import unicodedata
-chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●')|set(al)
+chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●♥♡✓')|set(al)
 for c in al:
     for t in '\u0300\u0301\u0303\u0309\u0323': chars.add(unicodedata.normalize('NFC',c+t))
 chars=sorted(chars)
@@ -658,30 +821,39 @@ SE=[PAL,seas('2f6330 418238 559c40 71b44a 9ccf60','173a22 245630 35753a 4d9442 7
     seas('6b6a2a 8c8835 a9a043 c4b654 dccf78','33401f 4f5c2a 6d7a34 8f9645 b5b45c'),
     seas('5a5c3a 74744a 8b8858 a39c69 bdb685','29382a 3b4e36 4f6542 6a7c52 8c976a')]
 c15=lambda c:(c[0]>>3)|((c[1]>>3)<<5)|((c[2]>>3)<<10)
-mo=len(BLOB);BLOB.extend(M.tobytes())
+to_=len(BLOB)
+for t in TILEB: BLOB.extend(t)
 with open('build/gfx.h','w') as o:
-    o.write('#pragma once\ntypedef struct{unsigned short w,h;short ox,oy;unsigned off;}Spr;\nextern const unsigned char gfx_bin[];\nenum{%s,SPR_N};\n'%','.join('SP_'+s[0] for s in SPR))
+    o.write('#pragma once\ntypedef struct{unsigned short w,h;short ox,oy;unsigned off;}Spr;\ntypedef struct{short s,x,y;}Obj;\ntypedef struct{unsigned char x0,y0,x1,y1,to,tx,ty,d;}Warp;\ntypedef struct{const char*name;unsigned char w,h,ms;const unsigned short*map;const unsigned char*sol;const char*ch;const Obj*obj;unsigned char nobj;const Warp*warp;unsigned char nwarp;short mini;}ZoneDef;\nextern const unsigned char gfx_bin[];\nenum{%s,SPR_N};\n'%','.join('SP_'+s[0] for s in SPR))
     o.write('static const Spr sprs[]={%s};\n'%','.join('{%d,%d,%d,%d,%d}'%s[1:] for s in SPR))
-    o.write('#define MAPW %d\n#define MAPH %d\n#define MAP_OFF %d\n'%(MW,MH,mo))
-    o.write('static const unsigned char solid0[MAPH][MAPW]={%s};\n'%','.join('{'+','.join(map(str,r))+'}' for r in SOL))
-    o.write('static const char tiles[MAPH][MAPW+1]={%s};\n'%','.join('"'+''.join(r)+'"' for r in T))
-    o.write('static const struct{short s,x,y;}objs[]={%s};\n#define NOBJ %d\n'%(','.join('{SP_%s,%d,%d}'%q for q in sorted(OBJ,key=lambda q:q[2])),len(OBJ)))
+    o.write('#define TILE_OFF %d\n#define NTILE %d\n'%(to_,len(TILEB)))
+    o.write('enum{%s,NZONE};\n'%','.join('Z_'+z.key for z in ZONES))
+    o.write('#define ZMAXW %d\n#define ZMAXH %d\n'%(max(z.w for z in ZONES),max(z.h for z in ZONES)))
+    # dữ liệu từng khu: ô hình, ô chắn, loại ô, vật thể, cổng
+    for z in ZONES:
+        o.write('static const unsigned short zmap_%s[]={%s};\n'%(z.key,','.join(map(str,z.idx.flatten()))))
+        o.write('static const unsigned char zsol_%s[]={%s};\n'%(z.key,','.join(map(str,z.sol.flatten()))))
+        o.write('static const char zch_%s[]="%s";\n'%(z.key,''.join(''.join(r) for r in z.T)))
+        o.write('static const Obj zobj_%s[]={%s};\n'%(z.key,','.join('{SP_%s,%d,%d}'%q for q in sorted(z.obj,key=lambda q:q[2]))))
+        o.write('static const Warp zwarp_%s[]={%s};\n'%(z.key,','.join('{%d,%d,%d,%d,Z_%s,%d,%d,%d}'%(w[:4]+(w[4],)+w[5:]) for w in z.warps)))
+    o.write('static const ZoneDef zones[NZONE]={%s};\n'%','.join('{"%s",%d,%d,%d,zmap_%s,zsol_%s,zch_%s,zobj_%s,%d,zwarp_%s,%d,SP_MINI_%s}'%(z.name,z.w,z.h,z.ms,z.key,z.key,z.key,z.key,len(z.obj),z.key,len(z.warps),z.key) for z in ZONES))
+    for n,(zi,x,y) in SPOTS.items(): o.write('#define SPOT_%s_Z %d\n#define SPOT_%s_X %d\n#define SPOT_%s_Y %d\n'%(n,zi,n,x,n,y))
     o.write('static const unsigned short pals[4][256]={%s};\n'%','.join('{'+','.join(str(c15(c)) for c in p)+'}' for p in SE))
     for k,v in I.items(): o.write('#define C_%s %d\n'%(k,v))
     o.write('typedef struct{unsigned short cp;unsigned char w;unsigned short r[17];}Glyph;\nstatic const Glyph font[]={%s};\n#define NGLYPH %d\n'%(','.join('{%d,%d,{%s}}'%(a,w,','.join(map(str,r))) for a,w,r in G),len(G)))
 open('build/gfx.bin','wb').write(BLOB)
 print('palette',len(PAL),'sprites',len(SPR),'blob',len(BLOB),'missing',[c for c in set(src) if ord(c)>126 and c not in chars])
-if len(sys.argv)>1:   # ảnh xem trước
+if len(sys.argv)>1:   # ảnh xem trước: build/map_<khu>.png
     P=[v for c in PAL for v in c]
-    a=M.copy()
     S={s[0]:s for s in SPR}
-    for s,x,y in sorted(OBJ+[('STALL%d'%(i+1),q[0],q[1]) for i,q in enumerate(STALLS)]+[('HERO_D0',120,160),('CHIEF_D0',500,160),('BACA_D0',370,180),('BUFF0',250,300)],key=lambda q:q[2]):
-        n,w,h,ox,oy,o=S[s]; q=np.frombuffer(bytes(BLOB[o:o+w*h]),np.uint8).reshape(h,w)
-        for yy_ in range(h):
-            for xx_ in range(w):
-                Y_,X_=y-oy+yy_,x-ox+xx_
-                if q[yy_,xx_] and 0<=Y_<H and 0<=X_<W:a[Y_,X_]=q[yy_,xx_]
-    im=Image.fromarray(a);im.putpalette(P);im=im.convert('RGB');im.resize((1280,960),0).save('build/map.png')
+    for z in ZONES:
+        a=z.M.copy();H,W=a.shape
+        for sp,x,y in sorted(z.obj,key=lambda q:q[2]):
+            n,w,h,ox,oy,o=S[sp]; q=np.frombuffer(bytes(BLOB[o:o+w*h]),np.uint8).reshape(h,w)
+            Y0,X0=y-oy,x-ox; ys=slice(max(0,Y0),min(H,Y0+h)); xs=slice(max(0,X0),min(W,X0+w))
+            if ys.stop<=ys.start or xs.stop<=xs.start: continue
+            qq=q[ys.start-Y0:ys.stop-Y0,xs.start-X0:xs.stop-X0]; reg=a[ys,xs]; reg[qq>0]=qq[qq>0]
+        im=Image.fromarray(a);im.putpalette(P);im.convert('RGB').save('build/map_%s.png'%z.key.lower())
     sh=Image.new('RGB',(512,400),(110,140,90));x=y=0;rh=0
     for n,w,h,ox,oy,o in SPR:
         if w>60:continue

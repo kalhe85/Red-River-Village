@@ -11,31 +11,46 @@ Kho GitHub này là nơi lưu trữ và cập nhật chính. Xem `README.md` (c�
 - `python3 tests/emu.py`: chạy ROM trên DeSmuME (`pip install py-desmume`), ảnh ở `build/emu.png`.
 - Bot đo độ dài cốt truyện (sau `test.sh`): `gcc -O2 -w -Ibuild -Isrc -Itests tests/pace.c tests/data.s -o build/pace && ./build/pace`
 
-Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow numpy`.
+Nếu thiếu công cụ: `gcc llvm`, `fonts-dejavu`, python `pillow numpy`, và BlocksDS ở `/opt/wonderful` (cách cài trong README; cần mạng tới `wonderful.asie.pl` và `blocksds.skylyrac.net`).
 
 ## Kiến trúc
 
 - `src/game.c` là lõi, không đụng phần cứng. Vẽ vào hai khung 256x192, 8 bit màu, 30 khung/giây.
-- `src/nds9.c` (hình, phím) và `src/nds7.c` (cảm ứng, nhạc) tự viết, không dùng libnds. Nhạc chỉ phát sóng vuông theo nốt, chưa phát được WAV.
+- `src/ds9.c` (hình, phím, cảm ứng, lưu thẻ) và `src/ds7.c` (nhạc) dùng libnds của BlocksDS. Nhạc chỉ phát sóng vuông theo nốt, chưa phát được WAV.
+- Lưu game: tệp `lang-ven-de.sav` cạnh tệp `.nds`, nội dung chính là mã lưu; tự lưu mỗi sáng (`autosave`), màn tiêu đề có "Chơi tiếp".
 - `tools/art.py` vẽ mọi hình bằng mã và sinh `build/gfx.h`, `build/gfx.bin`. Bảng màu chung tối đa 255 màu; màu cỏ và lá đổi theo mùa.
-- RAM máy DS thường là 4 MB; game đang dùng khoảng 0,7 MB.
+- Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 6 khu hiện có khoảng 1.850 ô khác nhau (460 KB); mỗi khu mới thêm khoảng 300-400 ô.
+- RAM máy DS thường là 4 MB; game đang dùng khoảng 1 MB.
 - Đổi dữ liệu trong `mkcode`/`loadcode` sẽ làm mã lưu cũ hết dùng được: phải giữ tương thích hoặc ghi rõ trong CHANGELOG.
 
 ## Tình trạng 0.1.0
 
 - Chạy ổn trên giả lập. Chưa thử trên DSi thật.
-- Chưa xử lý chế độ cảm ứng riêng của DSi, nên cảm ứng có thể không nhận. Phím chơi được hết.
-- Chưa lưu vào thẻ SD. Bộ khởi động tự viết có thể không hợp với cách trình nạp trên DSi truy cập thẻ SD; hướng dự kiến là chuyển sang BlocksDS, cần chủ dự án đồng ý cho tải.
+- Đã chuyển sang BlocksDS: chạy chế độ DSi (CPU nhanh gấp đôi), cảm ứng DSi và thẻ SD do libnds lo. Lưu thẻ chưa thử được trên giả lập (DeSmuME không có thẻ), chưa thử trên máy thật.
 
 ## Việc cho 0.2
 
-Ba lỗi bot đã tìm ra (`tests/pace.c`):
+Đã xong (xem CHANGELOG):
 
-1. Câu cá lời quá nhiều: câu mỗi ngày thì cá chiếm khoảng 88% tiền bán hàng.
-2. Cốt truyện xong sau 13 ngày trong game (bot mất 13-39 phút), chưa qua hết mùa xuân.
-3. Chạm bản đồ để tự đi có lúc kẹt giữa đường. Chưa rõ nguyên nhân, nghi do bé Tí đứng chắn (xem `route`, `blocked`).
+1. Câu cá lời quá nhiều: giới hạn 3 con mỗi ngày (`FISHMAX`) và giảm giá cá. Bot câu mỗi ngày: cá còn 35-39% tiền bán hàng trong chương mở đầu, 17-18% cả năm.
+2. Tự đi bị kẹt: nguyên nhân là bé Tí (và cô Lụa ngày chợ) đứng chắn, cách tìm đường không tính tới. Đã sửa trong `route1`, `edgeHit`, `tiYield`; kiểm thử trong `tests/test.h`.
+3. Việc làng cả năm (giai đoạn 1 của nội dung mới): bảng `VT` trong `src/game.c`, 15 việc không chồng ngày, lỡ hạn thì để năm sau. Lời thoại nhiều trang (dấu `|`). `test.sh` kiểm tra mọi trang vừa khung 4 dòng và chơi hết 15 việc; `./build/pace year` cho bot chơi trọn năm.
 
-Nội dung đã đề xuất, chờ chủ dự án chốt thứ tự: thân thiết với dân làng, nuôi gà vịt, nấu ăn, việc làng trải đủ một năm. Mục tiêu 8-12 giờ chơi.
+Chủ dự án đã chốt (2026-12-19):
+
+- Làm đủ cả năm âm lịch, mục tiêu 8-12 giờ chơi. Thứ tự: việc làng (xong) → thân thiết với dân làng và sổ tay phong tục → nấu ăn → nuôi gà vịt.
+- Người chơi chính là con gái chủ dự án, 9 tuổi: câu ngắn, dễ hiểu, giải thích phong tục làng quê đồng bằng Bắc Bộ.
+- Nấu ăn cần nhiều món đặc trưng Việt Nam, ví dụ: bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè, cốm, rượu nếp, giò lụa, thịt đông, dưa hành, nem rán, canh cua rau đay, rau muống luộc, cà pháo muối, cá kho, bún riêu, bánh cuốn, canh chua, đậu phụ rán.
+- Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá, và game đáng chơi so với Stardew Valley mà con đã chơi. Mục tiêu đã chốt: 6-8 khu khám phá; khoảng 20 loại cây, 10-15 loại cá; 10 dân làng có chuyện thân thiết; nuôi gà vịt lợn; khoảng 25 món ăn Việt.
+4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 6 khu (trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn.
+5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. 
+6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
+7. Gà vịt lợn: xong (chuồng, con giống, cho ăn, trứng, bán lợn). Tạo nhân vật bạn gái/bạn trai, thú cưng chó/mèo, đặt tên có dấu: xong.
+8. Kỹ năng và nhà: xong. 4 kỹ năng x 5 cấp (`skNeed`, `skPerk`, `gainxp`), nhà 4 cấp (`hlv`, `hMoney`, `houseTalk` ở bác Thiết, thợ làm 3 ngày `hb`). Sổ tay có mục Kỹ năng.
+9. Chuyển sang BlocksDS và lưu thẻ SD: xong (chủ dự án duyệt 2026-12-19).
+10. Cây và cá: xong. 20 cây trong bảng `crop` (13 cây mới từ `NC0`), 12 cá trong `fishd` (8 cá mới từ `NF0`), chỗ câu theo khu (`fishSpot`), sổ tay mục Cá. Mã lưu: hàng mới ghi ở cuối mã, ô ruộng trồng cây mới dùng mã 127 rồi thêm 4 bit loại cây. Tiếp theo: phố huyện có chợ lớn.
+
+Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 
 ## Nhạc và hình mới
 

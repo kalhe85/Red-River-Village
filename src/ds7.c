@@ -1,10 +1,8 @@
-/* ARM7: cảm ứng, nút X/Y, nắp máy, nhạc và tiếng động */
-#include "ipc.h"
-static void spiwait(void){while(R16(0x040001C0)&0x80);}
-static int spi(int cnt,int v){spiwait();R16(0x040001C0)=cnt;R16(0x040001C2)=v;spiwait();return R16(0x040001C2)&255;}
-static int tsc(int cmd){spi(0x8A01,cmd);int h=spi(0x8A01,0);int l=spi(0x8201,0);return (h&0x7F)<<5|l>>3;}
-static int pmr(int r){spi(0x8802,r|0x80);return spi(0x8002,0);}
-static void pmw(int r,int v){spi(0x8802,r);spi(0x8002,v);}
+/* ARM7 (BlocksDS): phím, cảm ứng, thẻ nhớ do thư viện lo; ở đây thêm nhạc và tiếng động */
+#include <nds.h>
+#include "plat.h"
+#define R16(a) (*(volatile u16*)(a))
+#define R32(a) (*(volatile u32*)(a))
 /* ---- âm thanh: kênh 8-13 là sóng vuông, 14-15 là tiếng ồn */
 static const u16 semi[12]={4186,4435,4699,4978,5274,5588,5920,6272,6645,7040,7459,7902}; /* C8..B8 */
 static void tone(int ch,int f8,int vol,int duty){ /* f8: tần số x8 */
@@ -50,29 +48,18 @@ static void sfx(void){
   default:sid=0;}
   if(!sid)v=nz=0; tone(11,f,v,d);if(nf)noise(14,nf,nz);else noise(14,1000,0);
 }
+static volatile int musOn=1,newSfx=0,mute=1;
+/* ARM9 gửi: bit 0-7 tiếng động, bit 8 nhạc bật, bit 9 = đang chơi (0 là đóng nắp) */
+static void onFifo(u32 v,void*u){(void)u;mute=!(v>>9&1);musOn=v>>8&1;if(v&255)newSfx=v&255;}
+static void onVbl(void){
+  inputGetAndSend();
+  if(newSfx){sid=newSfx;sage=0;newSfx=0;}
+  if(mute){for(int i=8;i<16;i++)R32(0x04000400+i*16)=0;return;}
+  music(musOn);sfx();}
 int main(void){
-  R16(0x04000304)|=1;R16(0x04000504)=0x200;R16(0x04000500)=0x807F;
-  for(int i=0;i<16;i++)R32(0x04000400+i*16)=0;
-  pmw(0,(pmr(0)&~2)|0x0D);
-  const u8*ud=(const u8*)0x02FFFC80;int c[8];
-  c[0]=ud[0x58]|ud[0x59]<<8;c[1]=ud[0x5A]|ud[0x5B]<<8;c[2]=ud[0x5C];c[3]=ud[0x5D];c[4]=ud[0x5E]|ud[0x5F]<<8;c[5]=ud[0x60]|ud[0x61]<<8;c[6]=ud[0x62];c[7]=ud[0x63];
-  if(c[4]<=c[0]||c[5]<=c[1]||c[6]<=c[2]||c[7]<=c[3]){c[0]=0x200;c[1]=0x200;c[2]=0x20;c[3]=0x20;c[4]=0xE00;c[5]=0x800;c[6]=0xE0;c[7]=0x80;}
-  u32 seq=IPC->sfxSeq,pen=0,lid=0;
-  for(;;){
-    while(R16(0x04000006)!=192);
-    u32 e=R16(0x04000136),k=0;if(!(e&1))k|=K_X;if(!(e&2))k|=K_Y;
-    if(e&0x80){k|=0x8000;if(!lid){lid=1;pmw(0,pmr(0)&~0x0C);}}else if(lid){lid=0;pmw(0,pmr(0)|0x0C);}
-    if(!(e&0x40)){
-      int x=tsc(0xD1),y=tsc(0x91),x2=tsc(0xD1),y2=tsc(0x90);int dx=x-x2,dy=y-y2;
-      if(dx<60&&dx>-60&&dy<60&&dy>-60&&x>0&&y>0){
-        x=((x+x2)/2-c[0])*(c[6]-c[2])/(c[4]-c[0])+c[2]-1;y=((y+y2)/2-c[1])*(c[7]-c[3])/(c[5]-c[1])+c[3]-1;
-        if(x<0)x=0;if(x>255)x=255;if(y<0)y=0;if(y>191)y=191;
-        if(pen<9)pen++;IPC->tx=x;IPC->ty=y;if(pen>=2)k|=K_TOUCH;}
-    }else{pen=0;tsc(0x80);}
-    IPC->xkeys=k;
-    if(IPC->ready==0x4C56){if(IPC->sfxSeq!=seq){seq=IPC->sfxSeq;if(seq){sid=IPC->sfxId;sage=0;}}
-      if(!lid){music(IPC->music);sfx();}else{for(int i=8;i<16;i++)R32(0x04000400+i*16)=0;}}
-    IPC->vbl++;
-    while(R16(0x04000006)==192);
-  }
+  enableSound();readUserSettings();touchInit();irqInit();fifoInit();
+  installSoundFIFO();installSystemFIFO();initClockIRQTimer(3);
+  fifoSetValue32Handler(FIFO_USER_01,onFifo,0);
+  irqSet(IRQ_VBLANK,onVbl);irqEnable(IRQ_VBLANK);
+  for(;;)cothread_yield_irq(IRQ_VBLANK);
 }

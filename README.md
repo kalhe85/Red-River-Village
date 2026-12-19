@@ -1,6 +1,6 @@
 # Làng Ven Đê: Red River Village
 
-Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Toàn bộ bằng tiếng Việt.
+Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Sáu khu để đi: trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng. Toàn bộ bằng tiếng Việt.
 
 *A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
 
@@ -12,26 +12,54 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 
 - **Giả lập:** mở file bằng melonDS hoặc DeSmuME.
 - **Máy thật:** cần flashcart, hoặc DSi đã cài homebrew (TWiLight Menu++). Chưa thử trên máy thật.
+- **Lưu game:** mỗi sáng game tự lưu vào tệp `lang-ven-de.sav` nằm cạnh file `.nds` trên thẻ nhớ; lần sau chọn "Chơi tiếp" ở màn tiêu đề. Máy hay giả lập không có thẻ nhớ thì dùng mã lưu (START, "Lấy mã lưu").
 
 | Phím | Tác dụng |
 |---|---|
 | Mũi tên, giữ B | Đi, chạy |
 | A | Dùng dụng cụ, nói chuyện, thu hoạch |
 | L / R | Đổi dụng cụ, hạt giống |
-| X | Túi đồ, ăn để hồi sức |
+| X | Túi đồ (nông sản, món ăn), ăn để hồi sức; đứng trước ai thì biếu quà |
+| Y | Sổ tay: dân làng, chuyện kể, ngày lễ, món ăn, kỹ năng, cá |
 | START | Tạm dừng, lấy mã lưu |
-| Chạm bản đồ | Tự đi tới chỗ đó |
+| Chạm bản đồ | Tự đi tới chỗ đó trong khu đang đứng |
+| Đi ra mép bản đồ, theo đường đất | Sang khu bên cạnh |
+| Cuốc, bấm A hai lần vào cây | Nhổ cây |
+
+Vườn và ruộng trồng được 20 loại cây. Mỗi cây có mùa riêng theo tháng âm lịch, quán chỉ bán hạt đúng vụ. Cây giàn (mướp, bầu, dưa chuột, cà chua) và vài loại rau hái xong lại ra lứa mới.
+
+| Mùa | Cây |
+|---|---|
+| Xuân (tháng 1–3) | lúa, đỗ, lạc, khoai lang, bí đỏ, ngô, cà pháo, dưa hấu, dưa chuột, rau muống, mướp, ớt, bắp cải, hành lá |
+| Hạ (tháng 4–6) | lúa, rau muống, mồng tơi, mướp, bầu, ớt, ngô, cà pháo, dưa hấu, dưa chuột |
+| Thu (tháng 7–9) | lúa, rau muống, mồng tơi, mướp, bầu, ớt, ngô, bí đỏ, khoai lang, su hào, cải bẹ, hành lá, cà chua |
+| Đông (tháng 10–12) | su hào, cải bẹ, bắp cải, hành lá, khoai tây, cà chua, khoai lang |
+
+Có 12 loại cá. Mỗi chỗ câu có cá riêng: ao nhà và ao làng (rô, chép, trắm, mè, diếc), đầm sen ở cánh đồng (cá quả, lươn), sông Hồng ở bến đò (bống, ngạnh, lăng, cá chiên rất hiếm). Cá trê và lươn ra nhiều về đêm hoặc trời mưa. Ao chùa là ao phóng sinh nên không câu. Mỗi ngày câu được 3 con (thêm khi lên cấp Câu cá). Sổ tay có mục Cá ghi loài đã câu, chỗ câu và chuyện về con cá.
+
+Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa, cụ Đồ, bé Tí, sư cô Tâm, ông Bảy lái đò, chị Mận, bác Thiết thợ rèn, bé Mít. Trò chuyện, biếu quà để thân hơn; mỗi tim mới là một câu chuyện về phong tục làng quê, ghi vào sổ tay.
+
+Bắt đầu chơi thì chọn làm bạn gái hay bạn trai, đặt tên, chọn nuôi chó hay mèo. Vườn nhà có chuồng gà, ao vịt, chuồng lợn cũ của bà: sửa lại, mua con giống ở chợ phiên, cho ăn mỗi ngày để nhặt trứng, nuôi lợn lớn.
+
+Trong nhà có bếp để nấu 27 món Việt (bánh chưng, bánh trôi, xôi gấc, bún riêu, canh cua rau đay...), giường để ngủ và bàn thờ để cúng ngày lễ. Dân làng thân thiết sẽ dạy thêm món; đồ bếp mua ở quán bà Cả và chợ phiên.
+
+Làm việc gì thì kỹ năng đó lên cấp (trồng trọt, câu cá, chăn nuôi, nấu ăn; mỗi kỹ năng 5 cấp, mỗi cấp một cái lợi). Bắt đầu ở nhà tranh vách đất; dành tiền và thóc nhờ bác Thiết làm nhà ngói ba gian, nhà năm gian sân gạch, rồi nhà gỗ lim. Xem trong sổ tay, mục Kỹ năng.
+
+Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
 ## Hạn chế hiện tại
 
-- Lưu game bằng mã ký tự, chưa lưu được vào thẻ SD.
-- Cảm ứng có thể không nhận trên DSi nếu máy ở chế độ cảm ứng riêng của DSi. Khi đó vẫn chơi được hết bằng phím.
+- Lưu vào thẻ nhớ chưa thử trên máy thật (giả lập DeSmuME không có thẻ nhớ). Nếu không lưu được, mã lưu ký tự vẫn dùng được như cũ.
 
 ## Build
 
 Trên Ubuntu:
 
-    sudo apt install clang lld llvm gcc python3-pil python3-numpy fonts-dejavu
+    sudo apt install gcc llvm python3-pil python3-numpy fonts-dejavu
+    # bộ công cụ BlocksDS (cài một lần, vào /opt/wonderful)
+    sudo mkdir -p /opt/wonderful && curl -L https://wonderful.asie.pl/bootstrap/wf-bootstrap-x86_64.tar.gz | sudo tar xz -C /opt/wonderful
+    export PATH=/opt/wonderful/bin:$PATH
+    wf-pacman -Syu && wf-pacman -S wf-tools && wf-config repo enable blocksds && wf-pacman -Syu && wf-pacman -S blocksds-toolchain
     sh build.sh     # ra release/lang-ven-de.nds
     sh test.sh      # tự chơi thử trên PC, ảnh nằm ở build/shots
 
@@ -40,9 +68,12 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 ## Cấu trúc
 
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
-- `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
-- `tools/art.py`: vẽ bản đồ, nhân vật, cây trồng
-- `tools/mknds.py`: đóng gói file `.nds`
+- `src/people.h`: dân làng, quà thích, 50 câu chuyện
+- `src/food.h`: đồ bếp, 27 món ăn, món cúng ngày lễ, món dân làng thích
+- `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)
+- `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
+- `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`
+- `tools/icon.py`: biểu tượng game trên menu máy DS
 - `tests/`: kịch bản tự chơi thử; `tests/pace.c` là bot chơi hết cốt truyện để đo độ dài game
 
 ## Cập nhật phiên bản
@@ -54,8 +85,9 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 ## Giấy phép
 
 - **Mã nguồn** (`src/`, `tools/`, `tests/` và các script): [MIT](LICENSE).
-- **Nội dung sáng tạo**: [CC BY-NC-SA 4.0](LICENSE-ASSETS). Gồm hình ảnh trong game và trong `docs/`, kể cả hình do `tools/art.py` vẽ ra; giai điệu trong `src/nds7.c`; cốt truyện và lời thoại trong `src/game.c`.
+- **Nội dung sáng tạo**: [CC BY-NC-SA 4.0](LICENSE-ASSETS). Gồm hình ảnh trong game và trong `docs/`, kể cả hình do `tools/art.py` vẽ ra; giai điệu trong `src/ds7.c`; cốt truyện và lời thoại trong `src/game.c`.
 - **File `.nds`** chứa cả hai phần trên: được chia sẻ phi thương mại, có ghi nguồn `kalhe85`.
+- **Thư viện BlocksDS** (libnds, picolibc) được dựng kèm trong file `.nds`, theo giấy phép zlib, MPL-2.0 và BSD của BlocksDS (xem `/opt/wonderful/thirdparty/blocksds/core/licenses`).
 - **Phông chữ** lấy từ DejaVu Sans và DejaVu Serif, theo giấy phép riêng của DejaVu Fonts.
 
 *Code is MIT. Art, music, story and dialogue are CC BY-NC-SA 4.0. DejaVu font glyphs keep their own license.*
