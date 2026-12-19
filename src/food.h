@@ -1,10 +1,11 @@
 /* Nấu ăn: đồ bếp mua ở quán bà Cả và chợ phiên, 27 món Việt, món cúng ngày lễ.
    Món dễ thì biết sẵn; món khác do dân làng dạy khi thân thêm tim. Lời kể viết cho trẻ khoảng 9 tuổi, dấu | là sang trang. */
-enum{P_NEP,P_BOT,P_DUONG,P_VUNG,P_MAM,P_HANH,P_LADONG,P_GAC,P_THIT,P_TRUNG,P_DAUPHU,P_CUA,P_BUN,P_RAUDAY,NPAN};
-enum{PAN_CA=7};   /* đồ 0..6 bán ở quán bà Cả, 7..13 bán ở chợ phiên */
-static const struct{const char*n;u8 cost;}pan[NPAN]={
- {"Gạo nếp",6},{"Bột gạo",4},{"Đường",4},{"Vừng",3},{"Mắm muối",2},{"Hành",2},{"Lá dong",2},
- {"Quả gấc",10},{"Thịt lợn",15},{"Trứng",4},{"Đậu phụ",4},{"Cua đồng",8},{"Bún",4},{"Rau đay",3}};
+enum{P_NEP,P_BOT,P_DUONG,P_VUNG,P_MAM,P_HANH,P_LADONG,P_GAC,P_THIT,P_TRUNG,P_DAUPHU,P_CUA,P_BUN,P_RAUDAY,NPAN0,P_TRUNGVIT=NPAN0,P_CAM,NPAN};
+/* at: 0 bán ở quán bà Cả, 1 bán ở chợ phiên, 2 không bán (trứng vịt nhà nuôi) */
+static const struct{const char*n;u8 cost,at;}pan[NPAN]={
+ {"Gạo nếp",6,0},{"Bột gạo",4,0},{"Đường",4,0},{"Vừng",3,0},{"Mắm muối",2,0},{"Hành",2,0},{"Lá dong",2,0},
+ {"Quả gấc",10,1},{"Thịt lợn",15,1},{"Trứng gà",8,1},{"Đậu phụ",4,1},{"Cua đồng",8,1},{"Bún",4,1},{"Rau đay",3,1},
+ {"Trứng vịt",0,2},{"Cám gạo",2,0}};
 #define PI(p) (NI+(p))   /* nguyên liệu: 0..NI-1 là nông sản, cá trong túi; từ NI trở đi là đồ bếp */
 enum{D_COM,D_RAU,D_KHOAI,D_NGO,D_CAMUOI,D_SUHAO,D_DAUPHU,D_CARO,D_CAKHO,D_CANHCHUA,D_CANHCUA,D_BUNRIEU,D_BANHCUON,D_NEM,
      D_GIO,D_THITDONG,D_DUAHANH,D_CHUNG,D_GIAY,D_TROI,D_CHAY,D_TRO,D_XOIGAC,D_XOIDO,D_CHE,D_COM2,D_RUOU,ND};

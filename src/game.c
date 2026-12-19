@@ -106,10 +106,10 @@ enum{NFEST=sizeof fest/sizeof fest[0]};
 /* ------------------------------------------------------------ trạng thái */
 enum{G0X=3,G0Y=13,GW=6,GH=4,P0X=3,P0Y=21,PW=8,PH=5,NG=GW*GH,NP=NG+PW*PH};
 typedef struct{u8 st,crop,age,wet;}Plot;     /* st:0 trống 1 đã cuốc 2 có cây */
-static struct{int day,money,energy,water,quest,sown,trau,giftDay,vq,vst,vprog,vdone,fseen;u8 seed[NC],item[NI],fr[NPPL],fl[NPPL],pan[NPAN],dsh[ND];u16 fcung;Plot p[NP];}S;
+static struct{int day,money,energy,water,quest,sown,trau,giftDay,vq,vst,vprog,vdone,fseen;u8 seed[NC],item[NI],fr[NPPL],fl[NPPL],pan[NPAN],dsh[ND];u16 fcung;u8 pen,na[3],pigd[2],egg[2],girl,pet,nm[2][8],petl;Plot p[NP];}S;
 /* vq: việc làng đang tới (bảng VT), vst: 1 là đã nhận việc, vprog: tiến độ (số ngày đắp đê), vdone: số việc làm xong trong năm */
 static int dayi,month,year,seas,ngay,rain,tmin,ttick,mult=10; static int fishToday,dikeToday;
-enum{TITLE,PLAY,DLG,SHOP,BAG,FISH,NIGHT,PAUSE,CODE,ENTRY,HELP,TRANS,BOOK,COOK};
+enum{TITLE,PLAY,DLG,SHOP,BAG,FISH,NIGHT,PAUSE,CODE,ENTRY,HELP,TRANS,BOOK,COOK,NEWC,NAMEK};
 /* khu (bản đồ) đang đứng */
 static int zone;static const ZoneDef*Z=&zones[0];
 #define MAPW (Z->w)
@@ -123,7 +123,7 @@ static char tileCh(int cx,int cy){return cx>=0&&cy>=0&&cx<MAPW&&cy<MAPH?Z->ch[cy
 static int mode,sel,top_,tool; static int px,py,dir,walk,moving,autoN; static u8 autoP[300];
 static int actT,camx,camy,toastT; static char toast[96];
 static const char*dlgName,*dlgText;static int dlgPos,dlgLen,dlgNext;static char dlgBuf[400],dlgAll[900];static const char*dlgRest;
-static int shopTab,shopMkt; static int fishSt,fishT,fishPos,fishV,barPos,barV,fishGot,fishKind,floX,floY; static int nightT,nightKind; static char code[200];static int codeN,codeMax;static const char*codeMsg;
+static int shopTab,shopMkt; static int fishSt,fishT,fishPos,fishV,barPos,barV,fishGot,fishKind,floX,floY; static int nightT,nightKind; static char code[240];static int codeN,codeMax;static const char*codeMsg;
 typedef struct{int sp,x,y,dir,kind,hx,hy,t,mv,f,z;}Npc; static Npc npc[NNPC];   /* z: khu người đó ở */
 static u8 talked[NPPL],gifted[NPPL];   /* trong ngày đã trò chuyện, đã biếu quà chưa */
 static int market(void){int d=ngay%10;return d==3||d==8;}
@@ -144,14 +144,30 @@ static void dlgPage(void){int i=0;while(*dlgRest&&*dlgRest!='|'&&i<399)dlgBuf[i+
 static void dialog(const char*n,const char*t,int next){dlgName=n;int i=0;for(;t[i]&&i<899;i++)dlgAll[i]=t[i];dlgAll[i]=0;dlgRest=dlgAll;dlgPage();dlgNext=next;mode=DLG;sfx(SFX_TALK);}
 static void nset(int i,int sp,int x,int y,int kind,int z){npc[i]=(Npc){sp,x,y,0,kind,x,y,30+i*13,0,0,z};}
 static const char*vgiver(void);
+static void animMorning(void);static void push(int sp,int x,int y,int fl,int sy);static int petDay;
+/* ------------------------------------------------------------ tên nhân vật và thú cưng
+   Mỗi chữ một byte: số thứ tự chữ cái (1..30, 30 là dấu cách) cộng dấu thanh nhân 32 (0 không dấu, 1 huyền, 2 sắc, 3 hỏi, 4 ngã, 5 nặng) */
+enum{NLET=30,NAMEMAX=8};
+static const char*const VB[NLET]={"a","ă","â","b","c","d","đ","e","ê","g","h","i","k","l","m","n","o","ô","ơ","p","q","r","s","t","u","ư","v","x","y"," "};
+static const char*const VBU[NLET]={"A","Ă","Â","B","C","D","Đ","E","Ê","G","H","I","K","L","M","N","O","Ô","Ơ","P","Q","R","S","T","U","Ư","V","X","Y"," "};
+static const s8 VI[NLET]={0,1,2,-1,-1,-1,-1,3,4,-1,-1,5,-1,-1,-1,-1,6,7,8,-1,-1,-1,-1,-1,9,10,-1,-1,11,-1};
+static const char*const TL[12][6]={{"a","à","á","ả","ã","ạ"},{"ă","ằ","ắ","ẳ","ẵ","ặ"},{"â","ầ","ấ","ẩ","ẫ","ậ"},{"e","è","é","ẻ","ẽ","ẹ"},{"ê","ề","ế","ể","ễ","ệ"},{"i","ì","í","ỉ","ĩ","ị"},
+ {"o","ò","ó","ỏ","õ","ọ"},{"ô","ồ","ố","ổ","ỗ","ộ"},{"ơ","ờ","ớ","ở","ỡ","ợ"},{"u","ù","ú","ủ","ũ","ụ"},{"ư","ừ","ứ","ử","ữ","ự"},{"y","ỳ","ý","ỷ","ỹ","ỵ"}};
+static const char*const TU[12][6]={{"A","À","Á","Ả","Ã","Ạ"},{"Ă","Ằ","Ắ","Ẳ","Ẵ","Ặ"},{"Â","Ầ","Ấ","Ẩ","Ẫ","Ậ"},{"E","È","É","Ẻ","Ẽ","Ẹ"},{"Ê","Ề","Ế","Ể","Ễ","Ệ"},{"I","Ì","Í","Ỉ","Ĩ","Ị"},
+ {"O","Ò","Ó","Ỏ","Õ","Ọ"},{"Ô","Ồ","Ố","Ổ","Ỗ","Ộ"},{"Ơ","Ờ","Ớ","Ở","Ỡ","Ợ"},{"U","Ù","Ú","Ủ","Ũ","Ụ"},{"Ư","Ừ","Ứ","Ử","Ữ","Ự"},{"Y","Ỳ","Ý","Ỷ","Ỹ","Ỵ"}};
+static int nmLen(int w){int n=0;while(n<NAMEMAX&&S.nm[w][n])n++;return n;}
+/* tên viết hoa chữ đầu mỗi tiếng; chưa đặt thì dùng tên mặc định */
+static const char*nameOf(int w){static char o[2][40];char*b=o[w];int l=0,up=1;b[0]=0;
+  for(int i=0;i<nmLen(w);i++){int c=(S.nm[w][i]&31)-1,t=S.nm[w][i]>>5;if(c<0||c>=NLET)continue;const char*q=VI[c]>=0?(up?TU:TL)[VI[c]][t<6?t:0]:(up?VBU:VB)[c];while(*q&&l<38)b[l++]=*q++;b[l]=0;up=c==NLET-1;}
+  if(!l)return w?(S.pet?"Mướp":"Vàng"):(S.girl?"Mai":"Nam");return b;}
 static void morning(void){
-  setday(); tmin=360;ttick=0;fishToday=0;dikeToday=0;for(int i=0;i<NPPL;i++)talked[i]=gifted[i]=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
+  setday(); animMorning(); tmin=360;ttick=0;fishToday=0;dikeToday=0;for(int i=0;i<NPPL;i++)talked[i]=gifted[i]=0; rain=S.day>1&&rn(100)<((month>=5&&month<=8)?40:(month<=3?28:12));
   if(rain)for(int i=0;i<NG;i++)if(S.p[i].st)S.p[i].wet=1;
   setzone(SPOT_HOME_Z);px=SPOT_HOME_X;py=SPOT_HOME_Y;dir=0;autoN=0;actT=0;
 #define NS(i,sp,n,k) nset(i,sp,SPOT_##n##_X,SPOT_##n##_Y,k,SPOT_##n##_Z)
   NS(N_CHIEF,SP_CHIEF_D0,CHIEF,0);NS(N_BACA,SP_BACA_D0,BACA,0);if(market())NS(N_LUA,SP_LUA_D0,LUA,0);else NS(N_LUA,SP_LUA_D0,LUAHOME,0);NS(N_CUDO,SP_CUDO_D0,CUDO,0);
   NS(N_SU,SP_SU_D0,MONK,0);NS(N_BAY,SP_BAY_D0,BAY,0);NS(N_MAN,SP_MAN_D0,MAN,0);NS(N_THIET,SP_THIET_D0,THIET,0);NS(N_MIT,SP_MIT_D0,MIT,0);
-  NS(N_TI,SP_TI_D0,TI,1);NS(N_BUFF,SP_BUFF0,BUFF,2);NS(N_HEN,SP_HEN0,HEN,2);NS(N_HEN2,SP_HEN0,HEN2,2);NS(N_DOG,SP_DOG0,DOG,2);
+  NS(N_TI,SP_TI_D0,TI,1);NS(N_BUFF,SP_BUFF0,BUFF,2);NS(N_HEN,SP_HEN0,HEN,2);NS(N_HEN2,SP_HEN0,HEN2,2);NS(N_DOG,S.pet?SP_CAT0:SP_DOG0,DOG,2);
   int f=festToday(); sbeg(); if(f>=0)S.fseen|=1<<f;   /* ngày lễ đã qua thì sổ tay có trang đó */
   if(f>=0){sadd(fest[f].n);sadd("! Ra đình gặp bác Trưởng thôn.");}
   else if(market())sadd("Hôm nay chợ phiên họp, bán được giá!"); else if(rain)sadd("Trời mưa, khỏi phải tưới vườn."); else {sadd(seaname[seas]);sadd(", trời nắng ráo.");}
@@ -168,7 +184,7 @@ static void newgame(void){
 }
 /* ------------------------------------------------------------ mã lưu: 32 ký tự, 5 bit mỗi ký tự */
 static const char AL[]="ABCDEFGHJKLNPQRSTUVXYZ0123456789";
-static u8 bits[1200];static int bn;
+static u8 bits[1300];static int bn;
 static void wb(int v,int n){for(int i=n-1;i>=0;i--)if(bn<1200)bits[bn++]=v>>i&1;}
 static int rb(int n){int v=0;while(n--)v=v<<1|(bn<codeMax?bits[bn]:0),bn++;return v;}
 static u32 csum(int n){u32 h=0x2F1B;for(int i=0;i<n;i++){h^=bits[i]+1;h*=16777619u;h^=h>>13;}return h&0x7FFF;}
@@ -186,7 +202,9 @@ static void mkcode(void){
     if(v==a)wb(0,1);else if(v==b)wb(2,2);else{wb(3,2);wb(v,i<NG?7:4);}}
   wb(S.vq,5);wb(S.vst,1);wb(S.vprog,3);wb(S.vdone,5);  /* thêm ở 0.2; mã cũ không có phần này thì đọc ra 0 */
   for(int i=0;i<NPPL;i++){if(!S.fr[i]&&!S.fl[i])wb(0,1);else{wb(1,1);wb(S.fr[i],7);if(S.fl[i]==S.fr[i]/HEART)wb(0,1);else wb(1,1),wb(S.fl[i],3);}}wb(S.fseen,NFEST);  /* thân thiết, sổ tay */
-  for(int i=0;i<NPAN;i++)wcount(S.pan[i]);for(int i=0;i<ND;i++)wcount(S.dsh[i]);wb(S.fcung,NFEST);  /* đồ bếp, món ăn, ngày lễ đã cúng */
+  for(int i=0;i<NPAN0;i++)wcount(S.pan[i]);for(int i=0;i<ND;i++)wcount(S.dsh[i]);wb(S.fcung,NFEST);  /* đồ bếp, món ăn, ngày lễ đã cúng */
+  wb(S.pen,3);wb(S.na[0],3);wb(S.na[1],3);wb(S.na[2],2);for(int i=0;i<2;i++)wb(S.pigd[i],5);wb(S.egg[0],4);wb(S.egg[1],4);for(int i=NPAN0;i<NPAN;i++)wcount(S.pan[i]);  /* gà vịt lợn */
+  wb(S.girl,1);wb(S.pet,1);wb(S.petl,7);for(int w=0;w<2;w++){int n=nmLen(w);wb(n,4);for(int i=0;i<n;i++){int c=(S.nm[w][i]&31)-1;wb(c,5);if(VI[c]>=0)wb(S.nm[w][i]>>5,3);}}  /* bạn gái hay trai, chó hay mèo, hai cái tên */
   while((bn+15)%5)wb(0,1); u32 h=csum(bn);wb(h,15);codeN=bn/5;
   for(int i=0;i<codeN;i++){int v=0;for(int k=0;k<5;k++)v=v<<1|bits[i*5+k];code[i]=AL[v];}code[codeN]=0;
 }
@@ -200,7 +218,9 @@ static int loadcode(void){
     if(v<2)p->st=v;else{p->st=2;p->crop=i<NG?(v-2)>>4:0;p->age=i<NG?(v-2)&15:v-2;if(p->crop>=NC)p->st=p->crop=0;if(p->age>crop[p->crop].days)p->age=crop[p->crop].days;}}
   S.vq=rb(5);S.vst=rb(1);S.vprog=rb(3);S.vdone=rb(5);
   for(int i=0;i<NPPL;i++)if(rb(1)){int a=rb(7);S.fr[i]=a>5*HEART?5*HEART:a;int b=rb(1)?rb(3):S.fr[i]/HEART;S.fl[i]=b>5?5:b;}S.fseen=rb(NFEST);
-  for(int i=0;i<NPAN;i++)S.pan[i]=rcount();for(int i=0;i<ND;i++)S.dsh[i]=rcount();S.fcung=rb(NFEST);
+  for(int i=0;i<NPAN0;i++)S.pan[i]=rcount();for(int i=0;i<ND;i++)S.dsh[i]=rcount();S.fcung=rb(NFEST);
+  S.pen=rb(3);S.na[0]=rb(3);S.na[1]=rb(3);S.na[2]=rb(2);for(int i=0;i<2;i++)S.pigd[i]=rb(5);S.egg[0]=rb(4);S.egg[1]=rb(4);for(int i=NPAN0;i<NPAN;i++)S.pan[i]=rcount();
+  S.girl=rb(1);S.pet=rb(1);S.petl=rb(7);for(int w=0;w<2;w++){int n=rb(4);if(n>NAMEMAX)return 0;for(int i=0;i<n;i++){int c=rb(5);if(c>=NLET)return 0;int t=VI[c]>=0?rb(3):0;if(t>5)return 0;S.nm[w][i]=(c+1)|t<<5;}}
   if(S.quest>6)S.quest=6;morning();return 1;
 }
 /* ------------------------------------------------------------ việc làng */
@@ -365,7 +385,9 @@ static void talk(int i){
   case N_TI:{static const char*const s[5]={"Anh chị ơi, trong ao có con cá trắm to bằng cái thúng ấy!","Cá trê chỉ hay ra lúc trời tối thôi. Em rình mãi mới biết!","Con trâu tên là Mực. Nó hiền lắm, cho em cưỡi suốt.","Em chạy nhanh nhất xóm! Giữ nút B là chạy được đó.","Hôm nào trăng tròn em ra sân đình chơi trốn tìm."};if(!vtalk(N_TI,PLAY)&&!story(N_TI,PLAY))dialog("Bé Tí",s[r%5],PLAY);break;}
   case N_BUFF:if(S.trau)dialog("Trâu Mực","Nghé ọ... (Cuốc một nhát được cả ba ô liền!)",PLAY);else dialog("Trâu Mực","Nghé ọ... (Bà Cả cho thuê trâu cày, giá 400đ.)",PLAY);break;
   case N_SU:case N_BAY:case N_MAN:case N_THIET:case N_MIT:if(!story(i,PLAY))dialog(ppl[i].name,ppl[i].lines[(r+i)%5],PLAY);break;
-  case N_DOG:dialog("Vàng","Gâu gâu! (Vàng vẫy đuôi rối rít.)",PLAY);break;
+  case N_DOG:{const char*n=nameOf(1);sbeg();if(S.pet){sadd("Meo meo! (");sadd(n);sadd(" dụi đầu vào chân cháu, kêu rừ rừ.)");}else{sadd("Gâu gâu! (");sadd(n);sadd(" vẫy đuôi rối rít.)");}
+    if(!petDay){petDay=1;if(S.petl<99)S.petl++;}if(S.petl==10||S.petl==30){sadd(S.petl==10?"|":"|");sadd(n);sadd(S.pet?" quấn quýt bên cháu lắm rồi. Mèo nhà quê bắt chuột giữ thóc trong bồ.":" quý cháu lắm rồi. Chó nhà quê giữ nhà, thấy người lạ là sủa báo.");}
+    dialog(n,sb,PLAY);break;}
   default:dialog("Gà","Cục ta cục tác!",PLAY);}
 }
 /* ------------------------------------------------------------ di chuyển */
@@ -415,10 +437,80 @@ static int facing(void){int fx=px+DX[dir]*14,fy=py+DY[dir]*12;
   if(market()&&zone==SPOT_STALL1_Z){int cx,cy;target(&cx,&cy);if(tileCh(cx,cy)=='T')return N_LUA;}return -1;}
 static void openBag(void){mode=BAG;sel=0;giftTo=facing();if(giftTo>=0)npc[giftTo].dir=dir^1;botDirty=1;sfx(SFX_MOVE);}
 static void openBook(void){mode=BOOK;sel=0;top_=0;botDirty=1;sfx(SFX_MOVE);}
+/* ------------------------------------------------------------ gà vịt lợn
+   Chuồng cũ bà để lại đã hỏng, sửa xong mới nuôi được. Cho ăn ở máng mỗi ngày: gà vịt sáng ra đẻ trứng trong ổ, lợn lớn dần.
+   Vuốt ve con nào thì con đó đẻ chắc trứng (lợn lớn nhanh gấp đôi). */
+enum{A_GA,A_VIT,A_LON,PIGDAYS=24};
+static const char*const aname[3]={"Gà con","Vịt con","Lợn con"},*const kname[3]={"gà","vịt","lợn"},*const penName[3]={"Chuồng gà","Ao vịt","Chuồng lợn"};
+static const u16 aprice[3]={60,60,250},amax[3]={6,6,2},pcost[3]={300,400,600};
+static const u8 penR[3][4]={{23,4,28,7},{13,21,17,24},{32,14,36,18}};   /* ô bên trong rào */
+static const s16 hutXY[3][2]={{24*16,6*16-1},{14*16,23*16-1},{33*16,16*16-1}};
+static const u8 trXY[3][2]={{28,7},{13,24},{36,18}};
+static const char*const penOld[3]={
+ "Chuồng gà cũ của bà: mái rạ thủng lỗ, vách tre gãy cả rồi.|Sửa lại hết 300đ. Bấm A ở chuồng lần nữa để sửa.",
+ "Ao vịt cũ: lều vịt sụp mái, bèo phủ kín mặt ao.|Sửa lều, vớt bèo hết 400đ. Bấm A ở lều vịt lần nữa để sửa.",
+ "Chuồng lợn cũ: mái ngói vỡ, tường gạch sứt mẻ.|Sửa lại hết 600đ. Bấm A ở chuồng lần nữa để sửa."};
+static const char*const penDone[3]={
+ "Chuồng gà mới lợp rạ thơm! Gà con mua ở chợ phiên, chỗ cô Lụa.|Mỗi ngày đổ cám hoặc thóc vào máng. Gà no thì sáng mai đẻ trứng trong ổ rơm, nhớ ra nhặt.|Vuốt ve gà thì gà đẻ đều hơn. Đồng dao có câu: “Con gà cục tác lá chanh, con lợn ủn ỉn mua hành cho tôi...”",
+ "Ao vịt sạch rồi! Vịt con mua ở chợ phiên, chỗ cô Lụa.|Quê mình hay nuôi vịt thả đồng: gặt xong, đàn vịt xuống ruộng nhặt thóc rơi, bắt ốc, bắt sâu.|Cho vịt ăn cám hoặc thóc ở máng. Trứng vịt to hơn trứng gà, bán được giá hơn.",
+ "Chuồng lợn xây gạch, lợp ngói mới tinh! Lợn con mua ở chợ phiên, chỗ cô Lụa.|Ngày xưa nhà nào cũng nuôi lợn. Nuôi lợn như bỏ ống tiết kiệm: cuối năm bán đi là có tiền tiêu Tết.|Lợn ăn cám, rau muống, khoai lang, ngô, su hào. Cho ăn đều, gãi lưng cho lợn thì lợn lớn nhanh.|Lợn lớn thì mang ra chợ phiên bán cho lái lợn. Phân lợn ủ hoai để bón ruộng: “Nhất nước, nhì phân, tam cần, tứ giống.”"};
+static const char*const petLine[3][3]={{"Con gà cục tác lá chanh... ♥","Gà mái kêu cục tác, vui lắm. ♥","Gà gáy ò ó o gọi cả nhà dậy. ♥"},
+ {"Vịt kêu cạp cạp, lạch bạch. ♥","Vịt thích bơi lội trong ao. ♥","Lông vịt không thấm nước. ♥"},
+ {"Con lợn ủn ỉn mua hành cho tôi... ♥","Lợn ỉ đen, bụng to tròn. ♥","Lợn kêu ụt ịt, khoái gãi lưng. ♥"}};
+static int fed[3],petted[3],confirmK=-1;
+typedef struct{s16 x,y,tx,ty;u8 k,i,t,w;}Anim; static Anim an[14]; static int nan;
+static int grownPigs(void){int n=0;for(int i=0;i<S.na[2];i++)n+=S.pigd[i]>=PIGDAYS;return n;}
+static char farmCh(int x,int y){return zones[Z_FARM].ch[y*zones[Z_FARM].w+x];}
+static void animPick(Anim*a){const u8*r=penR[a->k];for(int t=0;t<20;t++){int x=r[0]+rn(r[2]-r[0]+1),y=r[1]+rn(r[3]-r[1]+1);char c=farmCh(x,y);
+    if(c=='X'||c=='Y'||c=='L'||c=='M'||(c=='w'&&a->k!=A_VIT))continue;a->tx=x*16+8;a->ty=y*16+10;return;}}
+static void animInit(void){nan=0;for(int k=0;k<3;k++)for(int i=0;i<S.na[k];i++){Anim*a=&an[nan++];a->k=k;a->i=i;a->t=rn(60);animPick(a);a->x=a->tx;a->y=a->ty;a->w=0;}}
+static void animMove(void){if(zone!=Z_FARM)return;
+  for(int j=0;j<nan;j++){Anim*a=&an[j];if(a->x==a->tx&&a->y==a->ty){if(a->t)a->t--;else{a->t=40+rn(160);animPick(a);}continue;}
+    if(frame&1)continue;if(a->x<a->tx)a->x++;else if(a->x>a->tx)a->x--;if(a->y<a->ty)a->y++;else if(a->y>a->ty)a->y--;a->w=a->tx>a->x?1:a->tx<a->x?0:a->w;}}
+static void animDraw(void){if(zone!=Z_FARM)return;
+  for(int k=0;k<3;k++){int on=S.pen>>k&1;push(SP_SHED_GA+k*2+!on,hutXY[k][0],hutXY[k][1],0,hutXY[k][1]);
+    int tx=trXY[k][0]*16+8,ty=trXY[k][1]*16+12;push(fed[k]?SP_TROUGH_F:SP_TROUGH,tx,ty,0,ty);
+    if(k<2&&S.egg[k])push(SP_NEST,hutXY[k][0]+12,hutXY[k][1]+4,0,hutXY[k][1]+4);}
+  for(int j=0;j<nan;j++){Anim*a=&an[j];int mv=a->x!=a->tx||a->y!=a->ty,f=mv?(frame>>3&1):0,sp;
+    if(a->k==A_GA)sp=SP_HEN0+f;else if(a->k==A_VIT)sp=farmCh(a->x>>4,(a->y-2)>>4)=='w'?SP_VITS:SP_VIT0+f;else sp=(S.pigd[a->i]>=PIGDAYS?SP_LON0:SP_LONC0)+f;
+    push(sp,a->x,a->y,a->w,a->y);}}
+static void animMorning(void){   /* qua đêm: gà vịt được ăn thì đẻ trứng, lợn được ăn thì lớn thêm */
+  for(int k=0;k<2;k++)if(fed[k])for(int i=0;i<S.na[k];i++)if((petted[k]>>i&1)||rn(4))if(S.egg[k]<15)S.egg[k]++;
+  if(fed[2])for(int i=0;i<S.na[2];i++){int g=S.pigd[i]+1+(petted[2]>>i&1);S.pigd[i]=g>31?31:g;}
+  fed[0]=fed[1]=fed[2]=petted[0]=petted[1]=petted[2]=petDay=0;confirmK=-1;animInit();}
+static void sellPig(void){int n=S.na[2];for(int i=0;i<n;i++)if(S.pigd[i]>=PIGDAYS){S.pigd[i]=S.pigd[n-1];S.pigd[n-1]=0;S.na[2]--;animInit();return;}}
+static void buyAnimal(int k){if(!(S.pen>>k&1)||S.na[k]>=amax[k]||S.money<aprice[k]){sfx(SFX_BAD);return;}
+  S.money-=aprice[k];if(k==A_LON)S.pigd[S.na[k]]=0;S.na[k]++;animInit();sfx(SFX_COIN);botDirty=1;}
+static void hutAct(int k){
+  if(!(S.pen>>k&1)){if(confirmK!=k){confirmK=k;dialog(penName[k],penOld[k],PLAY);return;}
+    if(S.money<pcost[k]){sbeg();sadd("Chưa đủ tiền: cần ");snum(pcost[k]);sadd("đ.");say_(sb);sfx(SFX_BAD);return;}
+    S.money-=pcost[k];S.pen|=1<<k;confirmK=-1;animInit();dialog(penName[k],penDone[k],PLAY);sfx(SFX_WIN);botDirty=1;return;}
+  if(k<2&&S.egg[k]){int e=S.egg[k],p=k?P_TRUNGVIT:P_TRUNG;S.pan[p]=S.pan[p]+e>99?99:S.pan[p]+e;S.egg[k]=0;sbeg();sadd("Nhặt được ");snum(e);sadd(k?" quả trứng vịt!":" quả trứng gà!");say_(sb);sfx(SFX_PICK);botDirty=1;return;}
+  sbeg();sadd(penName[k]);sadd(" có ");snum(S.na[k]);sadd(" con ");sadd(kname[k]);sadd(", tối đa ");snum(amax[k]);sadd(" con.");
+  if(!S.na[k]){sadd(" Mua ");addlow(aname[k]);sadd(" ở chợ phiên.");}
+  else if(k<2)sadd(fed[k]?" Hôm nay đã cho ăn, sáng mai ra ổ nhặt trứng.":" Đổ cám hoặc thóc vào máng cho ăn nhé.");
+  else for(int i=0;i<S.na[2];i++){sadd("|Con thứ ");snum(i+1);if(S.pigd[i]>=PIGDAYS)sadd(" đã lớn, mang ra chợ phiên bán được rồi.");else{sadd(": cho ăn thêm khoảng ");snum(PIGDAYS-S.pigd[i]);sadd(" ngày nữa thì lớn.");}}
+  dialog(penName[k],sb,PLAY);}
+static void feedAct(int k){
+  if(!(S.pen>>k&1)){say_("Máng ăn cũ. Sửa chuồng rồi mới nuôi được.");return;}
+  int n=S.na[k];if(!n){sbeg();sadd("Chưa có con nào. Mua ");addlow(aname[k]);sadd(" ở chợ phiên.");say_(sb);return;}
+  if(fed[k]){say_("Hôm nay cho ăn rồi.");return;}
+  static const u8 feedG[1]={RICE},feedL[4]={RAU,KHOAI,NGO,SUHAO};const u8*f=k<2?feedG:feedL;int nf=k<2?1:4,have=S.pan[P_CAM];for(int i=0;i<nf;i++)have+=S.item[f[i]];
+  if(have<n){sbeg();sadd("Cần ");snum(n);sadd(k<2?" phần: cám (quán bà Cả) hoặc thóc.":" phần: cám, rau, khoai, ngô, su hào.");say_(sb);sfx(SFX_BAD);return;}
+  for(int c=0;c<n;c++){if(S.pan[P_CAM]){S.pan[P_CAM]--;continue;}for(int i=0;i<nf;i++)if(S.item[f[i]]){S.item[f[i]]--;break;}}
+  fed[k]=1;sbeg();sadd("Cho ");snum(n);sadd(" con ");sadd(kname[k]);sadd(" ăn no rồi.");say_(sb);sfx(SFX_PICK);botDirty=1;}
+static int petAt(int fx,int fy){if(zone!=Z_FARM)return 0;
+  for(int j=0;j<nan;j++){Anim*a=&an[j];if(iabs(a->x-fx)<12&&iabs(a->y-fy)<12){int was=petted[a->k]>>a->i&1;petted[a->k]|=1<<a->i;a->t=90;a->tx=a->x;a->ty=a->y;
+      say_(petLine[a->k][(S.day+j)%3]);if(!was)sfx(SFX_PICK);return 1;}}
+  return 0;}
 static void action(void){
   int cx,cy;target(&cx,&cy);int fx=px+DX[dir]*14,fy=py+DY[dir]*12;
   for(int i=0;i<NNPC;i++)if(npcOn(i)){int w=i==N_BUFF?20:12;if(iabs(npc[i].x-fx)<w&&iabs(npc[i].y-fy)<12){if(npc[i].kind!=2)npc[i].dir=dir^1;talk(i);return;}}
+  if(petAt(fx,fy))return;
   {char c=tileCh(cx,cy);   /* trong nhà: giường, bếp, chạn, bàn thờ, hòm */
+   if(zone==Z_FARM&&(c=='X'||c=='Y'||c=='L')){hutAct(c=='X'?0:c=='Y'?1:2);return;}
+   if(zone==Z_FARM&&c=='M'){for(int k=0;k<3;k++)if(trXY[k][0]==cx&&trXY[k][1]==cy)feedAct(k);return;}
+   if(c!='X'&&c!='Y'&&c!='L')confirmK=-1;
    if(c=='Z'){mode=NIGHT;nightT=0;nightKind=0;sfx(SFX_TALK);return;}
    if(c=='S'||c=='C'){mode=COOK;sel=0;top_=0;botDirty=1;sfx(SFX_MOVE);return;}
    if(c=='A'){altar();return;}
@@ -481,7 +573,7 @@ static void trans(void){if(++transT==10){const Warp*w=transW;setzone(w->to);px=w
 static void play(void){
   /* thời gian: 10 phút game mỗi 4 giây */
   if(++ttick>=120){ttick=0;tmin+=10;botDirty=1;if(tmin==1260)say_("Khuya rồi, về nhà ngủ thôi!");if(tmin>=1320){mode=NIGHT;nightT=0;nightKind=1;return;}}
-  moveNpcs(); if(toastT&&!--toastT){}
+  moveNpcs(); animMove(); if(toastT&&!--toastT){}
   if(actT){actT--;return;}
   int sp=held&K_B?3:2; moving=0; int d=-1;
   if(held&K_LEFT)d=2;else if(held&K_RIGHT)d=3; 
@@ -518,17 +610,27 @@ static void play(void){
 }
 /* ------------------------------------------------------------ cửa hàng, túi */
 /* hàng bán: 0..NC-1 hạt giống, NC thuê trâu (quán bà Cả), 100+p đồ bếp (quán bà Cả bán đồ khô, chợ phiên bán đồ tươi) */
-static int buyN(void){return NC+(shopMkt?0:1)+(shopMkt?NPAN-PAN_CA:PAN_CA);}
-static int buyAt(int r){if(r<NC)return r;if(!shopMkt){if(r==NC)return NC;return 100+r-NC-1;}return 100+PAN_CA+r-NC;}
-static int shopRows(void){return shopTab?NI:buyN();}
-static int price(int i){int p=itsell(i);if(!shopMkt)return p*7/10;u32 h=(S.day*31+i*17)*2654435761u;p=p*(95+(h>>24)%31)/100;return pperk(N_LUA)?p*11/10:p;}
+/* hàng mua: 0..NC-1 hạt giống, NC thuê trâu, 100+p đồ bếp, 200+k gà con, vịt con, lợn con (chợ phiên)
+   hàng bán: 0..NI-1 nông sản và cá, 300 trứng gà, 301 trứng vịt, 302 lợn lớn (chỉ lái lợn ở chợ phiên mua) */
+static int buyList(u16*o){int n=0;for(int i=0;i<NC;i++)o[n++]=i;if(!shopMkt)o[n++]=NC;for(int p=0;p<NPAN;p++)if(pan[p].at==shopMkt)o[n++]=100+p;if(shopMkt)for(int k=0;k<3;k++)o[n++]=200+k;return n;}
+static int sellList(u16*o){int n=0;for(int i=0;i<NI;i++)o[n++]=i;o[n++]=300;o[n++]=301;if(shopMkt)o[n++]=302;return n;}
+static int buyN(void){u16 o[48];return buyList(o);} static int buyAt(int r){u16 o[48];int n=buyList(o);return r<n?o[r]:0;}
+static int sellAt(int r){u16 o[24];int n=sellList(o);return r<n?o[r]:0;}
+static int shopRows(void){u16 o[48];return shopTab?sellList(o):buyList(o);}
+static int grownPigs(void);
+static const u16 xsell[3]={6,8,900};
+static int price(int i){int p=i>=300?xsell[i-300]:itsell(i);if(i==302)return p;if(!shopMkt)return p*7/10;u32 h=(S.day*31+i*17)*2654435761u;p=p*(95+(h>>24)%31)/100;return pperk(N_LUA)?p*11/10:p;}
 static void buysell(int n){
   if(!shopTab){
     int b=buyAt(sel);
     if(b==NC){if(S.trau)return;if(S.money<400){sfx(SFX_BAD);return;}S.money-=400;S.trau=1;sfx(SFX_WIN);return;}
+    if(b>=200){buyAnimal(b-200);return;}
     if(b>=100){int p=b-100,k=0;while(n--&&S.money>=pan[p].cost&&S.pan[p]<99){S.money-=pan[p].cost;S.pan[p]++;k++;}sfx(k?SFX_COIN:SFX_BAD);botDirty=1;return;}
     int k=0;while(n--&&S.money>=itscost(sel)&&S.seed[sel]<99){S.money-=itscost(sel);S.seed[sel]++;k++;}sfx(k?SFX_COIN:SFX_BAD);
-  }else{int k=0;while(n--&&S.item[sel]){S.item[sel]--;S.money+=price(sel);k++;}sfx(k?SFX_COIN:SFX_BAD);}
+  }else{int c=sellAt(sel),k=0;
+    if(c==302){if(n>1)n=1;while(n--&&grownPigs()){sellPig();S.money+=price(302);k++;}}
+    else if(c>=300){u8*h=&S.pan[c==300?P_TRUNG:P_TRUNGVIT];while(n--&&*h){(*h)--;S.money+=price(c);k++;}}
+    else while(n--&&S.item[c]){S.item[c]--;S.money+=price(c);k++;}sfx(k?SFX_COIN:SFX_BAD);}
   botDirty=1;}
 static void shop(void){
   int n=shopRows();
@@ -602,13 +704,14 @@ static void world(void){
     if(q->st)spr(g?SP_SOIL0+(q->wet?1:0):SP_PADDY,x-camx,y-camy,0);
     if(q->st==2){int a=q->age,n=crop[q->crop].days;int s=a>=n?3:a==0?0:a*2<n?1:2;if(n<=4&&a==1)s=1;push(crop[q->crop].sp+s,x,y,0,y+14);}}
   for(int i=0;i<Z->nobj;i++)push(Z->obj[i].s,Z->obj[i].x,Z->obj[i].y,0,Z->obj[i].y);
+  animDraw();
   if(market()&&zone==SPOT_STALL1_Z){push(SP_STALL1,SPOT_STALL1_X,SPOT_STALL1_Y,0,SPOT_STALL1_Y);push(SP_STALL2,SPOT_STALL2_X,SPOT_STALL2_Y,0,SPOT_STALL2_Y);push(SP_STALL3,SPOT_STALL3_X,SPOT_STALL3_Y,0,SPOT_STALL3_Y);}
   for(int i=0;i<NNPC;i++)if(npcOn(i)){Npc*n=&npc[i];int an=n->mv?(frame>>3&1):0,x=n->x;
     if(n->kind==2)push(n->sp+(i==N_DOG?(frame>>2&1):an),x,n->y,n->dir==3,n->y);
     else push(psp(n->sp,n->dir,n->mv?1+(frame>>3&1):0),x,n->y,n->dir==3,n->y);
     if((i==N_CHIEF&&(S.quest==0||(S.quest==1&&S.sown>=3)||(S.quest==2&&S.item[DO]>=4)||(S.quest==3&&fishc()>1)||(S.quest==4&&S.item[RICE]>=12)||(S.quest==5&&S.money>=1000)||(festToday()>=0&&S.giftDay!=S.day)))||(i<5&&vwants(i)))push(SP_BANG,x,n->y-23-(frame>>4&1),0,999);}
   int hf=moving&&mode==PLAY?((walk>>2)&3):0;hf=hf==1?1:hf==3?2:0; 
-  push(psp(SP_HERO_D0,dir,hf),px,py,dir==3,py);
+  push(psp(S.girl?SP_HEROF_D0:SP_HERO_D0,dir,hf),px,py,dir==3,py);
   if(actT>0&&mode==PLAY){int ic=tool==0?SP_I_HOE:tool==1?SP_I_CAN:tool==2?SP_I_ROD:crop[tool-3].seed;push(ic,px-8+DX[dir]*9,py-22+DY[dir]*6-(actT>5?4:0)+(dir==1?-6:0),dir==2,dir==1?py-1:py+1);}
   if(mode==FISH)push(SP_I_ROD,px-8+DX[dir]*10+(dir<2?7:0),py-24,dir==2,dir==1?py-1:py+1);
   for(int i=0;i<nL;i++)spr(L[i].sp,L[i].x,L[i].y,L[i].fl);
@@ -671,9 +774,11 @@ static void botShop(void){
   paper();tab(9,78,"Mua (L)",!shopTab);tab(90,78,"Bán (R)",shopTab);tab(171,76,"Xong (B)",0);int n=shopRows();
   if(sel<top_)top_=sel;if(sel>=top_+8)top_=sel-7;if(n<=8)top_=0;if(top_>n-8)top_=n>8?n-8:0;
   for(int k=0;k<8&&top_+k<n;k++){int r=top_+k,y=32+k*16;if(r==sel)fill(8,y,240,16,C_S3);
-    if(shopTab){int h=S.item[r];spr(iticon(r),9,y,0);text(30,y+1,itname(r),h?C_K0:C_A3);sbeg();sadd("có ");snum(h);text(128,y+1,sb,h?C_K2:C_A3);sbeg();snum(price(r));sadd("đ");textr(244,y+1,sb,h?C_V0:C_A3);}
-    else if(buyAt(r)>=100){int p=buyAt(r)-100;spr(SP_Q_NEP+p,9,y,0);text(30,y+1,pan[p].n,C_K0);text(123,y+1,"đồ bếp",C_K2);sbeg();sadd("có ");snum(S.pan[p]);text(176,y+1,sb,C_K2);sbeg();snum(pan[p].cost);sadd("đ");textr(244,y+1,sb,S.money>=pan[p].cost?C_D0:C_E2);}
-    else if(r==NC){spr(SP_I_TRAU,9,y,0);text(30,y+1,"Thuê trâu cày 3 ô",S.trau?C_A3:C_K0);textr(244,y+1,S.trau?"đã thuê":"400đ",S.trau?C_A3:S.money>=400?C_D0:C_E2);}
+    if(shopTab&&sellAt(r)>=300){int c=sellAt(r),h=c==302?grownPigs():S.pan[c==300?P_TRUNG:P_TRUNGVIT];spr(c==300?SP_Q_TRUNG:c==301?SP_Q_TRUNGVIT:SP_LON0,c==302?20:9,c==302?y+14:y,0);text(30,y+1,c==300?"Trứng gà":c==301?"Trứng vịt":"Lợn lớn (lái lợn)",h?C_K0:C_A3);sbeg();sadd("có ");snum(h);text(c==302?160:128,y+1,sb,h?C_K2:C_A3);sbeg();snum(price(c));sadd("đ");textr(244,y+1,sb,h?C_V0:C_A3);}
+    else if(shopTab){int h=S.item[r];spr(iticon(r),9,y,0);text(30,y+1,itname(r),h?C_K0:C_A3);sbeg();sadd("có ");snum(h);text(128,y+1,sb,h?C_K2:C_A3);sbeg();snum(price(r));sadd("đ");textr(244,y+1,sb,h?C_V0:C_A3);}
+    else if(buyAt(r)>=100&&buyAt(r)<200){int p=buyAt(r)-100;spr(SP_Q_NEP+p,9,y,0);text(30,y+1,pan[p].n,C_K0);text(123,y+1,"đồ bếp",C_K2);sbeg();sadd("có ");snum(S.pan[p]);text(176,y+1,sb,C_K2);sbeg();snum(pan[p].cost);sadd("đ");textr(244,y+1,sb,S.money>=pan[p].cost?C_D0:C_E2);}
+    else if(buyAt(r)>=200){int k=buyAt(r)-200,c=aprice[k];spr(k==0?SP_HEN0:k==1?SP_VIT0:SP_LONC0,k==2?16:14,y+13,0);text(30,y+1,aname[k],S.pen>>k&1?C_K0:C_A3);sbeg();sadd("có ");snum(S.na[k]);sadd("/");snum(amax[k]);text(160,y+1,sb,C_K2);sbeg();snum(c);sadd("đ");textr(244,y+1,sb,S.money>=c?C_D0:C_E2);}
+    else if(buyAt(r)==NC){spr(SP_I_TRAU,9,y,0);text(30,y+1,"Thuê trâu cày 3 ô",S.trau?C_A3:C_K0);textr(244,y+1,S.trau?"đã thuê":"400đ",S.trau?C_A3:S.money>=400?C_D0:C_E2);}
     else{int ok=inseason(r);spr(crop[r].seed,9,y,0);text(30,y+1,crop[r].name,ok?C_K0:C_A3);text(123,y+1,ok?"đúng vụ":"trái vụ",ok?C_V0:C_E2);sbeg();sadd("có ");snum(S.seed[r]);text(176,y+1,sb,C_K2);sbeg();snum(itscost(r));sadd("đ");textr(244,y+1,sb,S.money>=itscost(r)?C_D0:C_E2);}}
   if(top_+8<n)text(120,158,"▼",C_E1);
   sbeg();sadd("Tiền: ");snum(S.money);sadd("đ   A: 1 cái   X: 5 cái");hint(sb);
@@ -707,8 +812,8 @@ static void botBag(void){
 }
 static void botCode(int entry){
   paper();textc(128,9,entry?"Nhập mã lưu":"Mã lưu: chụp ảnh lại để chơi tiếp",C_E0);
-  int per=28;for(int i=0;i<codeN+(entry?1:0);i++){int x=8+i%per*8+(i%per)/4*2,y=22+i/per*11;if(i<codeN){char t[2]={code[i],0};textc(x+4,y,t,C_K0);}else if(frame&8||1)fill(x+1,y+11,7,2,C_E1);}
-  if(entry){for(int i=0;i<32;i++){int x=10+i%8*30,y=101+i/8*17,on=i==sel;fill(x,y,27,16,C_K2);fill(x+1,y+1,25,14,on?C_S3:C_L3);char t[2]={AL[i],0};textc(x+13,y+1,t,on?C_E0:C_K0);}
+  int per=28;for(int i=0;i<codeN+(entry?1:0);i++){int x=8+i%per*8+(i%per)/4*2,y=20+i/per*10;if(i<codeN){char t[2]={code[i],0};textc(x+4,y,t,C_K0);}else if(frame&8||1)fill(x+1,y+11,7,2,C_E1);}
+  if(entry){for(int i=0;i<32;i++){int x=10+i%8*30,y=104+i/8*16,on=i==sel;fill(x,y,27,15,C_K2);fill(x+1,y+1,25,13,on?C_S3:C_L3);char t[2]={AL[i],0};textc(x+13,y+1,t,on?C_E0:C_K0);}
     hint(codeMsg?codeMsg:"A: chọn  Y: xóa  START: xong  B: thoát");}
   else{wrap(16,112,224,"Lúc vào lại, chọn “Nhập mã lưu” ở màn tiêu đề. Mã giữ ngày, tiền, túi đồ và cây trồng; trong ngày thì bắt đầu lại từ sáng.",C_K1,14,999);hint("Bấm A hoặc B để quay lại");}
 }
@@ -753,15 +858,65 @@ static void botHelp(void){paper();textc(128,9,"Cách chơi",C_E0);
   static const char*const h[10]={"Phím mũi tên: đi · Giữ B: chạy","A: dùng đồ, nói chuyện, thu hoạch","L, R hoặc chạm: đổi dụng cụ, hạt giống","X: túi đồ, ăn để hồi sức","Đứng trước ai, mở túi để biếu quà","Y: sổ tay: dân làng, chuyện, lễ, món ăn","Chạm bản đồ: tự đi. Ra mép: khu khác","Cuốc, gieo, rồi tưới mỗi ngày (trừ lúa)","Chợ phiên: ngày 3, 8, 18, 23, 28","Trong nhà: giường để ngủ, bếp nấu ăn"};
   for(int i=0;i<10;i++)text(14,25+i*14,h[i],i&1?C_K1:C_K0);hint("Bấm A để đóng");}
 
+/* ------------------------------------------------------------ màn tạo nhân vật: bạn gái hay bạn trai, tên, thú cưng */
+static int ncRow,nameW,ncY;
+static void openNew(void){S.girl=1;S.pet=0;for(int i=0;i<16;i++)S.nm[i/8][i%8]=0;mode=NEWC;ncRow=0;botDirty=1;}
+static void startNew(void);
+static void newc(void){
+  if(rep&K_DOWN)ncRow=(ncRow+1)%5,sfx(SFX_MOVE);if(rep&K_UP)ncRow=(ncRow+4)%5,sfx(SFX_MOVE);
+  if(down&(K_LEFT|K_RIGHT)){if(ncRow==0)S.girl^=1;if(ncRow==2)S.pet^=1;sfx(SFX_MOVE);}
+  int act=down&K_A?ncRow:-1,opt=-1;
+  if(down&K_TOUCH&&ty>=28&&ty<160){int r=(ty-28)/26;if(r<5){ncRow=r;act=r;opt=tx>=169;}}
+  if(act==0)S.girl=opt<0?!S.girl:!opt;else if(act==2)S.pet=opt<0?!S.pet:opt;else if(act==1||act==3){nameW=act/2;mode=NAMEK;sel=0;}else if(act==4){startNew();return;}
+  if(act>=0)sfx(SFX_MOVE);
+  if(down&K_START){startNew();return;}if(down&K_B){mode=TITLE;sel=0;}
+  if(down|rep)botDirty=1;}
+static void opt(int x,const char*t,int on){fill(x,0+ncY,70,20,C_K1);fill(x+1,ncY+1,68,18,on?C_E1:C_L3);textc(x+35,ncY+3,t,on?C_Z1:C_K1);}
+static void botNew(void){paper();textc(128,8,"Nhân vật của cháu",C_E0);
+  static const char*const lb[4]={"Bạn là","Tên","Thú cưng","Tên thú cưng"};
+  for(int r=0;r<5;r++){ncY=28+r*26;if(r==ncRow)fill(6,ncY-2,244,24,C_S3);
+    if(r<4)text(12,ncY+3,lb[r],C_K0);
+    if(r==0){opt(96,"Bạn gái",S.girl);opt(172,"Bạn trai",!S.girl);}
+    if(r==2){opt(96,"Chó",!S.pet);opt(172,"Mèo",S.pet);}
+    if(r==1||r==3){fill(96,ncY,146,20,C_K1);fill(97,ncY+1,144,18,C_L3);text(103,ncY+3,nameOf(r/2),nmLen(r/2)?C_K0:C_A3);}
+    if(r==4){fill(68,ncY,120,22,C_K1);fill(69,ncY+1,118,20,r==ncRow?C_E1:C_S2);textc(128,ncY+4,"Bắt đầu chơi",r==ncRow?C_Z1:C_K0);}}
+  hint("A: chọn · START: bắt đầu · B: quay lại");}
+/* bàn phím tên: 29 chữ cái và dấu cách, 5 dấu thanh, xóa, xong */
+enum{NK_TONE=NLET,NK_DEL=NLET+5,NK_OK=NLET+6,NKEY=NLET+7};
+static void typeKey(int k){u8*n=S.nm[nameW];int l=nmLen(nameW);
+  if(k<NLET){if(l>=NAMEMAX||(k==NLET-1&&(!l||(n[l-1]&31)==NLET))){sfx(SFX_BAD);return;}n[l]=k+1;}
+  else if(k<NK_DEL){int t=k-NK_TONE+1;for(int i=l-1;i>=0&&(n[i]&31)!=NLET;i--)if(VI[(n[i]&31)-1]>=0){n[i]=(n[i]&31)|((n[i]>>5)==t?0:t<<5);sfx(SFX_MOVE);return;}sfx(SFX_BAD);return;}
+  else if(k==NK_DEL){if(l)n[l-1]=0;}
+  else{while(l&&(n[l-1]&31)==NLET)n[--l]=0;mode=NEWC;}
+  sfx(SFX_MOVE);}
+static void namek(void){
+  if(rep&K_RIGHT)sel=(sel+1)%NKEY;if(rep&K_LEFT)sel=(sel+NKEY-1)%NKEY;if(rep&K_DOWN)sel=sel+8<NKEY?sel+8:sel%8;if(rep&K_UP)sel=sel>=8?sel-8:(sel+32<NKEY?sel+32:sel+24);
+  if(rep&K_A)typeKey(sel);if(down&K_Y)typeKey(NK_DEL);if(down&(K_START|K_B))typeKey(NK_OK);
+  if(down&K_TOUCH&&ty>=48&&ty<148&&tx>=10&&tx<250){int c=(tx-10)/30,k=(ty-48)/20*8+c;if(k>=NK_DEL)k=k>=NK_DEL+4?-1:k>=NK_DEL+2?NK_OK:NK_DEL;if(k>=0&&k<NKEY){sel=k;typeKey(k);}}
+  if(down|rep)botDirty=1;}
+static void botNameK(void){paper();textc(128,8,nameW?"Tên thú cưng":"Tên của cháu",C_E0);
+  fill(48,24,160,20,C_K1);fill(49,25,158,18,C_L3);int x=nmLen(nameW)?text(56,27,nameOf(nameW),C_K0):56;if(frame&16)fill(x+1,39,7,2,C_E1);
+  static const char*const tn[5]={"à","á","ả","ã","ạ"};
+  for(int k=0;k<NKEY;k++){int x=10+k%8*30,y=48+k/8*20,on=k==sel,w=k>=NK_DEL?57:27;if(k==NK_OK)x=10+(NK_DEL%8)*30+60;
+    fill(x,y,w,18,C_K2);fill(x+1,y+1,w-2,16,on?C_S3:k>=NK_TONE?C_S1:C_L3);
+    textc(x+w/2,y+2,k<NLET-1?VBU[k]:k==NLET-1?"cách":k<NK_DEL?tn[k-NK_TONE]:k==NK_DEL?"Xóa":"Xong",on?C_E0:C_K0);}
+  textc(128,150,"Gõ dấu: bấm M, Ư, C rồi bấm ạ ra Mực",C_K2);hint("A: gõ · Y: xóa · START: xong");}
+static void sprBig(int id,int x,int y,int k,int fl){const Spr*sp=&sprs[id];
+  for(int j=0;j<sp->h*k;j++)for(int i=0;i<sp->w*k;i++){u8 c=gfx_bin[sp->off+(j/k)*sp->w+(fl?sp->w-1-i/k:i/k)];int X=x+i,Y=y+j;if(c&&X>=0&&X<256&&Y>=0&&Y<192)fbTop[Y*256+X]=c;}}
+static void topNew(void){fb=fbTop;fill(36,104,184,84,C_K1);fill(37,105,182,82,C_L2);
+  sprBig(S.girl?SP_HEROF_D0:SP_HERO_D0,60,112,2,0);sprBig(S.pet?SP_CAT0+(frame>>4&1):SP_DOG0+(frame>>3&1),132,128,2,1);
+  textc(76,170,nameOf(0),C_E0);textc(170,170,nameOf(1),C_E0);fb=fbBot;}
+
 /* ------------------------------------------------------------ vòng chính */
 static int hint0; static int entryBack;
 void game_init(u32 seed){rs=seed|1;mode=TITLE;S.day=0;setday();sel=0;botDirty=1;}
-static void startNew(void){newgame();mode=PLAY;toastT=0;dialog("Lá thư của bà","Cháu yêu, nhà cũ ven đê bà để lại cho cháu, có mảnh vườn, thửa ruộng và cái ao. Đầu xuân về làng nhé. Nhớ ra đình chào bác Trưởng thôn!",PLAY);}
+static void startNew(void){u8 g=S.girl,pt=S.pet,nm[2][8];for(int i=0;i<16;i++)nm[i/8][i%8]=S.nm[i/8][i%8];newgame();S.girl=g;S.pet=pt;for(int i=0;i<16;i++)S.nm[i/8][i%8]=nm[i/8][i%8];morning();mode=PLAY;toastT=0;
+  sbeg();sadd(nameOf(0));sadd(" yêu quý của bà, nhà cũ ven đê bà để lại cho cháu, có mảnh vườn, thửa ruộng và cái ao. Đầu xuân về làng nhé. Nhớ ra đình chào bác Trưởng thôn!");dialog("Lá thư của bà",sb,PLAY);}
 void game_frame(u32 h,int x,int y){
   static int rt; frame++;down=h&~held;rep=down;if(h&&h==held){if(++rt>12&&!(rt&3))rep=h&(K_UP|K_DOWN|K_LEFT|K_RIGHT|K_A);}else rt=0;held=h;tx=x;ty=y;rnd();
   tintAmt=0;fadeAmt=0;int m0=mode;
   switch(mode){
-  case TITLE:{int r=menuIn(3);if(r==0)startNew();else if(r==1){mode=ENTRY;codeN=0;sel=0;codeMsg=0;}else if(r==2){mode=HELP;hint0=1;}break;}
+  case TITLE:{int r=menuIn(3);if(r==0)openNew();else if(r==1){mode=ENTRY;codeN=0;sel=0;codeMsg=0;}else if(r==2){mode=HELP;hint0=1;}break;}
   case PLAY:play();break;
   case DLG:moving=0;if(dlgPos<dlgLen){dlgPos+=1+(held&K_A?1:0);if((down&(K_A|K_B|K_TOUCH))&&dlgPos>4)dlgPos=dlgLen;}else if(down&(K_A|K_B|K_TOUCH)){if(*dlgRest){dlgPage();sfx(SFX_MOVE);}else{mode=dlgNext;top_=0;}}break;
   case SHOP:shop();break; case BAG:bag();break; case FISH:fishing();break;
@@ -769,19 +924,21 @@ void game_frame(u32 h,int x,int y){
   case PAUSE:{int r=menuIn(5);if(r==0||down&(K_B|K_START))mode=PLAY;else if(r==1)openBook();else if(r==2){mkcode();mode=CODE;}else if(r==3)musicOn^=1;else if(r==4){mode=TITLE;sel=0;S.day=0;setday();}break;}
   case BOOK:book();break;
   case COOK:cook();break;
+  case NEWC:newc();break;
+  case NAMEK:namek();break;
   case CODE:if(down&(K_A|K_B|K_TOUCH))mode=PLAY;break;
   case HELP:if(down&(K_A|K_B|K_SELECT|K_TOUCH)){mode=hint0?TITLE:PLAY;hint0=0;sel=0;}break;
   case TRANS:trans();break;
   case ENTRY:{int add=0;if(rep&K_RIGHT)sel=(sel+1)&31;if(rep&K_LEFT)sel=(sel+31)&31;if(rep&K_DOWN)sel=(sel+8)&31;if(rep&K_UP)sel=(sel+24)&31;if(down&K_A)add=1;
-    if(down&K_TOUCH&&ty>=101&&ty<169&&tx>=10&&tx<250){sel=(ty-101)/17*8+(tx-10)/30;add=1;}
-    if(add&&codeN<196){code[codeN++]=AL[sel];code[codeN]=0;codeMsg=0;sfx(SFX_MOVE);}if(down&K_Y&&codeN){codeN--;codeMsg=0;}
+    if(down&K_TOUCH&&ty>=104&&ty<168&&tx>=10&&tx<250){sel=(ty-104)/16*8+(tx-10)/30;add=1;}
+    if(add&&codeN<224){code[codeN++]=AL[sel];code[codeN]=0;codeMsg=0;sfx(SFX_MOVE);}if(down&K_Y&&codeN){codeN--;codeMsg=0;}
     if(down&K_START){if(loadcode()){mode=PLAY;sfx(SFX_WIN);}else{codeMsg="Mã chưa đúng, kiểm tra lại nhé";sfx(SFX_BAD);}}if(down&K_B){mode=TITLE;sel=0;}if(down|rep)botDirty=1;break;}
   }
   if(mode!=m0)botDirty=1;
   /* màu nước lấp lánh */
   if((frame&7)==0){int k=frame>>3&3;for(int i=0;i<4;i++)palNow[C_Y0+i]=pals[seas][C_Y0+((i+k)&3)];}
-  int title=mode==TITLE||mode==ENTRY||(mode==HELP&&hint0);
-  if(title){static int last=-1;(void)last;cpy(fbTop,gfx_bin+sprs[SP_TITLE].off,256*192);}
+  int title=mode==TITLE||mode==ENTRY||(mode==HELP&&hint0)||mode==NEWC||mode==NAMEK;
+  if(title){static int last=-1;(void)last;cpy(fbTop,gfx_bin+sprs[SP_TITLE].off,256*192);if(mode==NEWC||mode==NAMEK)topNew();}
   else{
     world();hudTop();if(mode==FISH)drawFish();if(mode==DLG)drawDlg();
     if(tmin<420){tintColor=C_T6;tintAmt=(420-tmin)/15;}else if(tmin>=1020&&tmin<1110){tintColor=C_T5;tintAmt=(tmin-1020)/18;}else if(tmin>=1110){tintColor=C_U0;tintAmt=5+(tmin-1110)/50;if(tintAmt>8)tintAmt=8;}else if(rain){tintColor=C_U1;tintAmt=3;}
@@ -792,7 +949,7 @@ void game_frame(u32 h,int x,int y){
   if(botDirty){
     static const char*const t[3]={"Chơi mới","Nhập mã lưu","Cách chơi"};
     const char*const p[5]={"Chơi tiếp","Sổ tay","Lấy mã lưu",musicOn?"Nhạc: bật":"Nhạc: tắt","Về màn tiêu đề"};
-    if(mode==TITLE)menu(t,3,"Trò chơi nông trại làng quê Bắc Bộ");else if(mode==PAUSE)menu(p,5,"Tạm dừng");else if(mode==BOOK)botBook();else if(mode==COOK)botCook();else if(mode==SHOP)botShop();else if(mode==BAG)botBag();else if(mode==CODE)botCode(0);else if(mode==ENTRY)botCode(1);else if(mode==HELP)botHelp();else botPlay();
+    if(mode==TITLE)menu(t,3,"Trò chơi nông trại làng quê Bắc Bộ");else if(mode==PAUSE)menu(p,5,"Tạm dừng");else if(mode==BOOK)botBook();else if(mode==COOK)botCook();else if(mode==NEWC)botNew();else if(mode==NAMEK)botNameK();else if(mode==SHOP)botShop();else if(mode==BAG)botBag();else if(mode==CODE)botCode(0);else if(mode==ENTRY)botCode(1);else if(mode==HELP)botHelp();else botPlay();
   }
 }
 #ifdef HOST

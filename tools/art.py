@@ -276,12 +276,18 @@ LF=[['....OPPOOPpO....','....OPPOOPpO....','....OSSOOSSO....','.....OO..OO.....'
 LS=[['.....OPPPpO.....','.....OPPPpO.....','.....OSSSsO.....','......OOOO......'],
     ['....OPPPPPpO....','...OPPOOOPpO....','...OSSO..OSSO...','....OO....OO....'],
     ['.....OPPPpO.....','.....OPPpO......','.....OSSSO......','......OOO.......']]
-def person(name,hat=None,hair='O0',cl=('C1','C0'),pt=('A0','O0'),skin=('N2','N1'),kerchief=None):
+def setc(r,y,xs,c): r[y]=''.join(c if i in xs else ch for i,ch in enumerate(r[y]))
+def person(name,hat=None,hair='O0',cl=('C1','C0'),pt=('A0','O0'),skin=('N2','N1'),kerchief=None,braid=0):
     m=dict(O='O0',S=skin[0],s=skin[1],Q='E3',E='O1',B=hair,K=kerchief or hair,C=cl[0],c=cl[1],P=pt[0],p=pt[1],H='S3',h='S1')
     for dn,b,l in(('D',FR,LF),('U',BK,LF),('L',SD,LS)):
-        bb=b if hat else HAIR+b[8:]
+        bb=list(b if hat else HAIR+b[8:])
+        if braid:   # tóc dài tết bím: thò ra hai bên mặt, sau lưng một bím
+            if dn=='D': [setc(bb,y,(4,11),'B') for y in(9,10)]
+            if dn=='U': [setc(bb,y,(7,8),'B') for y in(14,15,16)]
+            if dn=='L': [setc(bb,y,(10,),'B') for y in(12,13,14)]
         for f in range(3): add(f'{name}_{dn}{f}',rows('\n'.join(bb+l[f]),m),8,22)
 person('HERO',hat=1)
+person('HEROF',hat=1,hair='C0',cl=('P2','P1'),pt=('A0','O0'),braid=1)   # nhân vật chính là bạn nữ: áo hồng, tóc tết
 person('CHIEF',hair='A4',cl=('U1','U0'),pt=('L2','L0'),kerchief='A0')
 person('BACA',hair='A1',cl=('P1','P0'),pt=('O0','O1'),kerchief='K1')
 person('LUA',hat=1,hair='O0',cl=('V1','V0'),pt=('A0','O0'))
@@ -319,6 +325,58 @@ for f in(0,1):
     d.line([18,7,21,3 if f else 5],fill=ci('S1'),width=2)
     for x in(7,10,15,18): d.rectangle([x,12,x+1,16],fill=ci('S1'))
     add('DOG%d'%f,outline(im),11,16)
+# mèo mướp (thú cưng nếu chọn mèo)
+for f in(0,1):
+    im=new(18,16);d=dr(im)
+    d.ellipse([5,6,15,14],fill=ci('K3'));d.ellipse([1,2,10,10],fill=ci('K3'));d.polygon([(2,4),(2,0),(5,3)],fill=ci('K2'));d.polygon([(7,3),(9,0),(9,4)],fill=ci('K2'))
+    for x in(7,10,13): d.line([x,7,x-1,11],fill=ci('K1'))
+    d.line([3,4,5,5],fill=ci('K1'));d.point([3,6],fill=ci('V2'));d.point([7,6],fill=ci('V2'));d.point([5,8],fill=ci('E3'))
+    d.ellipse([5,11,8,15],fill=ci('L2'));d.ellipse([10,11,13,15],fill=ci('L2'))
+    d.line([15,12,17,6 if f else 9],fill=ci('K2'),width=2)
+    add('CAT%d'%f,outline(im),9,15)
+# vịt (trắng, mỏ cam), vịt bơi, lợn ỉ (lợn con, lợn lớn)
+for f in(0,1):
+    im=new(13,11);d=dr(im)
+    d.ellipse([3,3,12,9],fill=ci('L2'));d.ellipse([4,3,11,6],fill=ci('L3'));d.ellipse([1,0,6,5],fill=ci('L3'));d.rectangle([0,2,1,3],fill=ci('Z2'));d.point([3,1],fill=ci('O1'))
+    d.line([6+f,9,6+f,10],fill=ci('Z2'));d.line([9-f,9,9-f,10],fill=ci('Z2'));d.line([10,5,12,4],fill=ci('L1'))
+    add('VIT%d'%f,outline(im),6,10)
+im=new(13,9);d=dr(im);d.ellipse([3,3,12,8],fill=ci('L2'));d.ellipse([4,3,11,6],fill=ci('L3'));d.ellipse([1,0,6,5],fill=ci('L3'));d.rectangle([0,2,1,3],fill=ci('Z2'));d.point([3,1],fill=ci('O1'))
+add('VITS',outline(im),6,7)
+def pig(w,h,f):
+    im=new(w,h);d=dr(im);b=h-3
+    for i,x in enumerate((3,5,w-6,w-4)): d.rectangle([x,b-1,x+1,h-1-((i+f)%2 if f else 0)],fill=ci('A0'))
+    d.ellipse([2,1,w-1,b+1],fill=ci('A1'));d.ellipse([4,1,w-3,b-3],fill=ci('A2'));d.chord([4,b-4,w-3,b+2],0,180,fill=ci('A0'))   # bụng ỉ
+    d.ellipse([0,2,6,b-1],fill=ci('A1'));d.ellipse([0,b-5,3,b-2],fill=ci('N1'));d.point([1,b-4],fill=ci('O1'));d.point([3,3],fill=ci('O1'));d.polygon([(3,1),(6,0),(6,3)],fill=ci('A0'))
+    d.line([w-1,3,w,2],fill=ci('A1'));return outline(im)
+for f in(0,1): add('LONC%d'%f,pig(14,10,f),7,9); add('LON%d'%f,pig(22,15,f),11,14)
+# chuồng gà, chuồng vịt (mái rạ, vách tre), chuồng lợn (tường gạch, mái ngói); bản cũ hỏng của bà để lại
+def shed(w,h,roofh,kind,broken):
+    im=new(w,h);d=dr(im);wt=roofh-3
+    if kind=='LON':
+        d.rectangle([1,wt,w-2,h-2],fill=ci('B1'));[d.line([1,y,w-2,y],fill=ci('B0')) for y in range(wt+3,h-2,4)]
+        [d.line([x+(y//4%2)*3,y,x+(y//4%2)*3,y+3],fill=ci('B0')) for y in range(wt,h-2,4) for x in range(3,w-2,6)]
+        d.rectangle([w//2-4,h-12,w//2+4,h-2],fill=ci('O1'));d.rectangle([w//2-4,h-12,w//2+4,h-11],fill=ci('B3'))
+        rc=('R1','R2','R3','R4')
+    else:
+        d.rectangle([2,wt,w-3,h-2],fill=ci('K2'));[d.line([x,wt,x,h-2],fill=ci('K1')) for x in range(3,w-3,3)]
+        d.rectangle([w//2-3,h-10,w//2+3,h-2],fill=ci('O1'));d.line([w//2-3,h-10,w//2+3,h-10],fill=ci('K3'))
+        if kind=='GA': d.line([2,h-1,2,h+2],fill=ci('K1'))
+        rc=('S0','S1','S2','S3')
+    pts=[(0,roofh),(w//2,0),(w-1,roofh)]
+    d.polygon(pts,fill=ci(rc[1]));d.polygon([(3,roofh-1),(w//2,2),(w//2,roofh-1)],fill=ci(rc[2]))
+    for y in range(3,roofh,3): d.line([w//2-y*w//(2*roofh),y,w//2+y*w//(2*roofh),y],fill=ci(rc[0]))
+    d.line([0,roofh,w-1,roofh],fill=ci(rc[0]))
+    if broken:
+        d.polygon([(w//2-2,3),(w//2+7,roofh-2),(w//2+1,roofh-2)],fill=0)
+        d.line([w//2+1,roofh-2,w//2+9,4],fill=ci('K1'))
+        for x in range(4,w-4,7): d.rectangle([x,wt+3,x+1,h-6],fill=ci('O1'))
+        d.line([3,h-3,w-6,wt+4],fill=ci('K1'))
+    return outline(im)
+for k,(w,h,r) in{'GA':(36,34,18),'VIT':(34,28,15),'LON':(36,30,14)}.items():
+    add('SHED_'+k,shed(w,h,r,k,0),w//2,h-1); add('SHED_'+k+'_OLD',shed(w,h,r,k,1),w//2,h-1)
+im=new(16,9);d=dr(im);d.polygon([(0,1),(15,1),(13,8),(2,8)],fill=ci('K2'));d.rectangle([2,2,13,4],fill=ci('K0'));d.line([0,1,15,1],fill=ci('K4'));add('TROUGH',outline(im),8,8)
+im=new(16,9);d=dr(im);d.polygon([(0,1),(15,1),(13,8),(2,8)],fill=ci('K2'));d.rectangle([2,2,13,4],fill=ci('S2'));[d.point([x,3],fill=ci('S4')) for x in(4,7,10,12)];d.line([0,1,15,1],fill=ci('K4'));add('TROUGH_F',outline(im),8,8)
+im=new(12,8);d=dr(im);d.chord([0,2,11,9],180,360,fill=ci('S1'));d.chord([0,0,11,10],0,180,fill=ci('S2'));d.ellipse([2,1,6,6],fill=ci('L3'));d.ellipse([6,0,10,5],fill=ci('L2'));add('NEST',outline(im),6,7)
 # ------------------------------------------------ đất & cây trồng
 def soil(wet,):
     b=('M0','M1','M2') if wet else ('M1','M2','M3')
@@ -436,8 +494,10 @@ def q_trung(d): d.ellipse([1,5,8,14],fill=ci('L2'));d.ellipse([7,4,14,13],fill=c
 def q_dauphu(d): d.rectangle([2,6,13,13],fill=ci('L3'));d.polygon([(2,6),(5,3),(15,3),(13,6)],fill=ci('L2'));d.line([13,6,13,13],fill=ci('L0'))
 def q_cua(d): d.ellipse([3,6,12,13],fill=ci('D1'));d.ellipse([4,6,10,10],fill=ci('D2'));[d.line([x,11,x+(x-7),14],fill=ci('D0')) for x in(4,6,9,11)];d.ellipse([0,3,4,7],fill=ci('D1'));d.ellipse([11,3,15,7],fill=ci('D1'))
 def q_bun(d): d.chord([1,6,14,15],0,180,fill=ci('K3'));[d.arc([2+i,1+i%3,13-i%2,11],190,350,fill=ci('L3')) for i in range(0,5)]
+def q_trungvit(d): d.ellipse([2,2,13,15],fill=ci('W3'));d.ellipse([3,3,11,12],fill=ci('L3'));d.point([5,5],fill=ci('L3'))
+def q_cam(d): d.polygon([(3,4),(12,4),(14,15),(1,15)],fill=ci('D3'));d.rectangle([4,1,11,4],fill=ci('D2'));d.line([3,4,12,4],fill=ci('D0'));[d.point([x,y],fill=ci('D1')) for x,y in((5,8),(9,10),(7,13),(11,7))]
 def q_rauday(d): [(d.line([8,14,x,4],fill=ci('V0')),d.ellipse([x-3,y-2,x+2,y+3],fill=ci(c))) for x,y,c in((4,5,'F2'),(8,3,'F3'),(12,5,'F2'),(6,8,'F3'),(11,9,'F1'))]
-for n,f in(('NEP',q_nep),('BOT',q_bot),('DUONG',q_duong),('VUNG',q_vung),('MAM',q_mam),('HANH',q_hanh),('LADONG',q_ladong),('GAC',q_gac),('THIT',q_thit),('TRUNG',q_trung),('DAUPHU',q_dauphu),('CUA',q_cua),('BUN',q_bun),('RAUDAY',q_rauday)): icon('Q_'+n,f)
+for n,f in(('NEP',q_nep),('BOT',q_bot),('DUONG',q_duong),('VUNG',q_vung),('MAM',q_mam),('HANH',q_hanh),('LADONG',q_ladong),('GAC',q_gac),('THIT',q_thit),('TRUNG',q_trung),('DAUPHU',q_dauphu),('CUA',q_cua),('BUN',q_bun),('RAUDAY',q_rauday),('TRUNGVIT',q_trungvit),('CAM',q_cam)): icon('Q_'+n,f)
 # ---- món ăn: bát men lam, đĩa, niêu
 def bowl(d,a,b=None,dome=0):
     d.chord([1,4,14,15],0,180,fill=ci('L3'));d.line([2,13,13,13],fill=ci('U2'));d.line([5,15,10,15],fill=ci('U1'))

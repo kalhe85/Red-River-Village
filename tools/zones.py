@@ -13,8 +13,8 @@ PN1=pnoise(32);PN2=pnoise(8);PN3=prng.rand(PER,PER);PNX=pnoise(8);PNY=pnoise(8);
 TUFT=[(prng.randint(2,PER-3),prng.randint(3,PER-2),['G0','G0','G4'][prng.randint(3)]) for _ in range(70)]
 FLOW=[(prng.randint(2,PER-3),prng.randint(3,PER-3),['Z0','Z1','P3'][prng.randint(3)]) for _ in range(7)]
 def per(a,H,W): return np.tile(a,(H//PER+1,W//PER+1))[:H,:W]
-BASE={'D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f'}      # ô đánh dấu vẽ giống ô nào
-SOLIDCH='~wq#DWcBVZSACJH'
+BASE={'D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
+SOLIDCH='~wq#DWcBVZSACJHXYLM'
 ZONES=[];SPOTS={}
 class Zone:
     def __init__(s,key,name,w,h,fill='g'):
@@ -297,6 +297,17 @@ F.o('BANYAN',540,90,(32,4,35,5))
 F.top_bamboo(1,gaps=[(18,21)])
 F.bamboo_edge(gaps=[(39,11,39,11),(19,29,20,29)])
 F.rect('#',0,0,39,0); F.rect('p',19,0,20,1)
+# chuồng gà, ao vịt, chuồng lợn: hàng rào cố định, chuồng (X, Y, L) và máng ăn (M) do game vẽ (chuồng cũ hỏng hay đã sửa)
+def pen(x0,y0,x1,y1,gate):
+    for x in range(x0,x1+1):
+        for y in(y0,y1):
+            if (x,y)!=gate: F.ot('FENCE',x,y); F.solid.append((x,y,x,y))
+    for y in range(y0+1,y1):
+        for x in(x0,x1):
+            if (x,y)!=gate: F.ot('FENCE',x,y); F.solid.append((x,y,x,y))
+pen(22,3,29,8,(25,8)); F.rect('X',23,4,24,5); F.rect('M',28,7,28,7); F.rect('p',25,9,25,10)
+pen(12,20,18,25,(15,20)); F.rect('Y',13,21,14,22); F.rect('w',16,22,17,24); F.rect('M',13,24,13,24)
+pen(31,13,37,19,(34,13)); F.rect('L',32,14,33,15); F.rect('M',36,18,36,18); F.rect('p',34,12,34,12)
 F.warp(39,11,39,11,'VILLAGE',1,21,3); F.warp(19,0,20,0,'DIKE',12,20,1)
 F.warp(5,8,6,8,'INSIDE',7,10,1); F.spot('DOG',136,164); F.spot('HEN',230,172); F.spot('HEN2',60,168)
 # Xóm làng
@@ -399,7 +410,7 @@ for z in ZONES:
     z.M=M; z.idx=idx; z.sol=sol
 print('o 16x16 khac nhau:',len(TILEB),'=',len(TILEB)*256//1024,'KB')
 # bản đồ nhỏ cho màn dưới
-COL={'f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
+COL={'X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
 BIG={'HOUSE':'R3','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
 for z in ZONES:
     s=max(1,min(120//z.w,90//z.h)); a=np.zeros((z.h*s,z.w*s),np.uint8)

@@ -26,7 +26,7 @@ Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow n
 
 - Chạy ổn trên giả lập. Chưa thử trên DSi thật.
 - Chưa xử lý chế độ cảm ứng riêng của DSi, nên cảm ứng có thể không nhận. Phím chơi được hết.
-- Chưa lưu vào thẻ SD. Bộ khởi động tự viết có thể không hợp với cách trình nạp trên DSi truy cập thẻ SD; hướng dự kiến là chuyển sang BlocksDS, cần chủ dự án đồng ý cho tải.
+- Chưa lưu vào thẻ SD (mã lưu đã dài tới khoảng 200 ký tự, cần lưu thẻ). Bộ khởi động tự viết có thể không hợp với cách trình nạp trên DSi truy cập thẻ SD; hướng dự kiến là chuyển sang BlocksDS, cần chủ dự án đồng ý cho tải.
 
 ## Việc cho 0.2
 
@@ -44,7 +44,9 @@ Chủ dự án đã chốt (2026-12-19):
 - Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá, và game đáng chơi so với Stardew Valley mà con đã chơi. Mục tiêu đã chốt: 6-8 khu khám phá; khoảng 20 loại cây, 10-15 loại cá; 10 dân làng có chuyện thân thiết; nuôi gà vịt lợn; khoảng 25 món ăn Việt.
 4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 6 khu (trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn.
 5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. 
-6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. Tiếp theo: gà vịt lợn, thêm cây và cá, chỗ tiêu tiền.
+6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
+7. Gà vịt lợn: xong (chuồng, con giống, cho ăn, trứng, bán lợn). Tạo nhân vật bạn gái/bạn trai, thú cưng chó/mèo, đặt tên có dấu: xong.
+8. Chủ dự án hỏi thêm (2026-12-19): kỹ năng và cấp độ nhân vật, nâng cấp nhà từ lều tranh lên các kiểu nhà xưa. Tiếp theo: phần này, rồi thêm cây và cá, phố huyện.
 
 Ghi chú từ bot chơi cả năm: cuối năm có 12.000-16.000đ mà không có gì để tiêu. Cần chỗ tiêu tiền (gà vịt, sửa nhà, dụng cụ tốt hơn, mở rộng vườn).
 

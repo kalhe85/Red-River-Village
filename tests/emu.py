@@ -24,7 +24,7 @@ def perf(n=60):
     m=0
     for _ in range(n): run(2);m=max(m,rd('dbgTicks'))
     T.append(round(m/131.072*4/4,1)); 
-run(120);shot();tap(128,55);run(60);shot();print('mode',rd('mode'))
+run(120);shot();tap(128,55);run(60);shot();print('mode',rd('mode'));key(Keys.KEY_START);run(10)
 for _ in range(6): key(Keys.KEY_A)
 run(20);shot();perf()
 while rd('mode')==2: key(Keys.KEY_A)

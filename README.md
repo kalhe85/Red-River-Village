@@ -27,6 +27,8 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 
 Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa, cụ Đồ, bé Tí, sư cô Tâm, ông Bảy lái đò, chị Mận, bác Thiết thợ rèn, bé Mít. Trò chuyện, biếu quà để thân hơn; mỗi tim mới là một câu chuyện về phong tục làng quê, ghi vào sổ tay.
 
+Bắt đầu chơi thì chọn làm bạn gái hay bạn trai, đặt tên, chọn nuôi chó hay mèo. Vườn nhà có chuồng gà, ao vịt, chuồng lợn cũ của bà: sửa lại, mua con giống ở chợ phiên, cho ăn mỗi ngày để nhặt trứng, nuôi lợn lớn.
+
 Trong nhà có bếp để nấu 27 món Việt (bánh chưng, bánh trôi, xôi gấc, bún riêu, canh cua rau đay...), giường để ngủ và bàn thờ để cúng ngày lễ. Dân làng thân thiết sẽ dạy thêm món; đồ bếp mua ở quán bà Cả và chợ phiên.
 
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.

@@ -2,6 +2,19 @@
 
 ## Chưa phát hành
 
+- Tạo nhân vật khi chơi mới: chọn bạn gái (áo hồng, tóc tết) hay bạn trai, đặt tên; chọn thú cưng là chó hay mèo, đặt tên. Bàn phím có đủ chữ cái tiếng Việt và 5 dấu thanh (gõ chữ rồi bấm dấu). Chưa đặt tên thì dùng tên mặc định: Mai hoặc Nam, chó Vàng hoặc mèo Mướp. Lá thư của bà gọi đúng tên
+- Thú cưng: trò chuyện mỗi ngày thì thân hơn; đủ 10 và 30 ngày thì có lời kể về chó giữ nhà, mèo bắt chuột giữ thóc
+- Nuôi gà vịt lợn ở vườn nhà: chuồng gà, ao vịt, chuồng lợn cũ của bà đã hỏng, sửa lại hết 300đ, 400đ, 600đ (bấm A ở chuồng hai lần)
+  - Gà con 60đ, vịt con 60đ (tối đa 6 con mỗi loại), lợn con 250đ (tối đa 2 con) bán ở chợ phiên, chỗ cô Lụa
+  - Cho ăn ở máng mỗi ngày: gà vịt ăn cám hoặc thóc, lợn ăn cám, rau muống, khoai, ngô, su hào. Cám gạo 2đ bán ở quán bà Cả
+  - Gà vịt được ăn thì sáng hôm sau đẻ trứng trong ổ, bấm A ở chuồng để nhặt. Trứng gà dùng nấu ăn (nem rán) hoặc bán; trứng vịt bán được giá hơn
+  - Lợn được ăn đủ khoảng 24 ngày thì lớn, bán cho lái lợn ở chợ phiên được 900đ
+  - Vuốt ve con nào (bấm A khi đứng trước nó) thì con đó đẻ chắc trứng, lợn lớn nhanh gấp đôi. Mỗi lần vuốt ve hiện một câu đồng dao, chuyện vui
+  - Lời kể khi sửa chuồng: vịt thả đồng nhặt thóc rơi, nuôi lợn như bỏ ống tiết kiệm Tết, “Nhất nước, nhì phân, tam cần, tứ giống”
+- Cửa hàng: quán bà Cả bán thêm cám; chợ phiên bán gà con, vịt con, lợn con, mua trứng và lợn lớn. "Trứng" đổi tên thành "Trứng gà", giá mua 8đ
+- Mã lưu thêm chuồng trại, đàn gà vịt lợn, trứng trong ổ, giới tính, thú cưng và hai cái tên ở cuối; mã cũ vẫn nạp được (nhân vật là bạn trai, chó tên Vàng như trước). Màn mã lưu giờ 8 dòng, nhận tới 224 ký tự
+- Bot pace cả năm có nuôi gà vịt lợn: sửa đủ 3 chuồng vào khoảng ngày 28-38, bán trứng và lợn được khoảng 10.000đ cả năm (nhưng tốn cám, thóc, rau cho ăn, tiền con giống); bot mất 6 giờ 27 phút cả năm
+- `test.sh` thêm màn tạo nhân vật, gõ tên có dấu, sửa 3 chuồng, mua con giống, cho ăn, vuốt ve, nhặt trứng, bán lợn, thú cưng
 - Nấu ăn: 27 món Việt. Món thường ngày: cơm trắng, rau muống luộc, khoai lang luộc, ngô luộc, cà pháo muối, su hào xào, đậu phụ rán, cá rô rán, cá kho, canh cá nấu chua, canh cua rau đay, bún riêu cua, bánh cuốn, nem rán. Món ngày lễ: giò lụa, thịt đông, dưa hành, bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè đỗ, cốm, rượu nếp
 - Khu mới "Trong nhà": vào cửa nhà ở khu nhà mình. Có bếp kiềng, chạn bát, bàn thờ tổ tiên, giường, chum nước, hòm gỗ. Ngủ ở giường (thay cho bấm A ở cửa nhà), sáng thức dậy trong nhà. Chum nước múc bằng gáo như giếng
 - 5 món biết sẵn; 22 món còn lại do dân làng dạy khi đủ tim (ví dụ bà Cả dạy chè đỗ, bánh chưng, giò lụa; sư cô dạy bánh trôi, bánh chay; ông Bảy dạy cá kho). Học được món mới thì báo ngay sau câu chuyện

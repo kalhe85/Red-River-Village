@@ -8,7 +8,7 @@
 #define main unused_main
 #include "game.c"
 #undef main
-static int fishSold,cropSold,caught,fishOn=1;static long fr0;
+static int fishSold,cropSold,caught,fishOn=1;static long fr0;static int farmOn,animSold;
 static void mins(const char*s){printf("  ngay %2d %02d:%02d  %-26s tien %4d  | %.0f phut\n",S.day+1,tmin/60,tmin%60,s,S.money,frame/30./60);}
 static int keepFor(int it){int k=vcur();if(k<0)return 0;const VTask*v=&VT[k];
   if(v->type==VG_GIVE&&v->a==it)return v->need; if(v->type==VG_RELEASE&&v->a==it)return 1; return 0;}
@@ -21,6 +21,8 @@ static void chief(void){int q=S.quest;toChief();P(K_A);if(mode==DLG)skip();if(S.
 static void fish_(int until){travel(Z_FARM,14,13);face(0);tool=2;while(S.energy>=4&&tmin<until&&mode==PLAY&&fishToday<FISHMAX){P(K_A);int n=0,b=fishc();while(mode==FISH&&n++<3000){if(fishSt<2){if(fishSt==1)F(0,9),P(K_A);else F(0,1);}else{int f=(fishPos>>4)+5,bb=(barPos>>4)+15+barV/2;F(f<bb?K_A:0,1);}}caught+=fishc()>b;}}
 static void sell(int keepFish){if(market())travel(SPOT_STALL1_Z,36,27);else travel(SPOT_BACA_Z,SPOT_BACA_X>>4,((SPOT_BACA_Y-2)>>4)+1);face(1);P(K_A);if(mode==DLG)skip();if(mode!=SHOP){printf("ban hut %d %d\n",px,py);return;}
   shopTab=1;for(sel=0;sel<NI;sel++){int keep=sel==DO&&S.quest<=2?4:sel==RICE&&S.quest<=4?12:0;if(S.quest>=6){keep=keepFor(sel);if(sel==RICE&&keep<12)keep=12;}while(S.item[sel]>keep&&!(sel>=NC&&sel!=CHEP&&fishc()<=keepFish)){int m=S.money;buysell(1);if(sel<NC)cropSold+=S.money-m;else fishSold+=S.money-m;}}F(0,30);
+  if(farmOn){int m=S.money;shopTab=1;for(sel=0;sel<shopRows();sel++){int c=sellAt(sel);if(c==300)while(S.pan[P_TRUNG]>4)buysell(1);if(c==301)while(S.pan[P_TRUNGVIT])buysell(1);if(c==302)while(grownPigs())buysell(1);}animSold+=S.money-m;
+    shopTab=0;for(sel=0;sel<shopRows();sel++){int b=buyAt(sel);if(b>=200){int k=b-200;while(S.pen>>k&1&&S.na[k]<amax[k]&&S.money>=aprice[k]+600)buysell(1);}if(b==100+P_CAM)while(S.pan[P_CAM]<30&&S.money>300)buysell(1);}}
   shopTab=0;if(S.quest<6){int b=month<4?DO:month==4?NGO:RAU;int free_=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;for(sel=b;inseason(b)&&S.seed[b]<free_&&S.money>=crop[b].cost;)buysell(1);}
   else{static const u8 pref[6]={SUHAO,NGO,CA,KHOAI,DO,RAU};int free_=0,fr=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;for(int i=NG;i<NP;i++)fr+=S.p[i].st<2;
     for(int j=0;j<6;j++){int b=pref[j];if(!inseason(b))continue;for(sel=b;S.seed[b]<free_&&S.money>=crop[b].cost+250;)buysell(1);break;}
@@ -57,16 +59,26 @@ static void cung(void){int f=festToday();if(f<0||S.fcung>>f&1||mode!=PLAY)return
     if(cost){travel(SPOT_BACA_Z,SPOT_BACA_X>>4,((SPOT_BACA_Y-2)>>4)+1);S.money-=cost;for(int k=0;k<4&&dish[d].ing[k][1];k++){int c=dish[d].ing[k][0];if(c>=NI&&S.pan[c-NI]<dish[d].ing[k][1])S.pan[c-NI]=dish[d].ing[k][1];}}
     travel(Z_INSIDE,1,5);face(1);P(K_A);sel=d;P(K_A);P(K_B);mode=PLAY;travel(Z_INSIDE,7,5);face(1);P(K_A);if(mode==DLG)skip();mode=PLAY;
     if(S.fcung>>f&1){cungN++;sbeg();sadd("Cúng ");sadd(fest[f].n);mins(sb);}return;}}
+/* gà vịt lợn: sửa chuồng khi dư tiền, nhặt trứng, cho ăn, vuốt ve từng con */
+
+static void animals(void){if(!farmOn||S.quest<6||mode!=PLAY)return;static const u8 st[3][2]={{24,6},{14,23},{33,16}},tr[3][3]={{27,7,3},{14,24,2},{35,18,3}};
+  for(int k=0;k<3&&mode==PLAY;k++){
+    if(!(S.pen>>k&1)){if(S.money>=pcost[k]+800){travel(Z_FARM,st[k][0],st[k][1]);face(1);P(K_A);skip();P(K_A);skip();mode=PLAY;if(S.pen>>k&1)mins(penName[k]);}continue;}
+    if(k<2&&S.egg[k]){travel(Z_FARM,st[k][0],st[k][1]);face(1);P(K_A);}
+    if(S.na[k]&&!fed[k]){travel(Z_FARM,tr[k][0],tr[k][1]);face(tr[k][2]);P(K_A);}
+    for(int j=0;j<nan&&mode==PLAY;j++)if(an[j].k==k&&!(petted[k]>>an[j].i&1)){int x=an[j].x>>4,y=(an[j].y-2)>>4;travel(Z_FARM,x,y+1);face(1);P(K_A);}}
+  mode=PLAY;}
 static void bed(void){if(mode==PLAY){travel(Z_INSIDE,13,5);face(1);P(K_A);}F(0,70);if(mode!=PLAY)mode=PLAY;}
-static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;cungN=0;frame=0;caught=fishSold=cropSold=0;game_init(seed);F(0,2);P(K_A);skip();chief();sow(DO,6);sow(KHOAI,4);sow(RICE,6);water_();
+static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;cungN=0;animSold=0;frame=0;caught=fishSold=cropSold=0;game_init(seed);F(0,2);P(K_A);skip();chief();sow(DO,6);sow(KHOAI,4);sow(RICE,6);water_();
   for(int d=0;year?S.day<120:d<130&&S.quest<6;d++){if(d>200)break;
     if(d){reap();water_();}
     if(mode==PLAY)chief();vcheck();if(mode==PLAY)village();vcheck();if(mode==PLAY){if(year)sow(SUHAO,24);sow(DO,9);sow(RAU,24);sow(NGO,24);if(year){sow(CA,24);sow(KHOAI,24);}sow(RICE,12);water_();}
     if(mode==PLAY&&friendsOn)friends();
     if(year)cung();
+    if(year)animals();
     if(mode==PLAY&&(fishOn||S.quest==3))fish_(1080);
     if(mode==PLAY&&(market()||S.day%3==0))sell(S.quest<=3?2:0);
     if(mode==PLAY)chief();vcheck();if(mode==PLAY)village();vcheck();if(year&&S.day%10==9)mins("het thang");bed();}
-  mins("KET THUC");if(year)printf("  viec lang xong %d/%d, cung %d/%d ngay le\n",vcount,NV,cungN,NFEST);if(friendsOn){int h=0,st=0;for(int i=0;i<NPPL;i++)h+=hearts(i),st+=S.fl[i];printf("  tham dan lang: %d/50 tim, nghe %d/50 chuyen\n",h,st);}printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
-int main(int argc,char**argv){if(argc>1){puts("== ca nam, co cau ca, tham dan lang");friendsOn=1;run(11,1,1);run(77,1,1);friendsOn=0;puts("== ca nam, co cau ca");run(11,1,1);puts("== ca nam, chi trong trot");run(11,0,1);return 0;}
+  mins("KET THUC");if(year)printf("  viec lang xong %d/%d, cung %d/%d ngay le\n",vcount,NV,cungN,NFEST);if(farmOn)printf("  chuong %d, ga %d vit %d lon %d, ban trung va lon %dd\n",S.pen,S.na[0],S.na[1],S.na[2],animSold);if(friendsOn){int h=0,st=0;for(int i=0;i<NPPL;i++)h+=hearts(i),st+=S.fl[i];printf("  tham dan lang: %d/50 tim, nghe %d/50 chuyen\n",h,st);}printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
+int main(int argc,char**argv){if(argc>1){puts("== ca nam, co cau ca, tham dan lang, nuoi ga vit lon");friendsOn=1;farmOn=1;run(11,1,1);run(77,1,1);friendsOn=0;farmOn=0;puts("== ca nam, co cau ca");run(11,1,1);puts("== ca nam, chi trong trot");run(11,0,1);return 0;}
   puts("== co cau ca moi ngay");run(11,1,0);run(77,1,0);puts("== chi trong trot");run(11,0,0);run(77,0,0);return 0;}
