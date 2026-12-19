@@ -13,8 +13,8 @@ def run(n):
 def shot(): sh.append(e.screenshot().convert('RGB'))
 def key(k,n=5):
     e.input.keypad_add_key(keymask(k));run(n);e.input.keypad_rm_key(keymask(k));run(5)
-def tap(x,y):
-    e.input.touch_set_pos(x,y);run(6);e.input.touch_release();run(6)
+def tap(x,y):  # cảm ứng của libnds trên DeSmuME đọc lệch +1 điểm mỗi chiều
+    e.input.touch_set_pos(max(0,x-1),max(0,y-1));run(6);e.input.touch_release();run(6)
 # chạm ô (cx,cy) trên bản đồ nhỏ: khu nhà mình 40x30 ô (3 điểm/ô), xóm làng 56x40 (2 điểm/ô)
 ZN={'nha':(8,50,3),'lang':(12,55,2),'trong':(12,53,7)}
 def go(z,cx,cy,n=500):

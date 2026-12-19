@@ -1,3 +1,7 @@
+/* thẻ nhớ giả: chỉ bật trong bài thử lưu game */
+static char hostSav[300];static int hostSavN,hostSaveOn,hostSaves;
+int plat_save(const char*s,int n){if(!hostSaveOn)return 0;memcpy(hostSav,s,n);hostSavN=n;hostSaves++;return 1;}
+int plat_load(char*s,int max){if(!hostSaveOn)return 0;int n=hostSavN<max?hostSavN:max;memcpy(s,hostSav,n);s[n]=0;return n;}
 #pragma once
 static void shot(const char*n){char f[99];sprintf(f,"build/shots/%s.ppm",n);FILE*o=fopen(f,"wb");fprintf(o,"P6 256 384 255\n");
   for(int i=0;i<256*384;i++){int t=i<256*192;int c=t?fbTop[i]:fbBot[i-256*192];int p=palNow[c];int q[3]={p&31,p>>5&31,p>>10&31};int k=palNow[tintColor];int b[3]={k&31,k>>5&31,k>>10&31};
@@ -191,4 +195,12 @@ int main(void){
    printf("tu di: %d lan, ket %d\n",tries,miss);assert(!miss);}
   /* phá phách: bấm ngẫu nhiên lâu */
   newgame();mode=PLAY;u32 k=0;for(int i=0;i<60000;i++){if(!rn(6))k=rnd()&0x1FFF&rnd()&~K_START;game_frame(k,rn(256),rn(192));assert(px>0&&py>0&&px<MAPW*16&&py<MAPH*16&&S.energy>=0&&S.energy<=emax()&&S.money>=0);if(solidAt(px,py)&&tileCh(px>>4,py>>4)!='T'){printf("ket tuong %d %d\n",px,py);return 1;}}
+  {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
+   hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);
+   int d=S.day,m=S.money,hl=S.hlv,x0=S.xp[0],g=S.girl;game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("88_tieu_de_luu");
+   P(K_A);assert(mode==PLAY&&S.day==d&&S.money==m&&S.hlv==hl&&S.xp[0]==x0&&S.girl==g);
+   game_init(99);P(K_DOWN);P(K_A);assert(mode==TITLE&&askNew);F(0,2);shot("89_hoi_choi_moi");P(K_UP);assert(!askNew);P(K_DOWN);P(K_A);P(K_A);assert(mode==NEWC);
+   assert(textw("Bấm lần nữa: chơi mới, xóa bài cũ")<240&&textw("Tạm dừng · đã lưu vào thẻ nhớ")<240);
+   hostSav[3]=hostSav[3]=='A'?'B':'A';game_init(99);P(K_A);assert(mode==TITLE&&!hasSave);
+   hostSavN=0;game_init(99);assert(!hasSave);hostSaveOn=0;puts("luu the ok");}
   printf("ngau nhien ok, ngay %d\n",S.day);return 0;}

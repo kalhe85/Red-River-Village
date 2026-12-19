@@ -11,12 +11,13 @@ Kho GitHub này là nơi lưu trữ và cập nhật chính. Xem `README.md` (c�
 - `python3 tests/emu.py`: chạy ROM trên DeSmuME (`pip install py-desmume`), ảnh ở `build/emu.png`.
 - Bot đo độ dài cốt truyện (sau `test.sh`): `gcc -O2 -w -Ibuild -Isrc -Itests tests/pace.c tests/data.s -o build/pace && ./build/pace`
 
-Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow numpy`.
+Nếu thiếu công cụ: `gcc llvm`, `fonts-dejavu`, python `pillow numpy`, và BlocksDS ở `/opt/wonderful` (cách cài trong README; cần mạng tới `wonderful.asie.pl` và `blocksds.skylyrac.net`).
 
 ## Kiến trúc
 
 - `src/game.c` là lõi, không đụng phần cứng. Vẽ vào hai khung 256x192, 8 bit màu, 30 khung/giây.
-- `src/nds9.c` (hình, phím) và `src/nds7.c` (cảm ứng, nhạc) tự viết, không dùng libnds. Nhạc chỉ phát sóng vuông theo nốt, chưa phát được WAV.
+- `src/ds9.c` (hình, phím, cảm ứng, lưu thẻ) và `src/ds7.c` (nhạc) dùng libnds của BlocksDS. Nhạc chỉ phát sóng vuông theo nốt, chưa phát được WAV.
+- Lưu game: tệp `lang-ven-de.sav` cạnh tệp `.nds`, nội dung chính là mã lưu; tự lưu mỗi sáng (`autosave`), màn tiêu đề có "Chơi tiếp".
 - `tools/art.py` vẽ mọi hình bằng mã và sinh `build/gfx.h`, `build/gfx.bin`. Bảng màu chung tối đa 255 màu; màu cỏ và lá đổi theo mùa.
 - Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 6 khu hiện có khoảng 1.850 ô khác nhau (460 KB); mỗi khu mới thêm khoảng 300-400 ô.
 - RAM máy DS thường là 4 MB; game đang dùng khoảng 1 MB.
@@ -25,8 +26,7 @@ Nếu thiếu công cụ: `clang lld llvm gcc`, `fonts-dejavu`, python `pillow n
 ## Tình trạng 0.1.0
 
 - Chạy ổn trên giả lập. Chưa thử trên DSi thật.
-- Chưa xử lý chế độ cảm ứng riêng của DSi, nên cảm ứng có thể không nhận. Phím chơi được hết.
-- Chưa lưu vào thẻ SD (mã lưu đã dài tới khoảng 200 ký tự, cần lưu thẻ). Bộ khởi động tự viết có thể không hợp với cách trình nạp trên DSi truy cập thẻ SD; hướng dự kiến là chuyển sang BlocksDS, cần chủ dự án đồng ý cho tải.
+- Đã chuyển sang BlocksDS: chạy chế độ DSi (CPU nhanh gấp đôi), cảm ứng DSi và thẻ SD do libnds lo. Lưu thẻ chưa thử được trên giả lập (DeSmuME không có thẻ), chưa thử trên máy thật.
 
 ## Việc cho 0.2
 
@@ -47,7 +47,7 @@ Chủ dự án đã chốt (2026-12-19):
 6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
 7. Gà vịt lợn: xong (chuồng, con giống, cho ăn, trứng, bán lợn). Tạo nhân vật bạn gái/bạn trai, thú cưng chó/mèo, đặt tên có dấu: xong.
 8. Kỹ năng và nhà: xong. 4 kỹ năng x 5 cấp (`skNeed`, `skPerk`, `gainxp`), nhà 4 cấp (`hlv`, `hMoney`, `houseTalk` ở bác Thiết, thợ làm 3 ngày `hb`). Sổ tay có mục Kỹ năng.
-9. Chủ dự án đã duyệt chuyển sang BlocksDS để lưu vào thẻ SD (2026-12-19). Cần mở mạng tới `wonderful.asie.pl` (chỗ tải bộ công cụ). Sau đó: thêm cây và cá, phố huyện.
+9. Chuyển sang BlocksDS và lưu thẻ SD: xong (chủ dự án duyệt 2026-12-19). Tiếp theo: thêm cây và cá, phố huyện.
 
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 

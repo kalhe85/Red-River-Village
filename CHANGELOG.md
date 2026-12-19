@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+- Lưu vào thẻ nhớ: mỗi sáng (sau khi ngủ) game tự lưu vào tệp `lang-ven-de.sav` cạnh file `.nds`. Màn tiêu đề có thêm "Chơi tiếp" khi có bài lưu. Chọn "Chơi mới" khi đã có bài lưu thì game hỏi lại một lần. "Lấy mã lưu" trong menu tạm dừng cũng lưu luôn vào thẻ. Tệp lưu chính là mã lưu, nên mã lưu ký tự vẫn dùng được như cũ, kể cả mã cũ
+- Chuyển phần máy DS sang BlocksDS (libnds) thay cho phần tự viết: game chạy ở chế độ DSi trên máy DSi (CPU nhanh gấp đôi), cảm ứng chế độ DSi và thẻ SD do thư viện lo. Nhạc và tiếng động giữ nguyên. Trên giả lập khung nặng nhất còn 28 ms (trước 32,5 ms). Bỏ `src/nds9.c`, `src/nds7.c`, `src/crt*.s`, `src/ld*.ld`, `src/rt.c`, `tools/mknds.py`; thêm `src/ds9.c`, `src/ds7.c`, `tools/icon.py`
+- Biểu tượng game trên menu máy DS là bạn gái áo hồng. Lá thư của bà chia hai trang để tên dài vẫn vừa khung
 - Kỹ năng: 4 kỹ năng (Trồng trọt, Câu cá, Chăn nuôi, Nấu ăn), mỗi kỹ năng 5 cấp. Làm việc nào thì kỹ năng đó lên dần; lên cấp thì báo kèm cái lợi mới:
   - Trồng trọt: gáo chứa 18 nước, cuốc bớt sức, có lúc thu hoạch gấp đôi, tưới không tốn sức
   - Câu cá: cá cắn câu nhanh hơn, thanh câu rộng hơn, mỗi ngày câu thêm được 1-2 con

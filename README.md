@@ -12,6 +12,7 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 
 - **Giả lập:** mở file bằng melonDS hoặc DeSmuME.
 - **Máy thật:** cần flashcart, hoặc DSi đã cài homebrew (TWiLight Menu++). Chưa thử trên máy thật.
+- **Lưu game:** mỗi sáng game tự lưu vào tệp `lang-ven-de.sav` nằm cạnh file `.nds` trên thẻ nhớ; lần sau chọn "Chơi tiếp" ở màn tiêu đề. Máy hay giả lập không có thẻ nhớ thì dùng mã lưu (START, "Lấy mã lưu").
 
 | Phím | Tác dụng |
 |---|---|
@@ -37,14 +38,17 @@ Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ng
 
 ## Hạn chế hiện tại
 
-- Lưu game bằng mã ký tự, chưa lưu được vào thẻ SD.
-- Cảm ứng có thể không nhận trên DSi nếu máy ở chế độ cảm ứng riêng của DSi. Khi đó vẫn chơi được hết bằng phím.
+- Lưu vào thẻ nhớ chưa thử trên máy thật (giả lập DeSmuME không có thẻ nhớ). Nếu không lưu được, mã lưu ký tự vẫn dùng được như cũ.
 
 ## Build
 
 Trên Ubuntu:
 
-    sudo apt install clang lld llvm gcc python3-pil python3-numpy fonts-dejavu
+    sudo apt install gcc llvm python3-pil python3-numpy fonts-dejavu
+    # bộ công cụ BlocksDS (cài một lần, vào /opt/wonderful)
+    sudo mkdir -p /opt/wonderful && curl -L https://wonderful.asie.pl/bootstrap/wf-bootstrap-x86_64.tar.gz | sudo tar xz -C /opt/wonderful
+    export PATH=/opt/wonderful/bin:$PATH
+    wf-pacman -Syu && wf-pacman -S wf-tools && wf-config repo enable blocksds && wf-pacman -Syu && wf-pacman -S blocksds-toolchain
     sh build.sh     # ra release/lang-ven-de.nds
     sh test.sh      # tự chơi thử trên PC, ảnh nằm ở build/shots
 
@@ -55,10 +59,10 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
 - `src/food.h`: đồ bếp, 27 món ăn, món cúng ngày lễ, món dân làng thích
-- `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
+- `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)
 - `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
 - `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`
-- `tools/mknds.py`: đóng gói file `.nds`
+- `tools/icon.py`: biểu tượng game trên menu máy DS
 - `tests/`: kịch bản tự chơi thử; `tests/pace.c` là bot chơi hết cốt truyện để đo độ dài game
 
 ## Cập nhật phiên bản
@@ -70,8 +74,9 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 ## Giấy phép
 
 - **Mã nguồn** (`src/`, `tools/`, `tests/` và các script): [MIT](LICENSE).
-- **Nội dung sáng tạo**: [CC BY-NC-SA 4.0](LICENSE-ASSETS). Gồm hình ảnh trong game và trong `docs/`, kể cả hình do `tools/art.py` vẽ ra; giai điệu trong `src/nds7.c`; cốt truyện và lời thoại trong `src/game.c`.
+- **Nội dung sáng tạo**: [CC BY-NC-SA 4.0](LICENSE-ASSETS). Gồm hình ảnh trong game và trong `docs/`, kể cả hình do `tools/art.py` vẽ ra; giai điệu trong `src/ds7.c`; cốt truyện và lời thoại trong `src/game.c`.
 - **File `.nds`** chứa cả hai phần trên: được chia sẻ phi thương mại, có ghi nguồn `kalhe85`.
+- **Thư viện BlocksDS** (libnds, picolibc) được dựng kèm trong file `.nds`, theo giấy phép zlib, MPL-2.0 và BSD của BlocksDS (xem `/opt/wonderful/thirdparty/blocksds/core/licenses`).
 - **Phông chữ** lấy từ DejaVu Sans và DejaVu Serif, theo giấy phép riêng của DejaVu Fonts.
 
 *Code is MIT. Art, music, story and dialogue are CC BY-NC-SA 4.0. DejaVu font glyphs keep their own license.*
