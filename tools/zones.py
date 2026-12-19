@@ -13,9 +13,9 @@ PN1=pnoise(32);PN2=pnoise(8);PN3=prng.rand(PER,PER);PNX=pnoise(8);PNY=pnoise(8);
 TUFT=[(prng.randint(2,PER-3),prng.randint(3,PER-2),['G0','G0','G4'][prng.randint(3)]) for _ in range(70)]
 FLOW=[(prng.randint(2,PER-3),prng.randint(3,PER-3),['Z0','Z1','P3'][prng.randint(3)]) for _ in range(7)]
 def per(a,H,W): return np.tile(a,(H//PER+1,W//PER+1))[:H,:W]
-BASE={'G':'g','R':'g','I':'g','D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
-SOLIDCH='~wq#DWcBVZSACJHXYLMGRI'
-ZONES=[];SPOTS={}
+BASE={'K':'g','E':'v','U':'b','O':'b','G':'g','R':'g','I':'g','D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
+SOLIDCH='~wq#DWcBVZSACJHXYLMGRIKEUO'
+ZONES=[];SPOTS={};NODES=[]   # NODES: chỗ khai thác (khu, x, y, loại): 0 bụi tre, 1 khóm sen, 2 chè dại, 3 chỗ trồng chè nhà mình, 4-9 cây thuốc
 class Zone:
     def __init__(s,key,name,w,h,fill='g'):
         s.key,s.name,s.w,s.h=key,name,w,h; s.T=[[fill]*w for _ in range(h)]; s.obj=[]; s.solid=[]; s.warps=[]; s.deco=[]; s.id=len(ZONES); ZONES.append(s)
@@ -29,6 +29,10 @@ class Zone:
     def tree(s,sp,tx,ty): s.ot(sp,tx,ty,(tx,ty,tx,ty))
     def warp(s,x0,y0,x1,y1,to,tx,ty,d): s.warps.append((x0,y0,x1,y1,to,tx,ty,d))
     def spot(s,n,x,y): SPOTS[n]=(s.id,x,y)
+    def node(s,k,x,y):
+        NODES.append((s.id,x,y,k))
+        if k==0: s.T[y][x]='K'
+        if k in(2,3): s.T[y][x]='E'
     def bamboo_edge(s,gaps=()):
         """lũy tre quanh khu; gaps: các ô chừa lối đi (x,y)"""
         W,H=s.w,s.h
@@ -293,7 +297,7 @@ F.o('WELL',184,152,(11,8,11,9)); F.o('JAR',40,152,(2,9,2,9)); F.o('STRAW',232,15
 for x in range(3,9):
     if x!=5: F.ot('FENCE',x,12); F.solid.append((x,12,x,12))
 for y in range(12,17): F.ot('FENCE',2,y); F.solid.append((2,y,2,y))
-for x,y in((34,146),(26,180),(196,96),(214,104),(360,200),(380,212)): F.o('BANANA',x,y,((x)//16,(y-4)//16,(x)//16,(y-4)//16))
+for x,y in((34,146),(26,180),(284,118),(360,200),(380,212)): F.o('BANANA',x,y,((x)//16,(y-4)//16,(x)//16,(y-4)//16))
 for x,y in((158,92),(170,128),(520,150),(600,130),(560,104)): F.o('CAU',x,y,((x)//16,(y-4)//16,(x)//16,(y-4)//16))
 F.o('BANYAN',540,90,(32,4,35,5))
 F.top_bamboo(1,gaps=[(18,21)])
@@ -310,6 +314,10 @@ def pen(x0,y0,x1,y1,gate):
 pen(22,3,29,8,(25,8)); F.rect('X',23,4,24,5); F.rect('M',28,7,28,7); F.rect('p',25,9,25,10)
 pen(12,20,18,25,(15,20)); F.rect('Y',13,21,14,22); F.rect('w',16,22,17,24); F.rect('M',13,24,13,24)
 pen(31,13,37,19,(34,13)); F.rect('L',32,14,33,15); F.rect('M',36,18,36,18); F.rect('p',34,12,34,12)
+for x,y in((11,4),(14,4),(17,4)): F.node(0,x,y)          # bụi tre chặt được
+for y in(14,16):
+    for x in(24,26,28): F.node(3,x,y)                    # vườn chè: mua cây chè giống về trồng
+F.rect('U',8,10,8,10); F.rect('O',3,10,3,10); F.spot('RUOU',8*16+8,10*16+14); F.spot('TRA',3*16+8,10*16+14)              # vò rượu, chum ướp trà sen
 F.warp(39,11,39,11,'VILLAGE',2,21,3); F.warp(19,0,20,0,'DIKE',12,20,1)
 F.warp(5,8,6,8,'INSIDE',7,10,1); F.spot('DOG',136,164); F.spot('HEN',230,172); F.spot('HEN2',60,168)
 # Xóm làng
@@ -364,6 +372,7 @@ for x0 in(3,15,40):
 D.rect('p',27,11,28,37); D.rect('w',31,13,38,31); D.rect('k',29,21,30,21)
 for x in range(31,39,2):
     for y in range(13,32,3): D.deco.append(('lotus',x*16+8+(y%2)*6,y*16+8))
+for x,y in((31,15),(31,19),(31,25),(38,14),(38,20),(38,28)): D.node(1,x,y)   # khóm sen hái được
 D.o('GAO',22*16+8,6*16+12,(22,6,22,6)); D.o('MIEU',33*16+8,6*16+12,(33,6,33,6)); D.o('STRAW',8*16,7*16+8,(7,6,8,7))
 D.top_bamboo(1,gaps=[(26,29)])
 D.bamboo_edge(gaps=[(27,0,28,0),(55,10,55,10)])
@@ -406,7 +415,7 @@ T.warp(0,14,0,16,'DIKE',57,12,2)
 T.spot('HANG',24*16+8,25*16+12); T.spot('SAT',11*16+8,14*16+12)
 # Nghĩa trang làng: ngoài cánh đồng, lũy tre, cây hoa đại, mộ bà, am thờ chúng sinh
 N=Zone('NGHIA','Nghĩa trang làng',36,26)
-N.rect('p',0,13,34,13); N.rect('p',17,4,18,22); N.rect('p',6,7,30,7); N.rect('p',6,19,30,19)
+N.rect('p',0,13,35,13); N.rect('p',17,4,18,22); N.rect('p',6,7,30,7); N.rect('p',6,19,30,19)
 N.o('MIEU',4*16+8,11*16+12,(4,11,4,11)); N.rect('I',4,11,4,11)            # am thờ ở lối vào
 N.o('GRAVEBA',22*16+8,10*16+14,(21,10,23,10)); N.rect('G',21,10,23,10)    # mộ bà
 graves=[(9,5),(12,5),(24,5),(27,5),(30,5),(9,10),(12,10),(27,10),(30,10),(9,16),(12,16),(22,16),(25,16),(28,16),(31,16),(9,22),(13,22),(23,22),(27,22)]
@@ -414,10 +423,29 @@ for i,(x,y) in enumerate(graves):
     N.o('GRAVE%d'%((x*3+y)%2),x*16+8,y*16+14,(x,y,x,y)); N.rect('R',x,y,x,y)
 for x,y in((15,9),(20,16),(33,12),(7,16),(15,21),(32,21)): N.o('HOADAI',x*16+8,y*16+12,(x,y,x,y))
 N.top_bamboo(1)
-N.bamboo_edge(gaps=[(0,13,0,13)])
+N.bamboo_edge(gaps=[(0,13,0,13),(35,13,35,13)])
 N.rect('#',0,0,35,0)
-N.warp(0,13,0,13,'FIELD',53,10,2)
+N.warp(0,13,0,13,'FIELD',53,10,2); N.warp(35,13,35,13,'NUI',2,15,3)   # lối lên đồi núi
 N.spot('GRAVEBA',22*16+8,11*16+12); N.spot('AM',4*16+8,12*16+12)
+# Đồi núi: núi đá vôi phía bắc, suối, nhà ông lang, đồi chè, rừng tre, cây thuốc nam
+U=Zone('NUI','Đồi núi',44,30)
+U.rect('#',0,0,43,5)
+for i,x in enumerate(range(2,44,7)): U.o('NUI%d'%(i%2),x*16+8,(5 if i%2 else 6)*16+14)
+U.rect('p',0,15,25,15); U.rect('p',12,10,12,14); U.rect('p',25,8,25,26); U.rect('p',26,17,42,17); U.rect('p',26,10,42,10)
+U.rect('w',6,6,7,29); U.rect('k',6,15,7,15)                                   # suối nhỏ, cầu gỗ
+U.o('HUT',12*16+8,8*16+14,(9,6,14,8)); U.ot('JAR',15,8,(15,8,15,8))           # nhà ông lang
+for y in(8,12):
+    for x in range(27,43):
+        if (x,y) not in((30,8),(34,8),(38,8),(30,12),(34,12),(38,12)) and x%2==1: U.ot('CHE1',x,y,(x,y,x,y))
+for x,y in((30,8),(34,8),(38,8),(30,12),(34,12),(38,12)): U.node(2,x,y)          # chè dại hái được
+for x,y in((28,20),(31,22),(34,20),(37,22),(40,20),(29,25),(35,25),(41,25)): U.node(0,x,y)   # rừng tre
+for x,y in((27,27),(33,27),(39,27),(43,22)): U.o('BAMBOO%d'%(x%2),x*16+8,y*16+14); U.T[y][min(43,x)]='#'
+for x,y,k in((3,9,4),(10,12,5),(15,13,6),(4,20,7),(9,22,8),(14,18,9),(18,12,4),(20,20,5),(3,25,6),(16,25,7),(21,9,8),(22,24,9)): U.node(k,x,y)  # cây thuốc
+for x,y in((2,12),(17,7),(20,17),(11,26),(23,12),(4,17)): U.o('ROCK',x*16+8,y*16+14,(x,y,x,y))
+for x,y in((9,18),(18,22),(14,27)): U.tree('CAU',x,y)
+U.bamboo_edge(gaps=[(0,15,0,15)])
+U.warp(0,15,0,15,'NGHIA',34,13,2)
+U.spot('LANG',12*16+8,9*16+12)
 # Trong nhà: nhà ba gian. Gian trái là bếp, gian giữa thờ tổ tiên, gian phải có giường
 Q=Zone('INSIDE','Trong nhà',16,12,'f')
 Q.rect('V',0,0,15,2); Q.rect('V',0,0,0,11); Q.rect('V',15,0,15,11); Q.rect('V',0,11,15,11); Q.rect('f',7,11,8,11)
@@ -446,8 +474,8 @@ for z in ZONES:
     z.M=M; z.idx=idx; z.sol=sol
 print('o 16x16 khac nhau:',len(TILEB),'=',len(TILEB)*256//1024,'KB')
 # bản đồ nhỏ cho màn dưới
-COL={'G':'L3','R':'L1','I':'R2','X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
-BIG={'SHOPH0':'R3','SHOPH1':'R3','SHOPH2':'R3','MARKET':'R2','HOUSE':'R3','HOUSE0':'S2','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
+COL={'K':'F1','E':'F2','U':'K1','O':'R1','G':'L3','R':'L1','I':'R2','X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}
+BIG={'NUI0':'A2','NUI1':'A2','SHOPH0':'R3','SHOPH1':'R3','SHOPH2':'R3','MARKET':'R2','HOUSE':'R3','HOUSE0':'S2','DINH':'R3','TEMPLE':'R3','HUT':'S2','SHOP':'S2','TAMQUAN':'R2','GATE':'R2','MIEU':'R2','BELL':'R2'}
 for z in ZONES:
     s=max(1,min(120//z.w,90//z.h)); a=np.zeros((z.h*s,z.w*s),np.uint8)
     for y in range(z.h):

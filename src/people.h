@@ -1,7 +1,7 @@
 /* Dân làng: lời chào, câu chuyện theo độ thân thiết, quà thích và không thích.
    Mỗi người có 5 tim. Lên một tim thì kể một chuyện về phong tục làng quê Bắc Bộ, chuyện đã nghe ghi vào sổ tay.
    Lời viết cho trẻ khoảng 9 tuổi: câu ngắn, giải thích rõ. Dấu | là sang trang. % là chỗ ghi tên món quà. */
-enum{N_CHIEF,N_BACA,N_LUA,N_CUDO,N_TI,N_SU,N_BAY,N_MAN,N_THIET,N_MIT,NPPL,N_BUFF=NPPL,N_HEN,N_HEN2,N_DOG,N_HANG,N_SAT,NNPC};  /* N_HANG, N_SAT: cô hàng chợ huyện, chú bán đồ nghề */
+enum{N_CHIEF,N_BACA,N_LUA,N_CUDO,N_TI,N_SU,N_BAY,N_MAN,N_THIET,N_MIT,NPPL,N_BUFF=NPPL,N_HEN,N_HEN2,N_DOG,N_HANG,N_SAT,N_LANG,NNPC};  /* N_HANG, N_SAT: cô hàng chợ huyện, chú bán đồ nghề */
 enum{HEART=15};   /* điểm thân thiết cho mỗi tim: trò chuyện +1 mỗi ngày, quà thích nhất +8, quà thích +4, quà khác +2, ngày lễ gấp đôi */
 enum{R_NONE,R_MONEY,R_SEED,R_ITEM,R_PERK};   /* quà khi kể xong chuyện; R_PERK: được lợi lâu dài, xem pperk() */
 typedef struct{const char*title,*text;u8 rk,ra;u16 rn;}Story;

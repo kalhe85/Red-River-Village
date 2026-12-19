@@ -20,7 +20,7 @@ Nếu thiếu công cụ: `gcc llvm`, `fonts-dejavu`, python `pillow numpy`, và
 - Lưu game: tệp `lang-ven-de.sav` cạnh tệp `.nds`, nội dung chính là mã lưu; tự lưu mỗi sáng (`autosave`), màn tiêu đề có "Chơi tiếp".
 - Màn trên: `game.c` tự nhuộm bảng màu `palTop` theo giờ, mưa, trăng (`tintColor`, `tintAmt`); 4 màu `Q` (đèn, trăng, đom đóm) không bị nhuộm nên sáng trong đêm. Thời tiết `wx` tính từ `rain`, tháng và ngày (không lưu); trăng `moonLv()` theo ngày âm.
 - `tools/art.py` vẽ mọi hình bằng mã và sinh `build/gfx.h`, `build/gfx.bin`. Bảng màu chung tối đa 255 màu; màu cỏ và lá đổi theo mùa.
-- Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 8 khu hiện có khoảng 2.070 ô khác nhau (516 KB); mỗi khu mới thêm khoảng 100-400 ô.
+- Bản đồ chia khu (`tools/zones.py`): mỗi khu là lưới ô 16x16, ô trùng nhau chỉ lưu một lần. 9 khu hiện có khoảng 2.140 ô khác nhau (536 KB); mỗi khu mới thêm khoảng 100-400 ô.
 - RAM máy DS thường là 4 MB; game đang dùng khoảng 1 MB.
 - Đổi dữ liệu trong `mkcode`/`loadcode` sẽ làm mã lưu cũ hết dùng được: phải giữ tương thích hoặc ghi rõ trong CHANGELOG.
 
@@ -43,14 +43,16 @@ Chủ dự án đã chốt (2026-12-19):
 - Người chơi chính là con gái chủ dự án, 9 tuổi: câu ngắn, dễ hiểu, giải thích phong tục làng quê đồng bằng Bắc Bộ.
 - Nấu ăn cần nhiều món đặc trưng Việt Nam, ví dụ: bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè, cốm, rượu nếp, giò lụa, thịt đông, dưa hành, nem rán, canh cua rau đay, rau muống luộc, cà pháo muối, cá kho, bún riêu, bánh cuốn, canh chua, đậu phụ rán.
 - Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá, và game đáng chơi so với Stardew Valley mà con đã chơi. Mục tiêu đã chốt: 6-8 khu khám phá; khoảng 20 loại cây, 10-15 loại cá; 10 dân làng có chuyện thân thiết; nuôi gà vịt lợn; khoảng 25 món ăn Việt.
-4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 8 khu (trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng, phố huyện, nghĩa trang làng).
+4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 9 khu (trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng, phố huyện, nghĩa trang làng, đồi núi).
 5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. 
-6. Nấu ăn: xong. 27 món trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
+6. Nấu ăn: xong. 29 món (27 món đầu, thêm canh măng và chè hạt sen ở mục 12) trong `src/food.h` (5 biết sẵn, 22 do dân làng dạy theo tim), 14 loại đồ bếp bán ở quán bà Cả và chợ phiên, cúng ngày lễ ở bàn thờ (`festDish`). Bếp, giường, bàn thờ ở khu trong nhà. 
 7. Gà vịt lợn: xong (chuồng, con giống, cho ăn, trứng, bán lợn). Tạo nhân vật bạn gái/bạn trai, thú cưng chó/mèo, đặt tên có dấu: xong.
 8. Kỹ năng và nhà: xong. 4 kỹ năng x 5 cấp (`skNeed`, `skPerk`, `gainxp`), nhà 4 cấp (`hlv`, `hMoney`, `houseTalk` ở bác Thiết, thợ làm 3 ngày `hb`). Sổ tay có mục Kỹ năng.
 9. Chuyển sang BlocksDS và lưu thẻ SD: xong (chủ dự án duyệt 2026-12-19).
 10. Cây và cá: xong. 20 cây trong bảng `crop` (13 cây mới từ `NC0`), 12 cá trong `fishd` (8 cá mới từ `NF0`), chỗ câu theo khu (`fishSpot`), sổ tay mục Cá. Mã lưu: hàng mới ghi ở cuối mã, ô ruộng trồng cây mới dùng mã 127 rồi thêm 4 bit loại cây. 
 11. Phố huyện, nghĩa trang, nhạc, thời tiết (chủ dự án yêu cầu 2026-12-19): xong. Phố huyện có cô Hằng (`N_HANG`, `shopMkt` 2: chợ ngày nào cũng họp) và chú Hải (`N_SAT`, `shopMkt` 3: đồ nghề `tlv`, 2 cấp mỗi thứ). Nghĩa trang (`src/spirit.h`): mộ bà ô `G` (`graveAct`), mộ làng ô `R`, am thờ ô `I`; 12 kỷ niệm về bà (`bamem`, mở vào mồng một và ngày rằm); việc làng tảo mộ `VG_GRAVE`. Mã lưu thêm `bamem` (13 bit) và `tlv` ở cuối. Giai điệu là tự sáng tác theo phong cách "Bèo dạt mây trôi", không phải bản gốc; nếu chủ dự án gửi bản ký âm thì thay mảng `melDay` trong `src/music.h`.
+
+12. Tre, sen, chè, thuốc nam, rượu, khu Đồi núi (chủ dự án yêu cầu 2026-12-19, học cách chặt cây mọc lại của game nông trại): xong. `src/nature.h`; chỗ khai thác là bảng `nodes` do `tools/zones.py` sinh (`Zone.node`, loại `K_TRE`, `K_SEN`, `K_CHE`, `K_CHENHA`, `K_H0`+). Đồ mới nằm cuối mảng đồ bếp `pan` (từ `NPAN1`, icon `panIcon`) vì mặt nạ thích/ghét quà theo `NI` chỉ có 32 bit. Liềm, rìu là bit trong `S.gear`, không vào thanh dụng cụ. `natureMorning` chạy trong `nextday` (không trong `morning`, vì nạp mã cũng gọi `morning`). Ông lang `N_LANG` (`shopMkt` 5), lò rèn `shopMkt` 4. Nhà cần thêm tre `hTre`.
 
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 

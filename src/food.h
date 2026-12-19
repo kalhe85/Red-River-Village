@@ -1,14 +1,17 @@
 /* Nấu ăn: đồ bếp mua ở quán bà Cả và chợ phiên, 27 món Việt, món cúng ngày lễ.
    Món dễ thì biết sẵn; món khác do dân làng dạy khi thân thêm tim. Lời kể viết cho trẻ khoảng 9 tuổi, dấu | là sang trang. */
-enum{P_NEP,P_BOT,P_DUONG,P_VUNG,P_MAM,P_HANH,P_LADONG,P_GAC,P_THIT,P_TRUNG,P_DAUPHU,P_CUA,P_BUN,P_RAUDAY,NPAN0,P_TRUNGVIT=NPAN0,P_CAM,NPAN};
-/* at: 0 bán ở quán bà Cả, 1 bán ở chợ phiên, 2 không bán (trứng vịt nhà nuôi) */
+enum{P_NEP,P_BOT,P_DUONG,P_VUNG,P_MAM,P_HANH,P_LADONG,P_GAC,P_THIT,P_TRUNG,P_DAUPHU,P_CUA,P_BUN,P_RAUDAY,NPAN0,P_TRUNGVIT=NPAN0,P_CAM,NPAN1,
+     P_TRE=NPAN1,P_CUI,P_MANG,P_SEN,P_HATSEN,P_CHE,P_TRASEN,P_RUOU,P_CO,P_CHEGIONG,P_NGAICUU,P_TIATO,P_KINHGIOI,P_GUNG,P_NGHE,P_KIMNGAN,NPAN};  /* từ NPAN1: đồ tự kiếm, tự làm (0.2) */
+/* at: 0 bán ở quán bà Cả, 1 bán ở chợ phiên, 2 không bán (trứng vịt nhà nuôi), 3 tự kiếm, 5 ông lang và cô Hằng bán */
 static const struct{const char*n;u8 cost,at;}pan[NPAN]={
  {"Gạo nếp",6,0},{"Bột gạo",4,0},{"Đường",4,0},{"Vừng",3,0},{"Mắm muối",2,0},{"Hành",2,0},{"Lá dong",2,0},
  {"Quả gấc",10,1},{"Thịt lợn",15,1},{"Trứng gà",8,1},{"Đậu phụ",4,1},{"Cua đồng",8,1},{"Bún",4,1},{"Rau đay",3,1},
- {"Trứng vịt",0,2},{"Cám gạo",2,0}};
+ {"Trứng vịt",0,2},{"Cám gạo",2,0},
+ {"Cây tre",0,3},{"Củi",0,3},{"Măng",0,3},{"Bông sen",0,3},{"Hạt sen",0,3},{"Búp chè",0,3},{"Trà sen",0,3},{"Rượu gạo",0,3},{"Cỏ",0,3},{"Cây chè giống",40,5},
+ {"Ngải cứu",0,3},{"Tía tô",0,3},{"Kinh giới",0,3},{"Gừng",0,3},{"Nghệ",0,3},{"Kim ngân",0,3}};
 #define PI(p) (NI+(p))   /* nguyên liệu: 0..NI-1 là nông sản, cá trong túi; từ NI trở đi là đồ bếp */
 enum{D_COM,D_RAU,D_KHOAI,D_NGO,D_CAMUOI,D_SUHAO,D_DAUPHU,D_CARO,D_CAKHO,D_CANHCHUA,D_CANHCUA,D_BUNRIEU,D_BANHCUON,D_NEM,
-     D_GIO,D_THITDONG,D_DUAHANH,D_CHUNG,D_GIAY,D_TROI,D_CHAY,D_TRO,D_XOIGAC,D_XOIDO,D_CHE,D_COM2,D_RUOU,ND};
+     D_GIO,D_THITDONG,D_DUAHANH,D_CHUNG,D_GIAY,D_TROI,D_CHAY,D_TRO,D_XOIGAC,D_XOIDO,D_CHE,D_COM2,D_RUOU,ND0,D_CANHMANG=ND0,D_CHESEN,ND};
 typedef struct{const char*n;u8 ing[4][2];s8 who;u8 heart,eat;const char*desc;}Dish;
 static const Dish dish[ND]={
  {"Cơm trắng",{{RICE,1}},-1,0,25,"Thóc xay ra gạo, vo sạch rồi nấu thành cơm. Bữa cơm nhà nào cũng có nồi cơm trắng thơm.|Ăn cơm nhớ mời ông bà, bố mẹ trước: “Cháu mời ông bà xơi cơm ạ!”"},
@@ -38,6 +41,8 @@ static const Dish dish[ND]={
  {"Chè đỗ",{{DO,1},{PI(P_DUONG),1}},N_BACA,1,30,"Đỗ nấu nhừ với đường, có khi thêm chút gạo nếp. Mùa hè ăn mát, mùa đông ăn nóng.|Ngày rằm, nhà nhà nấu chè, xôi để cúng."},
  {"Cốm",{{RICE,2}},N_MAN,4,30,"Lúa nếp còn non được rang, giã, sàng cho ra hạt cốm xanh dẹt, gói trong lá sen.|Cốm có vào mùa thu. Người Hà Nội xưa coi cốm là quà của mùa thu."},
  {"Rượu nếp",{{PI(P_NEP),2}},N_THIET,3,35,"Gạo nếp cái hoa vàng đồ chín, rắc men, ủ vài ngày thành rượu nếp ngọt thơm.|Sáng Tết Đoan Ngọ, cả nhà ăn rượu nếp để “giết sâu bọ” trong bụng."},
+ {"Canh măng",{{PI(P_MANG),1},{PI(P_MAM),1}},-1,0,30,"Măng tre đào lúc còn non, luộc kỹ cho hết đắng rồi nấu canh với chút mắm muối.|Măng phải luộc kỹ mới ăn được. Măng không đào thì lớn thành cây tre, nên đào vừa đủ thôi."},
+ {"Chè hạt sen",{{PI(P_HATSEN),2},{PI(P_DUONG),1}},N_SU,4,40,"Hạt sen bóc vỏ, bỏ tâm đắng, nấu với đường phèn thành chè thanh mát.|Sư cô bảo hạt sen giúp ngủ ngon. Chè sen còn hay dùng để cúng rằm."},
 };
 /* món cúng hợp với từng ngày lễ (theo thứ tự bảng fest) */
 #define DM(a) (1u<<(a))

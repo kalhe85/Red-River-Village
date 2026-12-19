@@ -1,6 +1,6 @@
 # Làng Ven Đê: Red River Village
 
-Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Tám khu để đi: trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng, phố huyện, nghĩa trang làng. Toàn bộ bằng tiếng Việt.
+Game nông trại làng quê Bắc Bộ cho Nintendo DS/DSi: ruộng lúa, ao cá, chợ phiên và mùa vụ theo âm lịch. Chín khu để đi: trong nhà, nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng, phố huyện, nghĩa trang làng, đồi núi. Toàn bộ bằng tiếng Việt.
 
 *A Vietnamese-language farming game for Nintendo DS/DSi, set in a Red River Delta village.*
 
@@ -41,11 +41,15 @@ Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa
 
 Bắt đầu chơi thì chọn làm bạn gái hay bạn trai, đặt tên, chọn nuôi chó hay mèo. Vườn nhà có chuồng gà, ao vịt, chuồng lợn cũ của bà: sửa lại, mua con giống ở chợ phiên, cho ăn mỗi ngày để nhặt trứng, nuôi lợn lớn.
 
-Trong nhà có bếp để nấu 27 món Việt (bánh chưng, bánh trôi, xôi gấc, bún riêu, canh cua rau đay...), giường để ngủ và bàn thờ để cúng ngày lễ. Dân làng thân thiết sẽ dạy thêm món; đồ bếp mua ở quán bà Cả và chợ phiên.
+Trong nhà có bếp để nấu 29 món Việt (bánh chưng, bánh trôi, xôi gấc, bún riêu, canh cua rau đay...), giường để ngủ và bàn thờ để cúng ngày lễ. Dân làng thân thiết sẽ dạy thêm món; đồ bếp mua ở quán bà Cả và chợ phiên.
 
 Làm việc gì thì kỹ năng đó lên cấp (trồng trọt, câu cá, chăn nuôi, nấu ăn; mỗi kỹ năng 5 cấp, mỗi cấp một cái lợi). Bắt đầu ở nhà tranh vách đất; dành tiền và thóc nhờ bác Thiết làm nhà ngói ba gian, nhà năm gian sân gạch, rồi nhà gỗ lim. Xem trong sổ tay, mục Kỹ năng.
 
 Men theo đê lên phố huyện: chợ huyện của cô Hằng họp cả ngày, ngày nào cũng mua bán đúng giá; hiệu đồ nghề của chú Hải bán cuốc thép, thùng tưới, cần trúc (mỗi thứ 2 cấp). Cuối cánh đồng là nghĩa trang làng có mộ bà: thắp hương mỗi ngày cho lại sức; ngày mồng một và ngày rằm thì nhớ lại một kỷ niệm với bà (12 kỷ niệm, ghi vào sổ tay mục Chuyện). Tiết Thanh minh có việc tảo mộ.
+
+Tre và sen: bác Thiết bán rìu và liềm. Bụi tre già bổ rìu ba nhát thì đổ, được tre và củi; gốc tre vài hôm sau nhú măng, măng để lâu thành tre non rồi bụi tre già (mùa đông chậm, đêm mưa nhanh). Đào măng thì nấu canh măng. Nhà mới cần tre làm kèo (6, 12, 20 cây). Đầm sen ở cánh đồng nở hoa tháng Tư đến tháng Sáu, tháng Bảy, tháng Tám có gương sen lấy hạt; mùa đông sen ngủ. Liềm để phát cỏ dại mọc trên đất trống (cỏ cho lợn ăn) và gặt lúa một lượt 3 ô.
+
+Góc vườn nhà phía đông có chỗ trồng chè: mua cây chè giống ở ông lang hoặc cô Hằng về trồng, 7 ngày sau hái búp. Ngoài sân có vò rượu (3 thóc, 2 bó củi, ủ 2 ngày ra 2 chai rượu gạo để bán) và chum ướp trà sen (2 bông sen, 2 búp chè, qua một đêm). Cuối nghĩa trang có lối lên đồi núi: núi đá vôi, suối, rừng tre, đồi chè dại và nhà ông lang Phúc. Trên đồi hái 6 cây thuốc nam theo mùa (ngải cứu, tía tô, kinh giới, gừng, nghệ, kim ngân); lần đầu hái được nghe công dụng, ghi vào sổ tay mục Chuyện. Ông lang mua thuốc nam giá cao.
 
 Trời có nắng, mưa, mưa phùn mùa xuân, mưa giông mùa hạ, sương mù sáng mùa đông. Xuân có cánh hoa đào bay, thu có lá rơi, đêm hè có đom đóm. Trời tối dần theo giờ; đêm rằm trăng sáng, bóng trăng in trên mặt sông, mặt ao, phố huyện lên đèn.
 
@@ -75,7 +79,8 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
-- `src/food.h`: đồ bếp, 27 món ăn, món cúng ngày lễ, món dân làng thích
+- `src/food.h`: đồ bếp, 29 món ăn, món cúng ngày lễ, món dân làng thích
+- `src/nature.h`: tre, sen, chè, cây thuốc nam, cỏ dại, vò rượu, chum ướp trà
 - `src/spirit.h`: nghĩa trang làng, kỷ niệm về bà, đồ nghề ở phố huyện
 - `src/music.h`, `src/waves.h`: ba bài nhạc và tiếng động (dùng chung cho máy DS và `tools/nhac.c` nghe thử trên máy tính)
 - `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)
