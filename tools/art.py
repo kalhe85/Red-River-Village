@@ -287,6 +287,11 @@ person('BACA',hair='A1',cl=('P1','P0'),pt=('O0','O1'),kerchief='K1')
 person('LUA',hat=1,hair='O0',cl=('V1','V0'),pt=('A0','O0'))
 person('CUDO',hair='A5',cl=('L2','L0'),pt=('L1','L0'),kerchief='O0')
 person('TI',hair='O0',cl=('E2','E1'),pt=('U2','U1'))
+person('SU',hair='N2',kerchief='N2',cl=('C2','C1'),pt=('C1','C0'))          # sư cô: đầu cạo, áo nâu sồng
+person('BAY',hat=1,cl=('U1','U0'),pt=('A2','A1'),skin=('N1','N0'))         # ông lái đò
+person('MAN',hat=1,cl=('K3','K2'),pt=('A0','O0'))                          # chị Mận
+person('THIET',hair='O0',cl=('A1','A0'),pt=('C1','C0'),skin=('N1','N0'))   # bác thợ rèn
+person('MIT',hair='O0',kerchief='E2',cl=('Z1','Z2'),pt=('P1','P0'))        # bé Mít
 # trâu
 def buff(f):
     im=new(40,28);d=dr(im)
@@ -501,7 +506,7 @@ add('TITLE',im)
 import re
 src=open('src/game.c',encoding='utf8').read() if os.path.exists('src/game.c') else ''
 al="aăâeêioôơuưyAĂÂEÊIOÔƠUƯY"; import unicodedata
-chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●')|set(al)
+chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●♥♡')|set(al)
 for c in al:
     for t in '\u0300\u0301\u0303\u0309\u0323': chars.add(unicodedata.normalize('NFC',c+t))
 chars=sorted(chars)

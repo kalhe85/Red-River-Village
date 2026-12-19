@@ -16,6 +16,10 @@ static void travel(int z,int cx,int cy){
     for(int t=0;t<3&&zone!=v;t++){go(w->x0,w->y0);for(int n=0;n<40&&zone!=v;n++)F(0,1);}
     if(zone!=v){printf("khong sang duoc khu %d tu khu %d, dung o %d,%d\n",v,zone,px>>4,(py-2)>>4);assert(0);}}
   go(cx,cy);}
+/* tới đứng sát người thứ i (thử dưới, trái, phải, trên) rồi quay mặt vào */
+static int near(int i){static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};
+  for(int t=0;t<4;t++){int x=(npc[i].x>>4)+ox[t],y=((npc[i].y-2)>>4)+oy[t];travel(npc[i].z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(facing()==i)return 1;}
+  printf("khong toi duoc %s\n",ppl[i].name);return 0;}
 static void toChief(void){travel(SPOT_CHIEF_Z,SPOT_CHIEF_X>>4,((SPOT_CHIEF_Y-2)>>4)+1);face(1);}
 static void sleep_(void){travel(Z_FARM,5,9);face(1);P(K_A);assert(mode==NIGHT);F(0,70);assert(mode==PLAY);}
 static void act(void){P(K_A);F(0,14);}
@@ -37,11 +41,11 @@ int main(void){
   travel(Z_FARM,14,13);face(0);tool=2;int got=0;for(int t=0;t<12&&S.energy>4;t++){P(K_A);int n=0;while(mode==FISH&&n++<3000){if(fishSt==0)F(0,1);else if(fishSt==1){if(!t)shot("14_can");P(K_A);}else{int f=(fishPos>>4)+5,b=(barPos>>4)+15+barV/2;F(f<b?K_A:0,1);if(t==0&&n==150)shot("15_cau");}}}
   got=fishc();printf("ca %d\n",got);assert(got>0);
   tmin=1150;F(0,10);shot("16_dem");P(K_X);F(0,2);shot("17_tui");P(K_B);
-  P(K_START);F(0,1);shot("18_dung");P(K_DOWN);P(K_A);F(0,1);shot("19_ma");char c[160];strcpy(c,code);int d0=S.day,mo=S.money;typeof(S) sv=S;P(K_A);printf("ma %d ky tu %s\n",codeN,c);
+  P(K_START);F(0,1);shot("18_dung");P(K_DOWN);P(K_DOWN);P(K_A);F(0,1);shot("19_ma");char c[200];strcpy(c,code);int d0=S.day,mo=S.money;typeof(S) sv=S;P(K_A);printf("ma %d ky tu %s\n",codeN,c);
   mode=TITLE;S.money=0;strcpy(code,c);codeN=strlen(c);assert(loadcode());assert(S.day==d0&&S.money==mo);for(int i=0;i<NP;i++)assert(S.p[i].st==sv.p[i].st&&S.p[i].crop==sv.p[i].crop&&S.p[i].age==sv.p[i].age);
   for(int i=0;i<NI;i++)assert(S.item[i]==sv.item[i]);c[5]=c[5]=='A'?'B':'A';strcpy(code,c);assert(!loadcode());mode=PLAY;
   /* kiểm tra ngẫu nhiên mã lưu */
-  int mx=0;for(int r=0;r<3000;r++){S.day=rn(2047);S.money=rn(2)?rn(1023):rn(999999);S.quest=rn(7);for(int i=0;i<NC;i++)S.seed[i]=rn(3)?0:rn(99);for(int i=0;i<NI;i++)S.item[i]=rn(99);Plot pl={0};for(int i=0;i<NP;i++){if(i==NG||!rn(r%9+1)){pl.st=rn(3);pl.crop=pl.st==2&&i<NG?1+rn(NC-1):0;pl.age=pl.st==2?rn(crop[pl.crop].days+1):0;}S.p[i]=pl;}sv=S;mkcode();if(codeN>mx)mx=codeN;assert(codeN<=144);assert(loadcode());assert(S.day==sv.day&&S.money==sv.money);for(int i=0;i<NP;i++)assert(S.p[i].st==sv.p[i].st&&S.p[i].crop==sv.p[i].crop&&S.p[i].age==sv.p[i].age);}
+  int mx=0;for(int r=0;r<3000;r++){S.day=rn(2047);S.money=rn(2)?rn(1023):rn(999999);S.quest=rn(7);for(int i=0;i<NC;i++)S.seed[i]=rn(3)?0:rn(99);for(int i=0;i<NI;i++)S.item[i]=rn(99);Plot pl={0};for(int i=0;i<NP;i++){if(i==NG||!rn(r%9+1)){pl.st=rn(3);pl.crop=pl.st==2&&i<NG?1+rn(NC-1):0;pl.age=pl.st==2?rn(crop[pl.crop].days+1):0;}S.p[i]=pl;}for(int i=0;i<NPPL;i++){S.fr[i]=rn(3)?rn(5*HEART+1):0;S.fl[i]=rn(2)?S.fr[i]/HEART:rn(6);}S.fseen=rn(1<<NFEST);sv=S;mkcode();if(codeN>mx)mx=codeN;assert(codeN<=168);assert(loadcode());assert(S.day==sv.day&&S.money==sv.money&&(S.fseen&sv.fseen)==sv.fseen);for(int i=0;i<NPPL;i++)assert(S.fr[i]==sv.fr[i]&&S.fl[i]==sv.fl[i]);for(int i=0;i<NP;i++)assert(S.p[i].st==sv.p[i].st&&S.p[i].crop==sv.p[i].crop&&S.p[i].age==sv.p[i].age);}
   printf("ma dai nhat %d\n",mx);
   /* chơi qua cốt truyện */
   newgame();mode=PLAY;S.quest=5;S.money=1500;S.day=44;morning();S.trau=1;for(int i=0;i<NP;i++){S.p[i].st=2;S.p[i].crop=i<NG?(i%6)+1:0;S.p[i].age=i<NG?crop[S.p[i].crop].days-(i/6==0?0:i/6*2-1):i%13;}F(0,9);go(6,18);F(0,3);shot("20_he");go(7,20);F(0,3);shot("21_lua");
@@ -53,6 +57,26 @@ int main(void){
   for(int z=0;z<NZONE;z++)for(int i=0;i<zones[z].nwarp;i++){const Warp*w=&zones[z].warp[i];const ZoneDef*t=&zones[w->to];assert(!t->sol[w->ty*t->w+w->tx]);int back=0;for(int j=0;j<t->nwarp;j++)back|=t->warp[j].to==z;assert(back);}
   /* mã lưu của bản 0.1.0 vẫn nạp được, việc làng bắt đầu từ đầu */
   strcpy(code,"AAUDV4GKAAE4GT7XA4GGAAAAAGPJAAAAA99D");codeN=strlen(code);assert(loadcode());printf("ma 0.1.0: ngay %d tien %d\n",S.day,S.money);assert(S.day==1&&S.vq==0&&S.vst==0&&S.vdone==0);mode=PLAY;
+  /* thân thiết: gặp đủ 10 người ở các khu, biếu quà, nghe chuyện, sổ tay */
+  newgame();mode=PLAY;S.quest=6;S.day=4;morning();assert(!market());
+  {static const char*const sh[NPPL]={0,0,0,0,0,"43_su_co","44_ong_bay","45_chi_man","46_bac_thiet","47_be_mit"};
+   for(int i=0;i<NPPL;i++){assert(near(i));P(K_A);assert(mode==DLG);if(sh[i]){F(0,60);shot(sh[i]);}skip();if(mode==SHOP)P(K_B);mode=PLAY;assert(S.fr[i]==1);printf("gap %s o khu %s\n",ppl[i].name,Z->name);}}
+  P(K_A);skip();if(mode==SHOP)P(K_B);mode=PLAY;assert(S.fr[N_MIT]==1);   /* trò chuyện lần nữa trong ngày thì không cộng thêm */
+  assert(near(N_BACA));S.item[KHOAI]=3;P(K_X);assert(mode==BAG&&giftTo==N_BACA);sel=KHOAI;botDirty=1;F(0,2);shot("40_bieu_qua");P(K_A);assert(mode==DLG);F(0,40);shot("41_ba_ca_thich");skip();
+  assert(S.item[KHOAI]==2&&S.fr[N_BACA]==9&&gifted[N_BACA]);P(K_X);sel=KHOAI;P(K_A);assert(mode==BAG&&S.item[KHOAI]==2);P(K_B);   /* mỗi ngày biếu một lần */
+  assert(near(N_SU));S.item[RO]=1;P(K_X);sel=RO;P(K_A);assert(mode==DLG&&S.item[RO]==1&&S.fr[N_SU]==1);skip();   /* nhà chùa không nhận cá */
+  S.fr[N_BACA]=HEART;assert(near(N_BACA));P(K_A);assert(mode==DLG&&S.fl[N_BACA]==1);F(0,60);shot("42_ke_chuyen");skip();if(mode==SHOP)P(K_B);mode=PLAY;
+  /* nghe hết 50 chuyện, kiểm tra quà */
+  {int m=S.money,sk=S.seed[KHOAI];for(int i=0;i<NPPL;i++)for(int k=S.fl[i];k<5;k++){S.fr[i]=(k+1)*HEART;assert(storyDue(i));assert(story(i,PLAY));fits(dlgAll,224,4);skip();mode=PLAY;assert(!storyDue(i));}
+   printf("tien %d->%d, khoai %d->%d\n",m,S.money,sk,S.seed[KHOAI]);assert(S.money==m+300&&S.seed[KHOAI]==sk+6);for(int i=0;i<NPPL;i++)assert(S.fl[i]==5);
+   assert(itscost(KHOAI)<crop[KHOAI].cost);shopMkt=1;int pr=price(SUHAO);S.fl[N_LUA]=4;assert(price(SUHAO)<pr);S.fl[N_LUA]=5;}
+  openBook();F(0,2);shot("50_so_tay_dan_lang");P(K_R);F(0,2);shot("51_so_tay_chuyen");P(K_A);assert(mode==DLG);skip();assert(mode==BOOK);P(K_R);F(0,2);shot("52_so_tay_le_tet");P(K_B);assert(mode==PLAY);
+  /* cuốc nhẹ của bác Thiết */
+  travel(Z_FARM,3,14);face(1);tool=0;S.p[0].st=0;S.energy=50;P(K_A);assert(S.energy==48);F(0,14);
+  /* lời chào, lời thường ngày, lời cảm ơn quà đều vừa khung */
+  for(int i=0;i<NPPL;i++){const Person*q=&ppl[i];if(q->intro)fits(q->intro,224,4);for(int k=0;k<5;k++)if(q->lines[k])fits(q->lines[k],224,4);
+    for(int it=0;it<NI;it++){const char*t[3]={q->love,q->like,q->hate};for(int k=0;k<3;k++)if(t[k]){sbeg();addname(t[k],it);sadd("|Ngày lễ được biếu quà, ai cũng vui gấp đôi!");fits(sb,224,4);}}
+    assert(!(q->mlove&q->mhate)&&!(q->mlike&q->mhate)&&!(q->mlove&q->mlike));assert(textw(q->name)+12+54<236);}
   /* mọi trang lời thoại phải vừa khung (4 dòng), dòng việc làng vừa ô màn dưới */
   for(int i=0;i<NFEST;i++){fits(fest[i].t,224,4);fits("Bác biếu cháu 40đ lấy may nhé!",224,4);}
   for(int i=0;i<NV;i++){fits(VT[i].ask,224,4);fits(VT[i].wait,224,4);fits(VT[i].done,224,4);sbeg();sadd(VT[i].title);sadd(" (3/3)");fits(sb,114,4);
@@ -81,7 +105,7 @@ int main(void){
    for(int r=0;r<250;r++){if(r%50==0){S.day=rn(120);morning();setzone(r/50%NZONE);do{px=rn(MAPW)*16+8;py=rn(MAPH)*16+10;}while(blocked(px,py));}
     int gx=rn(MAPW),gy=rn(MAPH),a=0,b=0;memset(ok,0,sizeof ok);ok[(py-2)>>4][px>>4]=1;q[b++]=((py-2)>>4)*MAPW+(px>>4);
     while(a<b){int c=q[a++],x=c%MAPW,y=c/MAPW;for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||ok[ny][nx]||solidAt(nx*16+8,ny*16+8))continue;ok[ny][nx]=1;q[b++]=ny*MAPW+nx;}}
-    int busy=0;for(int i=0;i<9;i++)if(npcOn(i)&&npc[i].kind!=2&&iabs(gx*16+8-npc[i].x)<16&&iabs(gy*16+10-npc[i].y)<12)busy=1;  /* đích có người đứng thì chỉ cần tới sát */
+    int busy=0;for(int i=0;i<NNPC;i++)if(npcOn(i)&&npc[i].kind!=2&&iabs(gx*16+8-npc[i].x)<16&&iabs(gy*16+10-npc[i].y)<12)busy=1;  /* đích có người đứng thì chỉ cần tới sát */
     if(!ok[gy][gx]||busy)continue;tries++;int z0=zone;go(gx,gy);if(zone!=z0){tmin=600;S.energy=100;continue;}  /* chạm lối sang khu: sang khu khác là đúng */
     if((px>>4)!=gx||((py-2)>>4)!=gy){miss++;printf("tu di ket: toi %d,%d nhung dung o %d,%d\n",gx,gy,px>>4,(py-2)>>4);}
     tmin=600;S.energy=100;}

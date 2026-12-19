@@ -18,11 +18,14 @@ Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
 | Mũi tên, giữ B | Đi, chạy |
 | A | Dùng dụng cụ, nói chuyện, thu hoạch |
 | L / R | Đổi dụng cụ, hạt giống |
-| X | Túi đồ, ăn để hồi sức |
+| X | Túi đồ, ăn để hồi sức; đứng trước ai thì biếu quà |
+| Y | Sổ tay: dân làng, chuyện kể, ngày lễ |
 | START | Tạm dừng, lấy mã lưu |
 | Chạm bản đồ | Tự đi tới chỗ đó trong khu đang đứng |
 | Đi ra mép bản đồ, theo đường đất | Sang khu bên cạnh |
 | Cuốc, bấm A hai lần vào cây | Nhổ cây |
+
+Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa, cụ Đồ, bé Tí, sư cô Tâm, ông Bảy lái đò, chị Mận, bác Thiết thợ rèn, bé Mít. Trò chuyện, biếu quà để thân hơn; mỗi tim mới là một câu chuyện về phong tục làng quê, ghi vào sổ tay.
 
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
@@ -44,6 +47,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 ## Cấu trúc
 
 - `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
+- `src/people.h`: dân làng, quà thích, 50 câu chuyện
 - `src/nds9.c`, `src/nds7.c`: phần cứng DS (hình, phím, cảm ứng, nhạc). Không dùng libnds
 - `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
 - `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`

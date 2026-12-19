@@ -2,6 +2,14 @@
 
 ## Chưa phát hành
 
+- Thân thiết với dân làng: 10 người, mỗi người 5 tim. Trò chuyện mỗi ngày và biếu quà thì thân dần; lên một tim thì người đó kể một chuyện về phong tục làng quê Bắc Bộ, tổng 50 chuyện (cây đa giếng nước sân đình, lũy tre, trầu cau, bánh chưng, chợ phiên, áo tứ thân, ông đồ cho chữ, lịch nhà nông, thả diều, ô ăn quan, ăn chay, Vu Lan, phù sa sông Hồng, đò ngang, cấy lúa, tát nước, lò rèn, làng nghề, “Có công mài sắt”, hoa sen, lời ru...)
+- 5 dân làng mới, mỗi người một khu: sư cô Tâm (chùa làng), ông Bảy lái đò (đê sông Hồng), chị Mận và bé Mít (cánh đồng), bác Thiết thợ rèn (xóm làng, có lò rèn). Cô Lụa ngày thường ở nhà cuối xóm, ngày chợ phiên ra chợ
+- Biếu quà: đứng trước ai đó, mở túi (X), chọn món rồi bấm A. Mỗi người mỗi ngày nhận một món. Món thích nhất được nhiều tim nhất; ngày lễ biếu quà được gấp đôi. Món người ta không hợp thì họ không nhận (nhà chùa không nhận cá, bảo thả về ao)
+- Người có chuyện muốn kể thì hiện trái tim trên đầu; khung tên trong lời thoại có 5 tim
+- Thân đủ 5 tim thì được quà: tiền, hạt giống, cá; bà Cả bán hạt giống rẻ hơn, cô Lụa mua nông sản đắt hơn ngày chợ, bác Thiết tặng cuốc nhẹ (cuốc tốn 2 sức thay vì 3)
+- Sổ tay (Y, nút “Sổ” ở màn dưới, hoặc trong menu tạm dừng): dân làng và số tim, chỗ ở, món thích (từ 2 tim); 50 chuyện kể, đọc lại được; 11 ngày lễ, đã qua thì đọc lại được
+- Mã lưu thêm phần thân thiết và sổ tay ở cuối, mã cũ vẫn nạp được. Mã dài nhất lên khoảng 135 ký tự, màn nhập mã nhận tới 168 ký tự
+- Bot pace (`./build/pace year`) có lượt thăm dân làng: đủ 50 tim, nghe hết 50 chuyện vào khoảng ngày 91; bot mất 5 giờ 37 phút cả năm
 - Bản đồ nhiều khu: thay bức tranh 40x30 ô bằng 5 khu ghép từ ô hình 16x16, đi ra mép bản đồ hoặc qua lối đi thì tối dần rồi sang khu bên cạnh:
   - Nhà mình (40x30): nhà, vườn, ruộng, ao, giếng như cũ
   - Xóm làng (56x40): đình và sân đình, cây đa, quán bà Cả, chợ phiên, nhà cụ Đồ, bé Tí, cô Lụa, giếng làng, ao làng

@@ -49,6 +49,14 @@ class Zone:
             if all(not(a<=x<=b or a<=x+1<=b) for a,b in gaps):
                 s.o('BAMBOO%d'%(x//3%2),x*16+12,y*16+12); s.T[y][x]='#'; s.T[y][min(x1,x+1)]='#'
 # ------------------------------------------------------------ hình mới cho các khu
+def forge():
+    im=new(34,36);d=dr(im)
+    d.rectangle([2,8,20,34],fill=ci('B1'));d.rectangle([2,8,5,34],fill=ci('B2'))
+    for y in range(11,34,4): d.line([2,y,20,y],fill=ci('B0'))
+    d.rectangle([6,18,16,26],fill=ci('O0'));d.rectangle([7,21,15,26],fill=ci('E2'));d.rectangle([9,23,13,26],fill=ci('Z1'));d.point([11,20],fill=ci('Z2'))
+    d.rectangle([7,2,12,8],fill=ci('A1'));d.rectangle([7,2,8,8],fill=ci('A2'))
+    d.rectangle([24,26,31,34],fill=ci('K1'));d.rectangle([21,21,33,25],fill=ci('A1'));d.rectangle([21,21,33,22],fill=ci('A3'));d.polygon([(21,21),(17,22),(21,24)],fill=ci('A2'))
+    return outline(im)
 def thatch(a,x0,y0,x1,y1,inset):
     for y in range(y0,y1+1):
         t=(y-y0)/max(1,y1-y0); ins=int(inset*(1-t))
@@ -65,6 +73,7 @@ for a_ in(14,56):
     d.rectangle([a_,40,a_+13,50],fill=ci('O0'))
     for x in range(a_+1,a_+13,3): d.line([x,40,x,50],fill=ci('K3'))
 a=arr(im).copy(); thatch(a,1,2,82,33,16); im=outline(Image.fromarray(a)); add('HUT',im,42,62)
+add('FORGE',forge(),17,34)
 # chùa
 im=new(176,104);d=dr(im)
 d.rectangle([10,94,165,103],fill=ci('A3'));d.line([10,94,165,94],fill=ci('A5'));d.line([10,98,165,98],fill=ci('A2'))
@@ -240,7 +249,7 @@ V.rect('p',9,29,14,30); V.o('HUT',11*16+8,28*16+14,(9,26,14,28))    # nhà bé T
 V.rect('p',11,22,11,28)
 V.rect('p',49,33,54,34); V.o('HUT',51*16+8,32*16+14,(49,30,54,32))  # nhà cô Lụa
 V.rect('p',48,22,48,33)
-V.rect('b',15,29,22,31); V.o('HOUSE',18*16+12,28*16+14,(16,25,21,28))   # nhà ông Lý
+V.rect('b',15,29,22,31); V.o('HOUSE',18*16+12,28*16+14,(16,25,21,28))   # nhà và lò rèn bác Thiết
 V.rect('w',14,33,21,37); V.T[33][17]='k'; V.T[34][17]='k'                  # ao làng
 V.o('WELL',30*16+8,17*16+8,(30,17,30,17)); V.rect('W',30,17,30,17)
 for x,y in((20,9),(16,13),(5,24),(24,34),(45,17),(51,15),(52,26),(40,36),(6,35)): V.tree('CAU' if (x+y)%2 else 'BANANA',x,y)
@@ -250,6 +259,8 @@ V.bamboo_edge(gaps=[(0,20,0,21),(55,20,55,21),(27,39,28,39)])
 V.rect('#',0,0,55,0); V.rect('p',27,0,28,1)
 V.warp(0,20,0,21,'FARM',38,11,2); V.warp(27,0,28,0,'DIKE',44,20,1); V.warp(55,20,55,21,'PAGODA',1,19,3); V.warp(27,39,28,39,'FIELD',27,1,0)
 V.spot('CHIEF',41*16+12,174); V.spot('BACA',24*16+4,16*16+12); V.spot('LUA',38*16+8,27*16+14); V.spot('CUDO',12*16+8,11*16+8); V.spot('TI',20*16,24*16)
+V.spot('LUAHOME',50*16+8,33*16+12); V.spot('THIET',19*16+8,30*16+8)
+V.o('FORGE',22*16,30*16+8,(21,29,22,30))
 V.spot('STALL1',35*16,26*16+6); V.spot('STALL2',39*16,26*16+6); V.spot('STALL3',43*16,26*16+6); V.spot('FLAG',37*16,100)
 # Đê sông Hồng: sông, bãi bồi, mặt đê
 K=Zone('DIKE','Đê sông Hồng',60,22)
@@ -266,7 +277,7 @@ K.rect('#',0,21,59,21); K.rect('#',0,14,0,21); K.rect('#',59,14,59,21); K.rect('
 for x in range(0,60,4):
     if not(9<=x<=16 or 41<=x<=48): K.o('BAMBOO%d'%(x//4%2),x*16+8,21*16+10)
 K.warp(12,21,13,21,'FARM',19,1,0); K.warp(44,21,45,21,'VILLAGE',27,1,0)
-K.spot('FERRY',31*16+8,6*16+12)
+K.spot('BAY',29*16+8,6*16+12)
 # Cánh đồng và đầm sen
 D=Zone('FIELD','Cánh đồng',56,40)
 D.rect('p',27,0,28,10); D.rect('o',2,10,53,37); D.rect('p',2,10,53,10)
@@ -281,7 +292,7 @@ D.top_bamboo(1,gaps=[(26,29)])
 D.bamboo_edge(gaps=[(27,0,28,0)])
 D.rect('#',0,0,55,0); D.rect('p',27,0,28,1)
 D.warp(27,0,28,0,'VILLAGE',27,37,1)
-D.spot('BUFF',20*16,9*16+8)
+D.spot('BUFF',20*16,9*16+8); D.spot('MAN',11*16+8,11*16+8); D.spot('MIT',30*16,17*16+8)
 # Chùa làng
 C=Zone('PAGODA','Chùa làng',40,30)
 C.rect('p',0,19,19,19); C.rect('p',0,18,19,18); C.rect('p',19,12,20,23)

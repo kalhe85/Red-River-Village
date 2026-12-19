@@ -41,14 +41,22 @@ static void village(void){int k=vcur();if(k<0||mode!=PLAY)return;const VTask*v=&
   if(vcur()==k&&S.vst&&v->type==VG_PLANT&&v->a!=RICE&&inseason(v->a)){int fr=0;for(int i=0;i<NG;i++)fr+=S.p[i].st<2;   /* vườn đầy thì nhổ bớt */
     for(int i=0;i<NG&&fr+vplanted(v->a)<v->need;i++)if(S.p[i].st==2&&S.p[i].crop!=v->a){toPlot(i);tool=0;P(K_A);P(K_A);F(0,12);fr++;}}
 }
+/* thăm dân làng một khu mỗi ngày (xoay vòng 4 khu), trò chuyện, biếu món họ thích nếu có dư */
+static int friendsOn;
+static void friends(void){static const u8 zs[4]={Z_VILLAGE,Z_DIKE,Z_FIELD,Z_PAGODA};int z=zs[S.day%4];
+  for(int i=0;i<NPPL&&mode==PLAY;i++){if(npc[i].z!=z||tmin>1150)continue;if(!near(i))continue;int fl=S.fl[i];P(K_A);if(mode==DLG)skip();if(mode==SHOP)P(K_B);mode=PLAY;
+    if(S.fl[i]>fl)mins(ppl[i].st[fl].title);
+    int best=-1,bv=0;for(int it=0;it<NI;it++)if(S.item[it]>keepFor(it)+(it==RICE&&S.quest<6?12:0)){int v=ppl[i].mlove>>it&1?2:ppl[i].mlike>>it&1?1:0;if(v>bv)bv=v,best=it;}
+    if(best>=0&&!gifted[i]){P(K_X);sel=best;P(K_A);if(mode==DLG)skip();mode=PLAY;}}}
 static void bed(void){if(mode==PLAY){travel(Z_FARM,5,9);face(1);P(K_A);}F(0,70);if(mode!=PLAY)mode=PLAY;}
 static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;frame=0;caught=fishSold=cropSold=0;game_init(seed);F(0,2);P(K_A);skip();chief();sow(DO,6);sow(KHOAI,4);sow(RICE,6);water_();
   for(int d=0;year?S.day<120:d<130&&S.quest<6;d++){if(d>200)break;
     if(d){reap();water_();}
     if(mode==PLAY)chief();vcheck();if(mode==PLAY)village();vcheck();if(mode==PLAY){if(year)sow(SUHAO,24);sow(DO,9);sow(RAU,24);sow(NGO,24);if(year){sow(CA,24);sow(KHOAI,24);}sow(RICE,12);water_();}
+    if(mode==PLAY&&friendsOn)friends();
     if(mode==PLAY&&(fishOn||S.quest==3))fish_(1080);
     if(mode==PLAY&&(market()||S.day%3==0))sell(S.quest<=3?2:0);
     if(mode==PLAY)chief();vcheck();if(mode==PLAY)village();vcheck();if(year&&S.day%10==9)mins("het thang");bed();}
-  mins("KET THUC");if(year)printf("  viec lang xong %d/%d\n",vcount,NV);printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
-int main(int argc,char**argv){if(argc>1){puts("== ca nam, co cau ca");run(11,1,1);run(77,1,1);puts("== ca nam, chi trong trot");run(11,0,1);return 0;}
+  mins("KET THUC");if(year)printf("  viec lang xong %d/%d\n",vcount,NV);if(friendsOn){int h=0,st=0;for(int i=0;i<NPPL;i++)h+=hearts(i),st+=S.fl[i];printf("  tham dan lang: %d/50 tim, nghe %d/50 chuyen\n",h,st);}printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
+int main(int argc,char**argv){if(argc>1){puts("== ca nam, co cau ca, tham dan lang");friendsOn=1;run(11,1,1);run(77,1,1);friendsOn=0;puts("== ca nam, co cau ca");run(11,1,1);puts("== ca nam, chi trong trot");run(11,0,1);return 0;}
   puts("== co cau ca moi ngay");run(11,1,0);run(77,1,0);puts("== chi trong trot");run(11,0,0);run(77,0,0);return 0;}

@@ -42,7 +42,8 @@ Chủ dự án đã chốt (2026-12-19):
 - Người chơi chính là con gái chủ dự án, 9 tuổi: câu ngắn, dễ hiểu, giải thích phong tục làng quê đồng bằng Bắc Bộ.
 - Nấu ăn cần nhiều món đặc trưng Việt Nam, ví dụ: bánh chưng, bánh giầy, bánh trôi, bánh chay, bánh tro, xôi gấc, xôi đỗ, chè, cốm, rượu nếp, giò lụa, thịt đông, dưa hành, nem rán, canh cua rau đay, rau muống luộc, cà pháo muối, cá kho, bún riêu, bánh cuốn, canh chua, đậu phụ rán.
 - Chủ dự án muốn bản đồ rộng hơn, nhiều khu để khám phá, và game đáng chơi so với Stardew Valley mà con đã chơi. Mục tiêu đã chốt: 6-8 khu khám phá; khoảng 20 loại cây, 10-15 loại cá; 10 dân làng có chuyện thân thiết; nuôi gà vịt lợn; khoảng 25 món ăn Việt.
-4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 5 khu (nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn, trong nhà các gian; sau đó lần lượt thân thiết và sổ tay → nấu ăn → gà vịt lợn, thêm cây và cá.
+4. Bản đồ nhiều khu (làm trước theo ý chủ dự án): xong 5 khu (nhà mình, xóm làng, đê sông Hồng, cánh đồng, chùa làng). Còn: phố huyện có chợ lớn, trong nhà các gian (làm cùng nấu ăn vì bếp ở trong nhà).
+5. Thân thiết và sổ tay: xong. 10 dân làng trong `src/people.h`, 5 tim mỗi người (`HEART` điểm một tim), 50 chuyện phong tục; `test.sh` kiểm tra mọi trang vừa khung và nghe hết 50 chuyện. Tiếp theo: nấu ăn (khoảng 25 món) → gà vịt lợn, thêm cây và cá, chỗ tiêu tiền.
 
 Ghi chú từ bot chơi cả năm: cuối năm có 12.000-16.000đ mà không có gì để tiêu. Cần chỗ tiêu tiền (gà vịt, sửa nhà, dụng cụ tốt hơn, mở rộng vườn).
 
