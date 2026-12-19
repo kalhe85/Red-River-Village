@@ -27,7 +27,7 @@ static int bestCrop(void){int best=-1;long bv=-1;for(int c=1;c<NC;c++){if(!insea
     long n=crop[c].regrow?1+(D-crop[c].days)/crop[c].regrow:D/crop[c].days;long v=(n*crop[c].yield*crop[c].sell-(crop[c].regrow?1:n)*crop[c].cost)*100/D;if(v>bv)bv=v,best=c;}return best;}
 static void sell(int keepFish){if(market())travel(SPOT_STALL1_Z,36,27);else travel(SPOT_BACA_Z,SPOT_BACA_X>>4,((SPOT_BACA_Y-2)>>4)+1);face(1);P(K_A);if(mode==DLG)skip();if(mode!=SHOP){printf("ban hut %d %d\n",px,py);return;}
   shopTab=1;for(int it=0;it<NI;it++){int keep=it==DO&&S.quest<=2?4:it==RICE&&S.quest<=4?12:0;if(S.quest>=6){keep=keepFor(it);if(it==RICE&&keep<12)keep=12;}while(S.item[it]>keep&&!(it>=NC&&it!=CHEP&&fishc()<=keepFish)){sel=srow(it);int m=S.money;buysell(1);if(S.money==m)break;if(it<NC)cropSold+=S.money-m;else fishSold+=S.money-m;}}F(0,30);
-  if(farmOn){int m=S.money;shopTab=1;for(sel=0;sel<shopRows();sel++){int c=sellAt(sel);if(c==300)while(S.pan[P_TRUNG]>4)buysell(1);if(c==301)while(S.pan[P_TRUNGVIT])buysell(1);if(c==302)while(grownPigs())buysell(1);}animSold+=S.money-m;
+  if(farmOn){int m=S.money;shopTab=1;for(sel=0;sel<shopRows();sel++){int c=sellAt(sel);if(c==300)while(S.pan[P_TRUNG]>4)buysell(1);if(c==301)while(S.pan[P_TRUNGVIT])buysell(1);if(c==302)while(grownPigs())buysell(1);if(c==100+P_RUOU||c==100+P_MANG||c==100+P_CO)while(S.pan[c-100])buysell(1);}animSold+=S.money-m;
     shopTab=0;for(sel=0;sel<shopRows();sel++){int b=buyAt(sel);if(b>=200){int k=b-200;while(S.pen>>k&1&&S.na[k]<amax[k]&&S.money>=aprice[k]+600)buysell(1);}if(b==100+P_CAM)while(S.pan[P_CAM]<99&&S.money>300)buysell(1);}}
   shopTab=0;if(S.quest<6){int b=month<4?DO:month==4?NGO:RAU;int free_=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;buySeed(b,free_,0);}
   else{int free_=0,fr=0;for(int i=0;i<NG;i++)free_+=S.p[i].st<2;for(int i=NG;i<NP;i++)fr+=S.p[i].st<2;
@@ -84,6 +84,15 @@ static void tools(void){if(mode!=PLAY||tmin>1000)return;for(int k=0;k<3;k++)if(S
 static void house(void){if(!farmOn||mode!=PLAY||!houseCan()||S.money<hMoney[S.hlv]+600||tmin>1100)return;
   for(int t=0;t<3&&!S.hb&&mode==PLAY;t++){if(!near(N_THIET))return;P(K_A);if(mode==DLG)skip();if(mode==SHOP)P(K_B);mode=PLAY;}
   if(S.hb){sbeg();sadd("Lam nha len cap ");snum(S.hlv+2);mins(sb);}}
+/* tre, rượu: mua rìu liềm ở lò rèn, chặt tre trong vườn để làm nhà, nấu rượu gạo đem bán */
+static int treN,ruouN;
+static void nature_(void){if(!farmOn||mode!=PLAY||S.quest<6||tmin>1050)return;
+  if((S.gear&3)!=3&&S.money>=900&&!houseCan()){if(!near(N_THIET))return;P(K_A);if(mode==DLG)skip();if(mode==SHOP&&shopMkt==4){for(sel=0;sel<2;sel++)buysell(1);mins("Mua liem, riu");}if(mode==DLG)skip();mode=PLAY;}
+  if(S.gear&G_RIU&&S.hlv<3)for(int i=0;i<NNODE;i++)if(nodes[i].z==Z_FARM&&nodes[i].k==K_TRE&&treStage(i)>=2&&S.pan[P_TRE]<hTre[S.hlv]+4){
+    below(Z_FARM,nodes[i].x,nodes[i].y);for(int t=0;t<4&&treStage(i)>=2&&S.energy>=12;t++)act();if(mode==DLG)skip();mode=PLAY;}
+  if(S.brew[0]==1){below(Z_FARM,8,10);act();ruouN+=2;}
+  if(!S.brew[0]&&S.pan[P_CUI]>=2&&S.item[RICE]>=keepFor(RICE)+16&&S.energy>=12){below(Z_FARM,8,10);act();if(mode==DLG)skip();mode=PLAY;}
+  if(S.pan[P_TRE]>treN)treN=S.pan[P_TRE];}
 static void bed(void){if(mode==DLG)skip();if(mode!=PLAY&&mode!=NIGHT)mode=PLAY;if(mode==PLAY){travel(Z_INSIDE,13,5);face(1);P(K_A);}F(0,70);if(mode!=PLAY)mode=PLAY;}
 static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;cungN=0;memN=toolN=0;animSold=0;frame=0;caught=fishSold=cropSold=0;memset(planted,0,sizeof planted);game_init(seed);F(0,2);P(K_A);if(mode==NEWC)P(K_START);F(0,2);skip();chief();sow(DO,6);sow(KHOAI,4);sow(RICE,6);water_();
   for(int d=0;year?S.day<120:d<130&&S.quest<6;d++){if(d>200)break;
@@ -92,12 +101,13 @@ static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;cungN=0;m
     if(mode==PLAY&&friendsOn)friends();
     if(year)cung();
     if(year)animals();
+    if(year)nature_();
     if(year)house();
     if(year&&farmOn){spirit();tools();}
     if(year){static int lv[NSK];if(!S.day&&tmin<400)for(int k=0;k<NSK;k++)lv[k]=0;for(int k=0;k<NSK;k++)if(sklv(k)>lv[k]){lv[k]=sklv(k);sbeg();sadd(skName[k]);sadd(" cap ");snum(lv[k]);mins(sb);}}
     if(mode==PLAY&&(fishOn||S.quest==3))fish_(1080);
     if(mode==PLAY&&(market()||S.day%3==0))sell(S.quest<=3?2:0);
     if(mode==PLAY)chief();vcheck();if(mode==PLAY)village();vcheck();if(year&&S.day%10==9)mins("het thang");bed();}
-  mins("KET THUC");{int k=0;for(int i=0;i<NFISH;i++)k+=S.fcaught>>i&1;int t=0;for(int c=0;c<NC;c++)t+=planted[c]>0;printf("  loai ca da cau %d/%d, loai cay bot tu chon %d\n",k,NFISH,t);}if(year)printf("  viec lang xong %d/%d, cung %d/%d ngay le, nho ba %d/12, do nghe %d/6\n",vcount,NV,cungN,NFEST,memN,toolN);if(farmOn)printf("  chuong %d, ga %d vit %d lon %d, ban trung va lon %dd, nha cap %d (thoc %d), ky nang %d %d %d %d\n",S.pen,S.na[0],S.na[1],S.na[2],animSold,S.hlv,S.item[RICE],sklv(0),sklv(1),sklv(2),sklv(3));if(friendsOn){int h=0,st=0;for(int i=0;i<NPPL;i++)h+=hearts(i),st+=S.fl[i];printf("  tham dan lang: %d/50 tim, nghe %d/50 chuyen\n",h,st);}printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
+  mins("KET THUC");{int k=0;for(int i=0;i<NFISH;i++)k+=S.fcaught>>i&1;int t=0;for(int c=0;c<NC;c++)t+=planted[c]>0;printf("  loai ca da cau %d/%d, loai cay bot tu chon %d\n",k,NFISH,t);}if(year)printf("  viec lang xong %d/%d, cung %d/%d ngay le, nho ba %d/12, do nghe %d/6\n",vcount,NV,cungN,NFEST,memN,toolN);if(farmOn)printf("  tre: co riu %d, ruou nau %d chai, tre con %d\n",S.gear>>1&1,ruouN,S.pan[P_TRE]);printf("  chuong %d, ga %d vit %d lon %d, ban trung va lon %dd, nha cap %d (thoc %d), ky nang %d %d %d %d\n",S.pen,S.na[0],S.na[1],S.na[2],animSold,S.hlv,S.item[RICE],sklv(0),sklv(1),sklv(2),sklv(3));if(friendsOn){int h=0,st=0;for(int i=0;i<NPPL;i++)h+=hearts(i),st+=S.fl[i];printf("  tham dan lang: %d/50 tim, nghe %d/50 chuyen\n",h,st);}printf("  ca cau %d con, ban ca %d, ban nong san %d, ca chiem %d%% tien ban\n",caught,fishSold,cropSold,fishSold+cropSold?fishSold*100/(fishSold+cropSold):0);}
 int main(int argc,char**argv){if(argc>2){friendsOn=1;farmOn=1;run(atoi(argv[2]),1,1);return 0;}if(argc>1){puts("== ca nam, co cau ca, tham dan lang, nuoi ga vit lon");friendsOn=1;farmOn=1;run(11,1,1);run(77,1,1);friendsOn=0;farmOn=0;puts("== ca nam, co cau ca");run(11,1,1);puts("== ca nam, chi trong trot");run(11,0,1);return 0;}
   puts("== co cau ca moi ngay");run(11,1,0);run(77,1,0);puts("== chi trong trot");run(11,0,0);run(77,0,0);return 0;}

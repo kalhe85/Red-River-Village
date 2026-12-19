@@ -718,6 +718,8 @@ F['XOIDO']=lambda d:(plate(d),d.chord([2,3,14,15],180,360,fill=ci('S3')),d.point
 F['CHE']=lambda d:bowl(d,'S2','S3',1)
 F['COM2']=lambda d:(leaf(d),d.chord([2,4,14,15],180,360,fill=ci('V2')),[d.point([x,y],fill=ci('V3')) for x,y in((5,7),(8,6),(11,8),(7,9))])
 F['RUOU']=lambda d:(bowl(d,'L2','S4'),d.point([8,7],fill=ci('L3')))
+F['CANHMANG']=lambda d:(bowl(d,'S3','S2'),[d.line([x,8,x+2,4],fill=ci('S1')) for x in(5,8,11)])
+F['CHESEN']=lambda d:(bowl(d,'L2','S3',1),[d.ellipse([x-1,y-1,x+1,y+1],fill=ci('L3')) for x,y in((6,8),(9,7),(11,9),(8,9))])
 for n,f in F.items(): icon('F_'+n,f)
 im=new(18,18);d=dr(im)
 for (x,y,a,b) in((0,0,1,1),(17,0,-1,1),(0,17,1,-1),(17,17,-1,-1)): d.line([x,y,x+a*4,y],fill=ci('Z0'));d.line([x,y,x,y+b*4],fill=ci('Z0'))
@@ -849,6 +851,114 @@ d.ellipse([6,0,21,9],fill=ci('W3'));d.ellipse([8,1,19,8],fill=ci('Q3'));d.ellips
 for y,(a,b) in zip((11,13,15,17,19,21),((5,22),(8,19),(3,12),(15,25),(9,18),(12,15))):
     d.line([a,y,b,y],fill=ci('Q3'));d.line([a+2,y,b-2,y],fill=ci('Q0'))
 add('MOONREF',im,14,5)
+# ------------------------------------------------------------ tre, sen, chè, cây thuốc, đồi núi (0.2)
+person('LANG',hair='A5',kerchief='K1',cl=('C2','C1'),pt=('L1','L0'))          # ông lang thuốc nam
+# tre non: khóm thấp, ít cây
+im=new(30,40);d=dr(im)
+for i in range(5):
+    x=8+i*3.2;lean=(i-2)*1.6;top=random.randrange(26,36)
+    for t in range(top):
+        px=x+lean*(t/36)**1.5;d.point([px,38-t],fill=ci('V2' if t%7 else 'F4'));d.point([px+1,38-t],fill=ci('F2'))
+        if t>10 and random.random()<.35: sgn=random.choice((-1,1));d.line([px,38-t,px+sgn*4,38-t+2],fill=ci(random.choice(['F2','F3','V1'])))
+add('TRENON',outline(im,'F0'),15,38)
+# gốc tre vừa chặt, có khi nhú măng
+im=new(36,22);d=dr(im)
+for x in(8,12,15,19,23,27):
+    h=random.randrange(5,10);d.rectangle([x,20-h,x+2,20],fill=ci('F3'));d.line([x,20-h,x+2,20-h],fill=ci('S3'));d.point([x+1,20-h+1],fill=ci('S1'))
+for x in(4,31): d.line([x,20,x+2,14],fill=ci('F2'));d.line([x+2,14,x+5,12],fill=ci('F3'))
+for x in range(3,34):
+    for q in range(random.randrange(1,4)): d.point([x,21-q],fill=ci(random.choice(['G0','G1','F1','D1'])))
+add('STUMP',outline(im,'F0'),18,20)
+im=new(10,16);d=dr(im);d.polygon([(5,0),(1,15),(9,15)],fill=ci('S1'));d.polygon([(5,2),(3,15),(7,15)],fill=ci('S3'))
+for y in(5,9,13): d.line([2+y//6,y,8-y//6,y],fill=ci('K2'))
+add('MANG',outline(im),5,15)
+# khóm sen trên đầm: lá, có hoa (tháng 4-6), có gương sen (tháng 7-8)
+for k,(nm) in enumerate(('SENLA','SENHOA','SENGUONG')):
+    im=new(28,26);d=dr(im)
+    for x,y,r in((7,19,6),(19,20,7),(13,14,5)):
+        d.ellipse([x-r,y-r*.6,x+r,y+r*.6],fill=ci('F2'));d.ellipse([x-r+2,y-r*.6,x+r-1,y+r*.4],fill=ci('F3'));d.line([x,y,x+r-1,y-1],fill=ci('F1'))
+    if k==1:
+        d.line([14,13,14,6],fill=ci('V0'))
+        d.polygon([(9,5),(14,8),(19,5),(17,1),(14,-1),(11,1)],fill=ci('P2'));d.polygon([(11,5),(14,7),(17,5),(14,1)],fill=ci('P3'));d.point([14,4],fill=ci('Z1'))
+    if k==2:
+        d.line([14,13,14,6],fill=ci('V0'));d.polygon([(9,2),(19,2),(17,7),(11,7)],fill=ci('V1'));d.line([9,2,19,2],fill=ci('V3'))
+        for x in(11,14,17): d.point([x,2],fill=ci('K1'))
+    add(nm,outline(im,'F0'),14,22)
+# chè: cây giống, bụi chè, bụi có búp non
+for k in range(3):
+    im=new(24,22);d=dr(im)
+    if k==0:
+        d.line([12,21,12,12],fill=ci('K2'))
+        for x,y in((9,14),(15,13),(11,10),(14,17)): d.ellipse([x-3,y-1,x+3,y+1],fill=ci('F3'))
+    else:
+        d.ellipse([1,6,23,21],fill=ci('F1'));d.ellipse([3,5,21,17],fill=ci('F2'))
+        for _ in range(16): x,y=random.randrange(4,21),random.randrange(6,19);d.ellipse([x-2,y-1,x+2,y+1],fill=ci(random.choice(['F1','F3','F2'])))
+        if k==2:
+            for x,y in((6,7),(11,5),(16,6),(19,10),(4,11),(13,9)): d.line([x,y,x,y-2],fill=ci('V3'));d.point([x+1,y-2],fill=ci('V2'))
+    add('CHE%d'%k,outline(im,'F0'),12,20)
+# cây thuốc: ngải cứu, tía tô, kinh giới, gừng, nghệ, kim ngân; và mầm nhỏ khi vừa hái
+def herb(nm,f):
+    im=new(18,18);d=dr(im);f(d);add(nm,outline(im,'F0'),9,16)
+herb('H_NGAICUU',lambda d:[d.line([x,17,x+(x-9)//2,5+abs(x-9)],fill=ci(c)) for x,c in((5,'A4'),(7,'F3'),(9,'A5'),(11,'F3'),(13,'A4'))]+[d.ellipse([x-2,y-1,x+2,y+1],fill=ci('A4')) for x,y in((5,8),(13,8),(9,5),(7,11),(11,11))])
+herb('H_TIATO',lambda d:[d.ellipse([x-3,y-2,x+3,y+2],fill=ci(c)) for x,y,c in((6,12,'P0'),(12,12,'P1'),(9,8,'P0'),(5,6,'P1'),(13,6,'P0'),(9,3,'P1'))]+[d.line([9,17,9,4],fill=ci('V0'))])
+herb('H_KINHGIOI',lambda d:[d.line([9,17,9,6],fill=ci('V0')),d.line([6,17,5,8],fill=ci('V0')),d.line([12,17,13,8],fill=ci('V0'))]+[d.ellipse([x-2,y-1,x+2,y+1],fill=ci('F3')) for x,y in((7,13),(11,12),(6,10),(12,10))]+[d.line([x,y,x,y-4],fill=ci('P2')) for x,y in((9,6),(5,8),(13,8))])
+herb('H_GUNG',lambda d:[d.line([x,17,x+s,2],fill=ci(c)) for x,s,c in((6,-3,'F3'),(8,-1,'V1'),(10,1,'F3'),(12,3,'V1'))]+[d.ellipse([5,14,13,17],fill=ci('S2'))])
+herb('H_NGHE',lambda d:[d.ellipse([x-3,y-6,x+3,y+6],fill=ci(c)) for x,y,c in((6,9,'V1'),(12,9,'F3'),(9,7,'V2'))]+[d.ellipse([6,14,12,17],fill=ci('Z2'))])
+herb('H_KIMNGAN',lambda d:[d.arc([2,2,16,18],200,340,fill=ci('F2')),d.arc([4,6,14,18],180,360,fill=ci('F3'))]+[d.line([x,y,x+2,y-3],fill=ci(c)) for x,y,c in((4,10,'L3'),(8,6,'Z1'),(12,8,'L3'),(14,12,'Z1'),(6,13,'L3'))])
+herb('H_MAM',lambda d:[d.line([9,17,9,12],fill=ci('V0')),d.ellipse([5,10,9,13],fill=ci('V2')),d.ellipse([9,9,13,12],fill=ci('V1'))])
+# cỏ dại trên ô đất
+im=new(16,16);d=dr(im)
+for x,h,c in((3,7,'G1'),(5,10,'F2'),(7,6,'G3'),(9,11,'F3'),(11,8,'G2'),(13,6,'F2'),(6,4,'G4')): d.line([x,15,x+random.choice((-1,1)),15-h],fill=ci(c))
+d.point([9,4],fill=ci('Z0'));d.point([4,8],fill=ci('Z1'))
+add('WEED',outline(im,'G0'),8,15)
+# vò rượu trên bếp đất (nấu rượu gạo), chum ướp trà sen
+im=new(30,30);d=dr(im)
+d.rectangle([2,20,27,29],fill=ci('D2'));d.rectangle([2,20,27,22],fill=ci('D3'));d.rectangle([11,24,18,29],fill=ci('O0'))
+d.ellipse([6,4,23,22],fill=ci('K1'));d.ellipse([8,5,19,16],fill=ci('K2'));d.rectangle([11,1,18,5],fill=ci('K1'));d.rectangle([12,0,17,2],fill=ci('S2'))
+d.line([22,10,29,14],fill=ci('A3'),width=2);d.point([29,16],fill=ci('W3'))
+add('VORUOU',outline(im),15,29)
+im=new(30,30);d=dr(im)
+d.rectangle([2,20,27,29],fill=ci('D2'));d.rectangle([2,20,27,22],fill=ci('D3'));d.rectangle([11,24,18,29],fill=ci('E2'));d.rectangle([12,26,17,29],fill=ci('Z1'))
+d.ellipse([6,4,23,22],fill=ci('K1'));d.ellipse([8,5,19,16],fill=ci('K2'));d.rectangle([11,1,18,5],fill=ci('K1'));d.rectangle([12,0,17,2],fill=ci('S2'))
+d.line([22,10,29,14],fill=ci('A3'),width=2);d.point([29,16],fill=ci('W3'))
+add('VORUOU1',outline(im),15,29)
+im=new(24,26);d=dr(im)
+d.ellipse([2,6,21,25],fill=ci('R1'));d.ellipse([4,7,17,18],fill=ci('R2'));d.rectangle([6,2,17,7],fill=ci('R1'));d.ellipse([5,0,18,5],fill=ci('R3'))
+d.ellipse([8,0,15,4],fill=ci('O0'));d.line([4,15,20,15],fill=ci('R0'))
+add('CHUMTRA',outline(im),12,25)
+im=new(24,30);d=dr(im)
+d.ellipse([2,10,21,29],fill=ci('R1'));d.ellipse([4,11,17,22],fill=ci('R2'));d.rectangle([6,6,17,11],fill=ci('R1'));d.ellipse([5,4,18,9],fill=ci('R3'))
+d.polygon([(6,5),(11,8),(16,5),(14,1),(11,-1),(8,1)],fill=ci('P2'));d.polygon([(8,5),(11,7),(14,5),(11,1)],fill=ci('P3'));d.line([4,19,20,19],fill=ci('R0'))
+add('CHUMTRA1',outline(im),12,29)
+# núi đá vôi xa xa, tảng đá, thác nhỏ
+for k in range(2):
+    im=new(112,96);d=dr(im)
+    pk=[(0,95),(10,60),(18,40),(26,22),(34,12),(42,20),(50,8) if k==0 else (50,30),(58,3) if k==0 else (58,26),(66,14),(76,30),(86,24),(96,46),(104,70),(111,95)]
+    d.polygon(pk,fill=ci('A2'));d.polygon([(p[0]+4,min(95,p[1]+8)) for p in pk[1:-1]]+[(108,95),(4,95)],fill=ci('A3'))
+    for _ in range(70):
+        x=random.randrange(8,104);y=random.randrange(12,92);d.line([x,y,x+random.choice((-2,2)),y+random.randrange(3,8)],fill=ci(random.choice(['A1','A4','A2'])))
+    for _ in range(40):
+        x=random.randrange(6,106);y=random.randrange(20,94);r=random.uniform(2,5);d.ellipse([x-r,y-r*.7,x+r,y+r*.7],fill=ci(random.choice(['F1','F2','F0'])))
+    mk=new(112,96);dr(mk).polygon(pk,fill=1);a_=arr(im);a_[arr(mk)==0]=0;im=Image.fromarray(a_)
+    add('NUI%d'%k,outline(im,'A0'),56,95)
+im=new(26,18);d=dr(im);d.ellipse([1,3,24,17],fill=ci('A2'));d.ellipse([3,2,20,12],fill=ci('A3'));d.ellipse([6,3,14,8],fill=ci('A4'));d.line([5,14,20,14],fill=ci('A1'))
+add('ROCK',outline(im,'A0'),13,16)
+# biểu tượng đồ mới: liềm, rìu; tre, củi, măng, bông sen, hạt sen, búp chè, trà sen, rượu gạo, cỏ, cây chè giống, 6 vị thuốc
+icon('I_LIEM',lambda d:(d.line([3,14,7,10],fill=ci('K3'),width=2),d.arc([5,1,16,13],180,330,fill=ci('A4')),d.arc([6,2,15,12],190,320,fill=ci('A5'))))
+icon('I_RIU',lambda d:(d.line([3,14,11,4],fill=ci('K3'),width=2),d.polygon([(9,2),(15,4),(14,9),(10,6)],fill=ci('A4')),d.line([14,9,15,4],fill=ci('A5'))))
+icon('G_TRE',lambda d:[d.line([x,14,x+6,2],fill=ci(c),width=2) for x,c in((2,'F3'),(5,'V1'),(8,'F2'))]+[d.point([x+3,8],fill=ci('S3')) for x in(2,5,8)])
+icon('G_CUI',lambda d:[d.line([2,y,14,y-3],fill=ci(c),width=2) for y,c in((14,'K2'),(10,'K3'),(6,'K1'))]+[d.ellipse([12,y-5,15,y-1],fill=ci('S3')) for y in(14,10)])
+icon('G_MANG',lambda d:(d.polygon([(8,1),(3,14),(13,14)],fill=ci('S1')),d.polygon([(8,4),(6,14),(10,14)],fill=ci('S3')),d.line([4,10,12,10],fill=ci('K2'))))
+icon('G_SEN',lambda d:(d.line([8,15,8,10],fill=ci('V0')),d.polygon([(2,6),(8,11),(14,6),(12,2),(8,0),(4,2)],fill=ci('P2')),d.polygon([(5,6),(8,9),(11,6),(8,2)],fill=ci('P3')),d.point([8,6],fill=ci('Z1'))))
+icon('G_HATSEN',lambda d:[d.ellipse([x-2,y-2,x+2,y+2],fill=ci('L2')) for x,y in((5,6),(10,5),(7,10),(12,10),(4,12))]+[d.point([x,y],fill=ci('V2')) for x,y in((5,6),(10,5),(7,10),(12,10),(4,12))])
+icon('G_CHE',lambda d:[d.ellipse([x-2,y-4,x+2,y+4],fill=ci(c)) for x,y,c in((5,9,'F3'),(10,8,'V1'),(8,5,'V2'))]+[d.line([8,14,8,6],fill=ci('F1'))])
+icon('G_TRASEN',lambda d:(d.rectangle([2,6,13,14],fill=ci('L2')),d.rectangle([2,6,13,8],fill=ci('E1')),d.polygon([(4,5),(8,1),(12,5)],fill=ci('P2')),d.point([8,3],fill=ci('Z1')),d.line([5,11,10,11],fill=ci('F2'))))
+icon('G_RUOU',lambda d:(d.ellipse([3,5,12,15],fill=ci('L1')),d.rectangle([6,1,9,6],fill=ci('L1')),d.rectangle([6,0,9,1],fill=ci('E1')),d.ellipse([5,8,9,12],fill=ci('L3'))))
+icon('G_CO',lambda d:[d.line([x,15,x+s,3],fill=ci(c)) for x,s,c in((3,-1,'G1'),(5,1,'F3'),(7,0,'G3'),(9,2,'F2'),(11,-2,'G2'),(13,1,'F3'))])
+icon('G_CHEGIONG',lambda d:(d.polygon([(4,9),(12,9),(11,15),(5,15)],fill=ci('R2')),d.line([8,9,8,4],fill=ci('K2')),d.ellipse([3,2,8,6],fill=ci('F3')),d.ellipse([8,1,13,5],fill=ci('F2'))))
+for n in('NGAICUU','TIATO','KINHGIOI','GUNG','NGHE','KIMNGAN'):
+    i_=Image.fromarray(np.array(next(Image.frombytes('L',(s[1] if s[1]%4==0 else s[1]+4-s[1]%4,s[2]),bytes(BLOB[s[5]:s[5]+(s[1] if s[1]%4==0 else s[1]+4-s[1]%4)*s[2]])) for s in SPR if s[0]=='H_'+n))).crop((1,1,17,17))
+    add('G_'+n,i_,0,0)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zones.py'),encoding='utf8').read())
 # ------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8); bay=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16.
@@ -936,6 +1046,7 @@ with open('build/gfx.h','w') as o:
         o.write('static const Obj zobj_%s[]={%s};\n'%(z.key,','.join('{SP_%s,%d,%d}'%q for q in sorted(z.obj,key=lambda q:q[2]))))
         o.write('static const Warp zwarp_%s[]={%s};\n'%(z.key,','.join('{%d,%d,%d,%d,Z_%s,%d,%d,%d}'%(w[:4]+(w[4],)+w[5:]) for w in z.warps)))
     o.write('static const ZoneDef zones[NZONE]={%s};\n'%','.join('{"%s",%d,%d,%d,zmap_%s,zsol_%s,zch_%s,zobj_%s,%d,zwarp_%s,%d,SP_MINI_%s}'%(z.name,z.w,z.h,z.ms,z.key,z.key,z.key,z.key,len(z.obj),z.key,len(z.warps),z.key) for z in ZONES))
+    o.write('typedef struct{unsigned char z,x,y,k;}Node;\nstatic const Node nodes[]={%s};\n#define NNODE %d\n'%(','.join('{%d,%d,%d,%d}'%n for n in NODES),len(NODES)))
     for n,(zi,x,y) in SPOTS.items(): o.write('#define SPOT_%s_Z %d\n#define SPOT_%s_X %d\n#define SPOT_%s_Y %d\n'%(n,zi,n,x,n,y))
     o.write('static const unsigned short pals[4][256]={%s};\n'%','.join('{'+','.join(str(c15(c)) for c in p)+'}' for p in SE))
     for k,v in I.items(): o.write('#define C_%s %d\n'%(k,v))

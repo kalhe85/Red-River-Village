@@ -2,6 +2,21 @@
 
 ## Chưa phát hành
 
+- Tre, sen, chè, thuốc nam, rượu gạo (`src/nature.h`):
+  - Lò rèn bác Thiết bán liềm (60đ) và rìu (150đ); chú Hải ở phố huyện cũng bán. Hai thứ này không chiếm ô trên thanh dụng cụ: có rồi thì bấm A là tự dùng
+  - Bụi tre lớn dần 4 bậc như cây gỗ: gốc tre, măng, tre non, bụi tre già. Mỗi đêm có một cơ hội lên bậc (tháng Mười trở đi chậm, đêm mưa nhanh hơn). Bụi già bổ rìu 3 nhát (2 nhát khi Trồng trọt cấp 3) được 3 tre, 2 củi; tre non được 1 tre, 1 củi; măng thì đào (tháng Ba đến tháng Bảy được 2 măng). 3 bụi tre trong vườn nhà, 8 bụi trong rừng tre trên đồi
+  - Làm nhà mới cần thêm tre làm kèo: 6, 12, 20 cây cho từng cấp
+  - Đầm sen ở cánh đồng (6 khóm): hoa sen tháng Tư đến tháng Sáu, gương sen (3 hạt) tháng Bảy, tháng Tám, sen tàn mùa thu, ngủ đông
+  - Vườn chè sau nhà (6 chỗ trồng): mua cây chè giống (40đ, ở ông lang hoặc cô Hằng), 7 ngày sau hái búp, búp ra 3 ngày một lần từ tháng Hai đến tháng Mười. Đồi chè dại trên núi hái được luôn
+  - Ngoài sân có vò rượu: 3 thóc và 2 bó củi, ủ 2 ngày ra 2 chai rượu gạo (bán 45đ). Chum ướp trà sen: 2 bông sen và 2 búp chè, qua một đêm ra 1 gói trà sen (bán 70đ). Có lời dặn trẻ con không uống rượu; bé Tí, bé Mít, sư cô không nhận rượu
+  - Cỏ dại mọc ngẫu nhiên trên ô đất trống sau khi sửa đình (tối đa 10 ô), phải có liềm mới phát được, được bó cỏ cho lợn ăn. Có liềm thì gặt lúa một lượt 3 ô
+  - Khu mới thứ 9: Đồi núi, đi từ cuối nghĩa trang. Núi đá vôi, suối và cầu gỗ, rừng tre, đồi chè, nhà ông lang Phúc. 12 cây thuốc nam theo mùa: ngải cứu, tía tô, kinh giới, gừng, nghệ (phải đào), kim ngân. Lần đầu hái có lời kể công dụng, ghi vào sổ tay mục Chuyện. Ông lang mua thuốc nam giá cao hơn 30%
+  - Túi có ngăn thứ ba "Đồ quê": xem công dụng, ăn hạt sen, trà sen, biếu quà (mỗi người thích thứ riêng, ví dụ cụ Đồ thích trà sen)
+  - Món mới: canh măng (biết sẵn), chè hạt sen (sư cô Tâm dạy khi thân 4 tim). Đủ 29 món
+- Mã lưu thêm liềm, rìu, chè đã trồng, cây thuốc đã biết, vò rượu, chum trà, đồ quê, 2 món mới, bậc từng bụi tre (ở cuối mã). Mã cũ vẫn nạp được: chưa có liềm, rìu, bụi tre đều đã lớn. Chưa ghi số ngày chờ của khóm sen, búp chè, cây thuốc và cỏ dại: nạp lại thì sen, chè, thuốc hái được ngay, cỏ dại mất
+- `test.sh` thêm khối tre, sen, chè, thuốc, rượu (ảnh a0-ab). Bot pace cả năm mua liềm rìu khoảng ngày 28, tự chặt tre để làm nhà, lên nhà năm gian như trước; việc làng 14/15, cá 13-14% tiền bán hàng
+- Máy DS (giả lập): chỗ nặng nhất là rừng tre trên đồi, 28,5 ms mỗi khung, vẫn đủ 30 khung/giây
+
 - Nhạc mới, hết bị vỡ tiếng: thay sóng vuông chói bằng tiếng đàn mềm (đàn bầu, sáo, đàn tranh), nốt luyến, rung, ngân và tắt dần; đổi nốt không còn tiếng lách tách. Ba bài tự sáng tác theo làn điệu quan họ: ban ngày (đàn bầu), ban đêm (sáo), chợ phiên và ngày hội (đàn tranh). Thêm tiếng chuông chùa. `tools/nhac.c` dựng các tệp WAV để nghe thử trên máy tính
 - Khu mới: Phố huyện, đi từ đầu đê phía đông. Dãy nhà ống, phố lát gạch, cây bàng, cột đèn, chợ huyện có mái ngói
   - Cô Hằng ở chợ huyện: ngày nào cũng mua nông sản, cá đúng giá, bán hạt giống đúng vụ và mọi đồ bếp
