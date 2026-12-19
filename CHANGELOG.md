@@ -2,6 +2,8 @@
 
 ## Chưa phát hành
 
+- Sửa lỗi trên DSi thật: mèo (hoặc chó) và gà mái trước nhà bị kẹt, nấp sau vò rượu và chum ướp trà, vì hai cái chum đặt đúng chỗ con vật nằm. Dời vò rượu ra góc sân cạnh giếng, chum ướp trà ra cạnh đường đất phía đông; `test.sh` kiểm tra chỗ nằm của con vật không bị vật gì chắn
+- README: ghi rõ game lấy cảm hứng và học nhiều cách chơi từ Stardew Valley; hình, nhạc, nhân vật, nội dung đều tự làm
 - Tre, sen, chè, thuốc nam, rượu gạo (`src/nature.h`):
   - Lò rèn bác Thiết bán liềm (60đ) và rìu (150đ); chú Hải ở phố huyện cũng bán. Hai thứ này không chiếm ô trên thanh dụng cụ: có rồi thì bấm A là tự dùng
   - Bụi tre lớn dần 4 bậc như cây gỗ: gốc tre, măng, tre non, bụi tre già. Mỗi đêm có một cơ hội lên bậc (tháng Mười trở đi chậm, đêm mưa nhanh hơn). Bụi già bổ rìu 3 nhát (2 nhát khi Trồng trọt cấp 3) được 3 tre, 2 củi; tre non được 1 tre, 1 củi; măng thì đào (tháng Ba đến tháng Bảy được 2 măng). 3 bụi tre trong vườn nhà, 8 bụi trong rừng tre trên đồi

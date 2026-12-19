@@ -90,8 +90,8 @@ static void nature_(void){if(!farmOn||mode!=PLAY||S.quest<6||tmin>1050)return;
   if((S.gear&3)!=3&&S.money>=900&&!houseCan()){if(!near(N_THIET))return;P(K_A);if(mode==DLG)skip();if(mode==SHOP&&shopMkt==4){for(sel=0;sel<2;sel++)buysell(1);mins("Mua liem, riu");}if(mode==DLG)skip();mode=PLAY;}
   if(S.gear&G_RIU&&S.hlv<3)for(int i=0;i<NNODE;i++)if(nodes[i].z==Z_FARM&&nodes[i].k==K_TRE&&treStage(i)>=2&&S.pan[P_TRE]<hTre[S.hlv]+4){
     below(Z_FARM,nodes[i].x,nodes[i].y);for(int t=0;t<4&&treStage(i)>=2&&S.energy>=12;t++)act();if(mode==DLG)skip();mode=PLAY;}
-  if(S.brew[0]==1){below(Z_FARM,8,10);act();ruouN+=2;}
-  if(!S.brew[0]&&S.pan[P_CUI]>=2&&S.item[RICE]>=keepFor(RICE)+16&&S.energy>=12){below(Z_FARM,8,10);act();if(mode==DLG)skip();mode=PLAY;}
+  if(S.brew[0]==1){below(Z_FARM,9,8);act();ruouN+=2;}
+  if(!S.brew[0]&&S.pan[P_CUI]>=2&&S.item[RICE]>=keepFor(RICE)+16&&S.energy>=12){below(Z_FARM,9,8);act();if(mode==DLG)skip();mode=PLAY;}
   if(S.pan[P_TRE]>treN)treN=S.pan[P_TRE];}
 static void bed(void){if(mode==DLG)skip();if(mode!=PLAY&&mode!=NIGHT)mode=PLAY;if(mode==PLAY){travel(Z_INSIDE,13,5);face(1);P(K_A);}F(0,70);if(mode!=PLAY)mode=PLAY;}
 static void run(int seed,int fishing,int year){fishOn=fishing;vcount=0;cungN=0;memN=toolN=0;animSold=0;frame=0;caught=fishSold=cropSold=0;memset(planted,0,sizeof planted);game_init(seed);F(0,2);P(K_A);if(mode==NEWC)P(K_START);F(0,2);skip();chief();sow(DO,6);sow(KHOAI,4);sow(RICE,6);water_();
