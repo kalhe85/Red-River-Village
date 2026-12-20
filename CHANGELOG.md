@@ -7,6 +7,12 @@
   - Bóng đổ hình bầu dục dưới người, con vật, cây, giếng, chum, đống rơm, đá (bảng màu bóng `shadeLUT`, độ rộng bóng ở `sprs[].sh`)
   - Nhân vật mới: đầu to, có mắt và má hồng, tay buông hai bên, cao 25-26 điểm (trước 23)
   - Máy DS (giả lập): chỗ nặng nhất vẫn là rừng tre trên đồi, 29,9 ms mỗi khung, đủ 30 khung/giây
+- Đồ họa, bước 2:
+  - Tán cây vẽ thành từng cụm lá tròn có viền sẫm, thân vừa, chỗ sáng phía trên (cây đa, cây bàng xòe từng tầng); hàm `clumps()` trong `tools/art.py`
+  - Mái ngói tối dần ra hai mép, mái tranh xếp thành từng lớp rơm gợn; bóng mái hắt xuống tường (`darker()`). Nhà ông lang dùng chung mái tranh mới
+  - Nền cỏ: mảng sáng tối to và mềm, khóm cỏ 2-3 ngọn, ngọn cỏ trùm ra mép đường đất
+  - Nước xanh trong hơn, có gợn sóng sáng; cỏ tươi hơn một chút
+  - Số ô bản đồ gần như không đổi (2.150 ô, 537 KB); máy DS (giả lập) vẫn 29,8 ms ở chỗ nặng nhất
 - Sửa lỗi trên DSi thật: mèo (hoặc chó) và gà mái trước nhà bị kẹt, nấp sau vò rượu và chum ướp trà, vì hai cái chum đặt đúng chỗ con vật nằm. Dời vò rượu ra góc sân cạnh giếng, chum ướp trà ra cạnh đường đất phía đông; `test.sh` kiểm tra chỗ nằm của con vật không bị vật gì chắn
 - README: ghi rõ game lấy cảm hứng và học nhiều cách chơi từ Stardew Valley; hình, nhạc, nhân vật, nội dung đều tự làm
 - Tre, sen, chè, thuốc nam, rượu gạo (`src/nature.h`):

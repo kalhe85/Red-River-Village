@@ -11,6 +11,7 @@ def pnoise(s):
 PN1=pnoise(32);PN2=pnoise(8);PN3=prng.rand(PER,PER);PNX=pnoise(8);PNY=pnoise(8);PNR=pnoise(16)
 # khóm cỏ, hoa dại: vị trí cố định trong một chu kỳ
 TUFT=[(prng.randint(2,PER-3),prng.randint(3,PER-2),['G0','G0','G4'][prng.randint(3)]) for _ in range(70)]
+TUFT2=[(x,y,prng.randint(3)) for x,y,_ in TUFT]+[(prng.randint(3,PER-4),prng.randint(4,PER-2),prng.randint(3)) for _ in range(40)]   # khóm cỏ kiểu mới: 2-3 ngọn
 FLOW=[(prng.randint(2,PER-3),prng.randint(3,PER-3),['Z0','Z1','P3'][prng.randint(3)]) for _ in range(7)]
 def per(a,H,W): return np.tile(a,(H//PER+1,W//PER+1))[:H,:W]
 BASE={'K':'g','E':'v','U':'b','O':'g','G':'g','R':'g','I':'g','D':'b','W':'b','T':'m','#':'g','c':'s','B':'g','Z':'f','S':'f','A':'f','C':'f','J':'f','H':'f','X':'g','Y':'g','L':'g','M':'g'}      # ô đánh dấu vẽ giống ô nào
@@ -62,12 +63,6 @@ def forge():
     d.rectangle([7,2,12,8],fill=ci('A1'));d.rectangle([7,2,8,8],fill=ci('A2'))
     d.rectangle([24,26,31,34],fill=ci('K1'));d.rectangle([21,21,33,25],fill=ci('A1'));d.rectangle([21,21,33,22],fill=ci('A3'));d.polygon([(21,21),(17,22),(21,24)],fill=ci('A2'))
     return outline(im)
-def thatch(a,x0,y0,x1,y1,inset):
-    for y in range(y0,y1+1):
-        t=(y-y0)/max(1,y1-y0); ins=int(inset*(1-t))
-        for x in range(x0+ins,x1-ins+1):
-            k=2+(x*7+(y//6)*5)%3-(1 if y%6==5 else 0)-(1 if t>.8 else 0)+(1 if t<.2 else 0); a[y,x]=ci('S%d'%max(0,min(4,k)))
-            if y==y1 and x%3==0: a[y,x]=0
 # nhà tranh vách đất
 im=new(84,64);d=dr(im)
 d.rectangle([8,30,75,62],fill=ci('D3'))
@@ -77,7 +72,7 @@ d.rectangle([36,40,48,62],fill=ci('K1'));d.rectangle([37,41,47,62],fill=ci('K2')
 for a_ in(14,56):
     d.rectangle([a_,40,a_+13,50],fill=ci('O0'))
     for x in range(a_+1,a_+13,3): d.line([x,40,x,50],fill=ci('K3'))
-a=arr(im).copy(); thatch(a,1,2,82,33,16); im=outline(Image.fromarray(a)); add('HUT',im,42,62)
+im=thatch(im,1,2,82,33,16); im=outline(im); add('HUT',im,42,62)
 add('FORGE',forge(),17,34)
 # chùa
 im=new(176,104);d=dr(im)
@@ -189,14 +184,20 @@ def paint(z):
         out=np.full(mask.shape,ci(cols[0]),np.uint8)
         for c,t in zip(cols[1:],th): out[v>t]=ci(c)
         M[mask]=out[mask]
-    shade(np.ones((H,W),bool),['G1','G2','G3'],n1*.6+n2*.4+(n3-.5)*.16,[.36,.66])
+    # cỏ: nền một màu, mảng sáng tối to và mềm (ít loang lổ), nhiều khóm cỏ có ngọn rõ
+    gv=n1*.7+n2*.3+(n3-.5)*.05
+    shade(np.ones((H,W),bool),['G1','G2','G3'],gv,[.22,.7])
+    edge=(np.abs(gv-.7)<.012)&(((xx+yy)&1)==0); M[edge]=ci('G3')     # chuyển màu chấm xen kẽ cho mềm
+    edge=(np.abs(gv-.22)<.012)&(((xx+yy)&1)==0); M[edge]=ci('G1')
     g=isin(hard,'g')
+    BL=(((-2,0,'G0'),(-2,-1,'G1'),(-1,-2,'G3')),((0,0,'G0'),(0,-1,'G1'),(0,-2,'G1'),(0,-3,'G4')),((2,0,'G0'),(2,-1,'G1'),(3,-2,'G3')))
     for oy in range(0,H,PER):
         for ox in range(0,W,PER):
-            for x,y,c in TUFT:
-                for dx,dy in((0,0),(0,-1),(-1,-2),(1,-2),(2,-1)):
-                    X,Y=ox+x+dx,oy+y+dy
-                    if 0<=X<W and 0<=Y<H and g[Y,X]: M[Y,X]=ci(c)
+            for x,y,k in TUFT2:
+                for bl in BL[:2+(k>0)]:
+                    for dx,dy,c in bl:
+                        X,Y=ox+x+dx-(k==2),oy+y+dy
+                        if 0<=X<W and 0<=Y<H and g[Y,X]: M[Y,X]=ci(c)
             for x,y,c in FLOW:
                 for dx,dy in((0,-1),(0,1),(-1,0),(1,0),(0,0)):
                     X,Y=ox+x+dx,oy+y+dy
@@ -209,6 +210,12 @@ def paint(z):
     pe=pm&~(np.roll(pm,2,0)&np.roll(pm,-1,0)&np.roll(pm,1,1)&np.roll(pm,-1,1))
     shade(pm,['D2','D3','D4'],n1*.4+n2*.4+n3*.2,[.36,.7]); M[pe]=ci('D1')
     peb=pm&~pe&(n3>.993); M[peb]=ci('D1'); M[np.roll(peb,1,0)&pm]=ci('D4')
+    # ngọn cỏ mép đường trùm ra mặt đất (mép trên và hai bên)
+    gr=isin(hard,'g')
+    tip=pm&np.roll(gr,1,0)&((((xx%16)*5)%7)<2)
+    M[tip]=ci('G1'); M[np.roll(tip,1,0)&pm&~np.roll(gr,2,0)&((xx%8)==0)]=ci('G0')
+    for sx in(1,-1):
+        tip=pm&np.roll(gr,sx,1)&((((yy%16)*5)%7)<2); M[tip]=ci('G1')
     # mặt đê: viền cỏ dày hai bên
     dm=isin(hard,'d'); dtop=dm&~np.roll(dm,3,0); dbot=dm&~np.roll(dm,-3,0)
     M[dtop|dbot]=ci('G0'); M[dm&~np.roll(dm,4,0)&~dtop]=ci('G1')
@@ -231,6 +238,7 @@ def paint(z):
             r=np.roll(a,k,0); r[:k]=a[:1]; return r
         top=wy&~dn(wy,5); M[top]=ci('D1'); M[wy&~dn(wy,2)]=ci('D0'); M[top&~(wy&~dn(wy,4))]=ci('W0')
         ed=~wy&(np.roll(wy,1,0)|np.roll(wy,-1,0)|np.roll(wy,1,1)|np.roll(wy,-1,1))&~isin(hard,'k'); M[ed]=ci('G0' if wc=='w' else 'D1')
+        rip=wy&(per(PN2,H,W)>.62)&((yy%8)==3)&(((xx+yy*3)%16)<4)&~dn(wy,6); M[rip]=ci('W3')   # gợn sóng sáng
         sp=wy&(per(PN3,H,W)>.985); M[sp]=ci('Y1'); M[np.roll(sp,1,1)&wy]=ci('Y2'); M[np.roll(sp,2,1)&wy]=ci('Y0')
     # cầu ao, bến gỗ
     km=isin(hard,'k')

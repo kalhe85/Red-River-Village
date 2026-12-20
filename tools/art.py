@@ -6,10 +6,10 @@ PAL=[(255,0,255)]; IDX={}
 def ramp(n,cols):
     for i,c in enumerate(cols):
         IDX[n+str(i)]=len(PAL); PAL.append(tuple(int(c[j:j+2],16) for j in(0,2,4)))
-ramp('G','3f6b2c 558a35 6fa843 8cc152 aed66a'.split())      # cỏ (đổi theo mùa)
+ramp('G','3a6a2a 4f8a32 69aa3e 88c64c abdc64'.split())      # cỏ (đổi theo mùa)
 ramp('F','1f3f24 2f5c2e 437c38 5f9c45 86bd58'.split())      # lá cây, tre
-ramp('W','2b5d74 3a7a8c 4f97a3 77b9b8'.split())             # nước
-ramp('Y','4a8c9b 5aa0a9 77b9b8 5aa0a9'.split())             # nước lấp lánh (xoay màu)
+ramp('W','28567a 33719a 448fb5 7cbfd8'.split())             # nước
+ramp('Y','4486ad 56a1c4 8ccbe0 56a1c4'.split())             # nước lấp lánh (xoay màu)
 ramp('D','6b4a2f 8c6541 ab8156 c69c6d dab988'.split())      # đất
 ramp('M','3e2c20 553c2a 6d4e36 866346'.split())             # đất cày
 ramp('B','8e4a36 aa5f45 c27a5a d4967a'.split())             # gạch sân
@@ -81,6 +81,14 @@ def noise(h,w,s):
     fy=fy*fy*(3-2*fy);fx=fx*fx*(3-2*fx)
     a=g[y0][:,x0];b=g[y0][:,x0+1];c=g[y0+1][:,x0];d=g[y0+1][:,x0+1]
     return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy
+def darker(a,ys,x0,x1,steps=1):
+    """bóng mái hắt xuống tường: đổi từng điểm sang màu tối hơn cùng dải"""
+    inv={v:k for k,v in IDX.items() if len(k)==2 and k[1].isdigit()}
+    for y in ys:
+        if not 0<=y<a.shape[0]: continue
+        for x in range(max(0,x0),min(a.shape[1],x1+1)):
+            k=inv.get(int(a[y,x]))
+            if k and k[0] not in 'QTYZ': a[y,x]=IDX[k[0]+str(max(0,int(k[1])-steps))]
 def foliage(im,cx,cy,r,n,cols=('F0','F1','F2','F3','F4'),sq=.8):
     """tán lá: nhiều cụm nhỏ, sáng ở trên trái"""
     d=dr(im); pts=[]
@@ -92,6 +100,22 @@ def foliage(im,cx,cy,r,n,cols=('F0','F1','F2','F3','F4'),sq=.8):
             rel=((x-cx)+(y-cy)*1.4)/r
             if k>=3 and rel>-.1+(.3 if k==3 else -.2): continue
             x1=x+off*.6;y1=y+off; d.ellipse([x1-cr,y1-cr*.8,x1+cr,y1+cr*.8],fill=ci(cols[k]))
+def clumps(im,cx,cy,rx,ry,n,rmin=6,rmax=9,cols=('F0','F1','F2','F3','F4'),sq=.85):
+    """tán lá từng cụm tròn rõ khối (kiểu tranh điểm ảnh nông trại): mỗi cụm viền sẫm, thân vừa, sáng ở trên trái; cụm dưới che cụm trên"""
+    d=dr(im); pts=[]
+    for _ in range(n):
+        a=random.random()*6.283; q=math.sqrt(random.random())
+        pts.append((cx+q*rx*math.cos(a),cy+q*ry*math.sin(a),random.uniform(rmin,rmax)))
+    pts.sort(key=lambda p:p[1])
+    for x,y,r in pts:
+        low=(y-cy)/max(1,ry)
+        e=lambda k,dx=0,dy=0:[x+dx-r*k,y+dy-r*k*sq,x+dx+r*k,y+dy+r*k*sq]
+        d.ellipse(e(1.0,0,1),fill=ci(cols[0]))
+        d.ellipse(e(.92),fill=ci(cols[1]))
+        d.ellipse(e(.72,-.6,-.8),fill=ci(cols[2]))
+        if low<.55:
+            d.ellipse(e(.38,-r*.32,-r*.36),fill=ci(cols[3]))
+            for _ in range(2): d.point([x-r*.4+random.uniform(-1.5,1.5),y-r*.5*sq+random.uniform(-1,1)],fill=ci(cols[4]))
 def roof(im,x0,y0,x1,y1,inset,curl=0):
     """mái ngói: thang, hàng ngói vảy"""
     a=arr(im).copy()
@@ -106,7 +130,9 @@ def roof(im,x0,y0,x1,y1,inset,curl=0):
             h=((x+(r%2)*3)//6*31+r*17)%11
             if h==0:k+=1
             if h==1:k-=1
+            if x<x0+ins+3 or x>x1-ins-3: k-=1
             a[y,x]=ci('R%d'%max(0,min(4,k)))
+    darker(a,range(y1+1,y1+4),x0+2,x1-2); darker(a,[y1+1],x0+2,x1-2)
     im=Image.fromarray(a);d=dr(im)
     d.rectangle([x0+inset-2,y0-3,x1-inset+2,y0],fill=ci('R1'));d.line([x0+inset-2,y0-3,x1-inset+2,y0-3],fill=ci('R4'))
     d.line([x0,y1,x1,y1],fill=ci('R0'))
@@ -138,9 +164,14 @@ def thatch(im,x0,y0,x1,y1,inset):
     for y in range(y0,y1+1):
         t=(y-y0)/(y1-y0); ins=int(inset*(1-t)**1.1)
         for x in range(x0+ins,x1-ins+1):
+            ry=(y-y0)%6; wav=int(1.2*math.sin(x*.55+(y-y0)//6*1.7))
             k=2+((x*7+y*3)%5==0)-((x*3+y*5)%7==0)+(1 if t<.2 else 0)-(1 if t>.85 else 0)
-            if (y-y0)%5==4 and (x+y)%3: k-=1
+            if ry+wav<=0: k+=1
+            if ry+wav>=5: k-=2
+            elif ry+wav==4: k-=1
+            if x<x0+ins+3 or x>x1-ins-3: k-=1
             a[y,x]=ci('S%d'%max(0,min(4,k)))
+    darker(a,range(y1+1,y1+5),x0+3,x1-3); darker(a,[y1+1,y1+2],x0+3,x1-3)
     im=Image.fromarray(a);d=dr(im);d.line([x0+inset,y0,x1-inset,y0],fill=ci('S0'));d.line([x0,y1,x1,y1],fill=ci('S0'))
     for x in range(x0+2,x1,4): d.line([x,y1,x+1,y1+2],fill=ci('S1'))
     return im
@@ -265,7 +296,7 @@ for x0,x1,w in((46,46,9),(39,30,3),(53,62,3),(42,36,4),(51,57,4),(34,25,2),(59,6
     d.line([x0,50,x1,96],fill=ci('K1'),width=w); d.line([x0-1,50,x1-1,96],fill=ci('K3'),width=max(1,w//3))
 for k in range(8): d.line([38+k*2,94,30+k*4,97],fill=ci('K1'))
 d.rectangle([43,84,49,92],fill=ci('E1'));d.rectangle([44,86,48,91],fill=ci('O0'));d.point([46,90],fill=ci('Z1'))
-foliage(im,46,36,36,130); d=dr(im)
+clumps(im,46,38,34,26,34,7,11); d=dr(im)
 for x in(20,28,64,72,56): d.line([x,56,x,random.randrange(66,78)],fill=ci('K2'))
 add('BANYAN',outline(im,'F0'),46,96)
 # bụi tre
@@ -851,11 +882,9 @@ add('MARKET',outline(im),88,94)
 # cây bàng: tán xòe từng tầng
 im=new(72,88);d=dr(im)
 d.line([36,86,36,20],fill=ci('K1'),width=5);d.line([35,86,35,24],fill=ci('K3'))
-for y,w in((60,30),(44,26),(28,20),(14,12)):
+for y,w in((14,12),(28,20),(44,26),(60,30)):   # cây bàng: tán xòe từng tầng, mỗi tầng một hàng cụm lá dẹt
     d.line([36-w,y+2,36+w,y+2],fill=ci('K1'),width=2)
-    for _ in range(26):
-        x=36+random.uniform(-w-4,w+4);yy=y+random.uniform(-6,2);r=random.uniform(3,6)
-        d.ellipse([x-r,yy-r*.6,x+r,yy+r*.6],fill=ci(random.choice(['F1','F2','F2','F3','F4'])))
+    clumps(im,36,y-2,w,3,max(5,w//3),4,7,sq=.6); d=dr(im)
 for _ in range(10):
     x=random.uniform(8,64);yy=random.uniform(10,62);d.ellipse([x-2,yy-1,x+2,yy+1],fill=ci(random.choice(['E2','Z2'])))
 add('BANGTREE',outline(im,'F0'),36,86)
