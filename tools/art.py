@@ -937,6 +937,18 @@ for y,(a,b) in zip((11,13,15,17,19,21),((5,22),(8,19),(3,12),(15,25),(9,18),(12,
 add('MOONREF',im,14,5)
 # ------------------------------------------------------------ tre, sen, chè, cây thuốc, đồi núi (0.2)
 person('LANG',hair='A5',kerchief='K1',cl=('C2','C1'),pt=('L1','L0'))          # ông lang thuốc nam
+# nhân vật trong truyện xưa (tự vẽ theo lời tả trong truyện, mỗi người một nhiệm vụ)
+person('LAOHAC',hair='A4',cl=('C1','C0'),pt=('C1','C0'),skin=('N1','N0'))   # lão Hạc: tóc bạc, áo nâu
+person('THINO',hair='O0',kerchief='K1',cl=('K2','K1'),pt=('O0','O1'))         # Thị Nở
+person('LIEN',hair='O0',cl=('L2','L0'),pt=('O0','O1'),braid=1)                # chị Liên
+person('AN',hair='O0',cl=('U2','U1'),pt=('A0','O0'))                          # bé An
+person('SON',hair='O0',cl=('U1','U0'),pt=('A0','O0'))                         # bé Sơn mặc áo bông
+person('THANH',hair='O0',cl=('L3','L1'),pt=('A1','A0'))                       # anh Thanh đi làm trên tỉnh về
+person('TAM',hat=1,cl=('P1','P0'),pt=('O0','O1'))                             # cô Tâm hàng xén
+person('COM',hat=1,cl=('V1','V0'),pt=('O0','O1'))                             # cô hàng cốm
+person('DAU',hair='O0',kerchief='C0',cl=('C2','C1'),pt=('O0','O1'))           # chị Dậu
+person('VAN',hair='O0',kerchief='O0',cl=('L2','L1'),pt=('L1','L0'))           # anh khóa Vân: khăn đen, áo trắng
+person('MO',hair='A3',kerchief='E1',cl=('C1','C0'),pt=('C0','O0'),skin=('N1','N0'))  # ông Mõ
 # tre non: khóm thấp, ít cây
 im=new(30,40);d=dr(im)
 for i in range(5):

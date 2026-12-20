@@ -54,6 +54,8 @@ Chủ dự án đã chốt (2026-12-19):
 
 12. Tre, sen, chè, thuốc nam, rượu, khu Đồi núi (chủ dự án yêu cầu 2026-12-19, học cách chặt cây mọc lại của game nông trại): xong. `src/nature.h`; chỗ khai thác là bảng `nodes` do `tools/zones.py` sinh (`Zone.node`, loại `K_TRE`, `K_SEN`, `K_CHE`, `K_CHENHA`, `K_H0`+). Đồ mới nằm cuối mảng đồ bếp `pan` (từ `NPAN1`, icon `panIcon`) vì mặt nạ thích/ghét quà theo `NI` chỉ có 32 bit. Liềm, rìu là bit trong `S.gear`, không vào thanh dụng cụ. `natureMorning` chạy trong `nextday` (không trong `morning`, vì nạp mã cũng gọi `morning`). Ông lang `N_LANG` (`shopMkt` 5), lò rèn `shopMkt` 4. Nhà cần thêm tre `hTre`.
 
+13. Truyện xưa (chủ dự án yêu cầu 2026-12-20): xong. `src/tales.h` (bảng `tale`: nhân vật, mùa, việc nhờ, đoạn truyện, giới thiệu sách) và `src/talefn.h`. Nhân vật là NPC từ `N_MO` trong `people.h`, ra mặt theo khung ngày (`taleMorning`, ngoài mùa thì `z=255`). Chỉ lấy một đoạn hay của mỗi truyện, bỏ đoạn quá buồn hoặc chưa hợp tuổi (Lão Hạc, Chí Phèo, Tắt đèn). Mã lưu: `S.tale` 2 bit mỗi truyện ở cuối mã.
+
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 
 ## Nhạc và hình mới

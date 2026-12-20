@@ -309,7 +309,7 @@ int main(void){
    brewAct(1);assert(mode==DLG);fits(dlgAll,224,4);skip();
    travel(Z_FARM,SPOT_RUOU_X>>4,(SPOT_RUOU_Y>>4)+1);F(0,2);shot("a5_vo_ruou");
    /* con vật (trâu, gà, chó mèo) không được đứng trong ô chắn: trước đây vò rượu, chum trà đè đúng chỗ mèo và gà nằm, chúng kẹt sau chum */
-   for(int i=0;i<NNPC;i++)if(npc[i].kind==2){const ZoneDef*q=&zones[npc[i].z];int R=i==N_BUFF?40:26,ry=i==N_BUFF?4:13,x=npc[i].hx,y=npc[i].hy;
+   for(int i=0;i<NNPC;i++)if(npc[i].kind==2&&npc[i].z<NZONE){const ZoneDef*q=&zones[npc[i].z];int R=i==N_BUFF?40:26,ry=i==N_BUFF?4:13,x=npc[i].hx,y=npc[i].hy;
      assert(!q->sol[(y>>4)*q->w+((x-6)>>4)]&&!q->sol[(y>>4)*q->w+((x+6)>>4)]);
      for(int k=0;k<2;k++){int sx=k?SPOT_TRA_X:SPOT_RUOU_X,sy=k?SPOT_TRA_Y:SPOT_RUOU_Y;if(npc[i].z==Z_FARM)assert(iabs(sx-x)>R+8||iabs(sy-y)>ry+8);}}
    natureMorning();brewAct(0);assert(!S.pan[P_RUOU]);mode=PLAY;natureMorning();brewAct(0);assert(S.pan[P_RUOU]==2);mode=PLAY;
@@ -332,6 +332,24 @@ int main(void){
    /* mã lưu giữ bậc bụi tre, chè đã trồng, liềm rìu, vò rượu */
    {S.nd[tn]=2;S.brew[0]=3;typeof(S) sv=S;mkcode();assert(loadcode());assert(S.nd[tn]==2&&S.gear==sv.gear&&S.tea==sv.tea&&S.hseen==sv.hseen&&S.brew[0]==3&&S.pan[P_TRE]==sv.pan[P_TRE]&&S.pan[P_RUOU]==sv.pan[P_RUOU]);mode=PLAY;}
    puts("tre, sen, che, thuoc, ruou ok");}
+  {/* truyện xưa: mọi trang vừa khung; mỗi nhân vật ra mặt đúng mùa, đi tới được, nhờ việc, kể đoạn truyện rồi giới thiệu sách */
+   for(int k=0;k<NTALE;k++){const Tale*t=&tale[k];const char*x[5]={t->ask,t->wait,t->done,t->after,t->intro};for(int j=0;j<5;j++){fits(x[j],224,4);assert(strlen(x[j])<899);}
+     assert(t->s<=t->e&&t->e<120&&textw(t->name)+12+54<236&&textw(t->book)+12+54<236);sbeg();sadd("Có người lạ ghé làng: ");sadd(t->name);sadd(". Ở ");addlow(t->where);sadd(".");fits(sb,224,2);}
+   fits("Em là An. Chị Liên bảo phải thức đợi tàu... mà em buồn ngủ quá!",224,4);fits("Gâu gâu! (Cậu Vàng vẫy đuôi rối rít, rồi chạy lại nằm dưới chân lão Hạc.)",224,4);
+   for(int k=0;k<NTALE;k++){const Tale*t=&tale[k];int i=t->npc;newgame();mode=PLAY;S.quest=6;S.money=500;S.day=t->s?t->s-1:119;morning();assert(npc[i].z==255);
+     S.day=t->s;morning();assert(npc[i].z<NZONE&&npc[i].kind==0);{int z0=zone;setzone(npc[i].z);assert(!solidAt(npc[i].x,npc[i].y-2));setzone(z0);}
+     assert(taleNews());
+     assert(near(i));P(K_A);assert(mode==DLG&&S.tale[k]==1&&!strcmp(dlgName,t->name));if(i==N_LAOHAC){F(0,40);shot("b0_lao_hac");}skip();mode=PLAY;
+     P(K_A);assert(mode==DLG&&!strncmp(dlgAll,t->wait,20));skip();mode=PLAY;
+     if(t->type==TK_ITEM)S.item[t->a]=t->need;if(t->type==TK_PAN)S.pan[t->a]=t->need;if(t->type==TK_TIME)tmin=t->need*10+10;if(t->type==TK_TALK)for(int j=0;j<t->need;j++)talked[j]=1;
+     int m=S.money;P(K_A);assert(mode==DLG&&S.tale[k]==2&&S.money==m+t->pay);if(i==N_LIEN){F(0,40);shot("b1_hai_dua_tre");}
+     for(int g=0;g<400&&mode==DLG&&strcmp(dlgName,"Truyện gốc");g++)P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Truyện gốc"));if(i==N_SON){F(0,40);shot("b2_truyen_goc");}skip();assert(mode==PLAY);
+     if(t->type==TK_ITEM)assert(!S.item[t->a]);if(t->type==TK_PAN)assert(!S.pan[t->a]);if(t->rk==TR_DISH)assert(S.dsh[t->ri]==t->rc);
+     P(K_A);assert(mode==DLG&&!strcmp(dlgAll,t->after));skip();mode=PLAY;
+     typeof(S) sv=S;mkcode();assert(loadcode());for(int j=0;j<NTALE;j++)assert(S.tale[j]==sv.tale[j]);}
+   {S.day=tale[taleOf(N_LAOHAC)].s+5;morning();assert(npc[N_VANG].z==Z_VILLAGE&&npc[N_AN].z==255);assert(near(N_VANG));P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Cậu Vàng"));skip();mode=PLAY;}
+   for(int k=0;k<NTALE;k++)S.tale[k]=k%3?2:0;mode=PLAY;bookTab=1;openBook();sel=NPPL*5+12+NHERB+1;F(0,2);shot("b3_so_tay_sach");P(K_A);assert(mode==DLG&&!strcmp(dlgName,tale[1].book));skip();assert(mode==BOOK);mode=PLAY;
+   puts("truyen xua ok");}
   {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
    hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);
    int d=S.day,m=S.money,hl=S.hlv,x0=S.xp[0],g=S.girl;game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("88_tieu_de_luu");

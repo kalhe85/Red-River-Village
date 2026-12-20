@@ -65,6 +65,23 @@ Nhạc có ba bài tự sáng tác theo làn điệu dân ca quan họ: bài ban
 
 Sau khi sửa xong đình làng, mỗi tháng âm lịch có việc làng và ngày lễ riêng: hội làng, Tết Hàn thực, hộ đê mùa lũ, rước đèn Trung thu, thả cá chép tiễn ông Táo... Ai có việc nhờ thì có dấu chấm than trên đầu.
 
+Truyện xưa: suốt năm có 10 nhân vật trong các truyện văn học về làng quê Bắc Bộ trước năm 1945 ghé làng, mỗi người vào một mùa, nhờ một việc nhỏ. Mỗi truyện chỉ lấy một đoạn hay, kể lại bằng lời dễ hiểu cho trẻ, bỏ những đoạn quá buồn. Giúp xong thì có trang giới thiệu truyện gốc (tác giả, năm viết, lớp học) để tìm sách đọc thêm; sổ tay mục Chuyện ghi lại. Lỡ mùa thì năm sau nhân vật lại về.
+
+| Tháng | Nhân vật | Truyện | Tác giả |
+|---|---|---|---|
+| Giêng, Hai | ông Mõ | Việc làng | Ngô Tất Tố |
+| Ba | anh Thanh | Dưới bóng hoàng lan | Thạch Lam |
+| Tư | Thị Nở | Chí Phèo (đoạn bát cháo hành) | Nam Cao |
+| Năm, Sáu | chị Liên, bé An | Hai đứa trẻ | Thạch Lam |
+| Sáu, Bảy | lão Hạc, cậu Vàng | Lão Hạc | Nam Cao |
+| Bảy | chị Dậu | Tắt đèn | Ngô Tất Tố |
+| Tám | anh khóa Vân | Lều chõng | Ngô Tất Tố |
+| Tám, Chín | cô hàng cốm | Một thứ quà của lúa non: Cốm (Hà Nội băm sáu phố phường) | Thạch Lam |
+| Mười | bé Sơn | Gió lạnh đầu mùa | Thạch Lam |
+| Mười một, Chạp | cô Tâm | Cô hàng xén | Thạch Lam |
+
+Các tác giả đều đã mất trên 50 năm; lời kể trong game là tự viết lại, không chép nguyên văn (trừ vài câu nói ngắn nổi tiếng).
+
 ## Hạn chế hiện tại
 
 - Lưu vào thẻ nhớ đã chạy đúng trên melonDS có thẻ SD ảo, chưa thử trên máy thật (DeSmuME không có thẻ nhớ). Nếu không lưu được, mã lưu ký tự vẫn dùng được như cũ.
@@ -90,6 +107,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 - `src/food.h`: đồ bếp, 29 món ăn, món cúng ngày lễ, món dân làng thích
 - `src/nature.h`: tre, sen, chè, cây thuốc nam, cỏ dại, vò rượu, chum ướp trà
 - `src/spirit.h`: nghĩa trang làng, kỷ niệm về bà, đồ nghề ở phố huyện
+- `src/tales.h`, `src/talefn.h`: 10 nhân vật truyện xưa, việc nhờ, đoạn truyện, giới thiệu sách
 - `src/music.h`, `src/waves.h`: ba bài nhạc và tiếng động (dùng chung cho máy DS và `tools/nhac.c` nghe thử trên máy tính)
 - `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)
 - `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật

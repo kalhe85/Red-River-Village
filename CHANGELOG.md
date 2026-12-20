@@ -2,6 +2,20 @@
 
 ## Chưa phát hành
 
+- Truyện xưa (`src/tales.h`, `src/talefn.h`): 10 nhân vật trong truyện văn học làng quê Bắc Bộ trước 1945 ghé làng theo mùa, mỗi người nhờ một việc nhỏ:
+  - ông Mõ (Việc làng, Ngô Tất Tố): tháng Giêng, Hai, ở xóm làng gần sân đình; trò chuyện với 3 người để báo tin hội làng
+  - anh Thanh (Dưới bóng hoàng lan, Thạch Lam): tháng Ba, xóm làng; 2 búp chè pha nước mời bà
+  - Thị Nở (Chí Phèo, Nam Cao): tháng Tư, đê sông; 2 mớ hành nấu cháo hành. Chỉ kể đoạn bát cháo hành
+  - chị Liên và bé An (Hai đứa trẻ, Thạch Lam): tháng Năm, Sáu, phố huyện; sau 7 giờ tối ra đợi chuyến tàu đêm
+  - lão Hạc và cậu Vàng (Lão Hạc, Nam Cao): tháng Sáu, Bảy, nhà tranh mới ở góc đông bắc xóm làng; 3 mớ rau muống. Không kể đoạn cuối buồn
+  - chị Dậu (Tắt đèn, Ngô Tất Tố): tháng Bảy, cánh đồng; 3 thóc nấu cháo cho anh Dậu
+  - anh khóa Vân (Lều chõng, Ngô Tất Tố): tháng Tám, cạnh nhà cụ Đồ; 2 cây tre làm chõng đi thi
+  - cô hàng cốm (Cốm, Thạch Lam): tháng Tám, Chín, phố huyện; 4 thóc đổi 2 gói cốm
+  - bé Sơn (Gió lạnh đầu mùa, Thạch Lam): tháng Mười, xóm làng; 2 bó củi cho bạn nghèo
+  - cô Tâm (Cô hàng xén, Thạch Lam): tháng Mười một, Chạp, xóm làng; 2 quả trứng gà làm quà cho các em
+  - Xong việc thì có trang "Truyện gốc" giới thiệu tác giả, năm viết, lớp học, khuyên tìm sách đọc; sổ tay mục Chuyện có thêm 10 dòng "Sách". Ba ngày đầu mùa, buổi sáng báo "Có người lạ ghé làng". Lỡ mùa thì năm sau nhân vật lại về
+  - Mã lưu: thêm 2 bit mỗi truyện ở cuối mã; mã cũ vẫn dùng được (đọc ra là chưa gặp)
+  - `test.sh` chơi hết 10 truyện, kiểm tra trang vừa khung, nhân vật đứng chỗ đi tới được, mã lưu giữ đúng
 - Đồ họa, bước 1 theo phong cách tranh điểm ảnh nông trại ấm áp (học cách vẽ, không lấy hình của game khác):
   - Viền màu: viền đen của mọi hình đổi thành màu sẫm của chính mảng màu bên cạnh (lá viền xanh sẫm, gạch viền nâu đỏ...), nhìn mềm hơn
   - Bóng đổ hình bầu dục dưới người, con vật, cây, giếng, chum, đống rơm, đá (bảng màu bóng `shadeLUT`, độ rộng bóng ở `sprs[].sh`)
