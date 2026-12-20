@@ -56,6 +56,8 @@ Chủ dự án đã chốt (2026-12-19):
 
 13. Truyện xưa (chủ dự án yêu cầu 2026-12-20): xong. `src/tales.h` (bảng `tale`: nhân vật, mùa, việc nhờ, đoạn truyện, giới thiệu sách) và `src/talefn.h`. Nhân vật là NPC từ `N_MO` trong `people.h`, ra mặt theo khung ngày (`taleMorning`, ngoài mùa thì `z=255`). Chỉ lấy một đoạn hay của mỗi truyện, bỏ đoạn quá buồn hoặc chưa hợp tuổi (Lão Hạc, Chí Phèo, Tắt đèn). Mã lưu: `S.tale` 2 bit mỗi truyện ở cuối mã.
 
+14. Góp ý 2026-12-20: xong. Sương, mưa không nhuộm trong nhà; mưa tính từ số ngày (`dayRoll`) nên nạp lại đúng thời tiết; câu cá dễ hơn (`fishBar` 42, cá chậm, +3/-2); giờ giấc `awake(i)` (trẻ con 17:30, chợ và quán 18:00 `marketOpen`, mọi người 20:00); `src/crowd.h`: 9 người chợ phiên, 7 trẻ con (`N_KID0`..), cu Tũn thả diều.
+
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 
 ## Nhạc và hình mới
