@@ -845,6 +845,10 @@ static void fishing(void){
 /* ------------------------------------------------------------ vẽ màn trên */
 typedef struct{s16 sp,x,y;u8 fl;s16 sy;}Dr;
 static Dr L[190];static int nL;
+/* bóng đổ: hình bầu dục làm tối nền theo bảng shadeLUT (rx bán kính ngang, cao bằng 1/3) */
+static void shadow(int x,int y,int rx){int ry=rx/3;if(ry<2)ry=2;if(ry>6)ry=6;
+  for(int dy=-ry;dy<=ry;dy++){int Y=y+dy;if(Y<0||Y>=192)continue;int R=ry+1,q=(R*R-dy*dy)*64,s=0;while((s+1)*(s+1)<=q)s++;int w=rx*s/(R*8),x0=x-w,x1=x+w;if(x0<0)x0=0;if(x1>255)x1=255;
+    u8*p=fbTop+Y*256;for(int i=x0;i<=x1;i++)p[i]=shadeLUT[p[i]];}}
 static void push(int sp,int x,int y,int fl,int sy){
   int X=x-camx,Y=y-camy;const Spr*s=&sprs[sp];if(X-s->ox>255||Y-s->oy>191||X-s->ox+s->w+8<0||Y-s->oy+s->h<0||nL>=190)return;
   int i=nL++;while(i&&L[i-1].sy>sy){L[i]=L[i-1];i--;}L[i]=(Dr){sp,X,Y,fl,sy};}
@@ -903,15 +907,16 @@ static void world(void){
   for(int i=0;i<NNPC;i++)if(npcOn(i)){Npc*n=&npc[i];int an=n->mv?(frame>>3&1):0,x=n->x;
     if(n->kind==2)push(n->sp+(i==N_DOG?(frame>>2&1):an),x,n->y,n->dir==3,n->y);
     else push(psp(n->sp,n->dir,n->mv?1+(frame>>3&1):0),x,n->y,n->dir==3,n->y);
-    if((i==N_CHIEF&&(S.quest==0||qready()||(festToday()>=0&&S.giftDay!=S.day)))||(i<5&&vwants(i)))push(SP_BANG,x,n->y-23-(frame>>4&1),0,999);}
+    if((i==N_CHIEF&&(S.quest==0||qready()||(festToday()>=0&&S.giftDay!=S.day)))||(i<5&&vwants(i)))push(SP_BANG,x,n->y-27-(frame>>4&1),0,999);}
   if(zone==Z_NGHIA){if(smokeT>0){smokeT--;push(SP_SMOKE0+(frame>>3)%3,SPOT_GRAVEBA_X,SPOT_GRAVEBA_Y-30,0,999);}
     if(butterT>0){butterT--;int t=butterT;push(SP_BUTTER0+(frame>>3&1),SPOT_GRAVEBA_X+sway(t/3)*2,SPOT_GRAVEBA_Y-44+sway(t/5+9),0,999);}}
   int hf=moving&&mode==PLAY?((walk>>2)&3):0;hf=hf==1?1:hf==3?2:0; 
   push(psp(S.girl?SP_HEROF_D0:SP_HERO_D0,dir,hf),px,py,dir==3,py);
   if(actT>0&&mode==PLAY){int ic=tool==0?SP_I_HOE:tool==1?SP_I_CAN:tool==2?SP_I_ROD:crop[tool-3].seed;push(ic,px-8+DX[dir]*9,py-22+DY[dir]*6-(actT>5?4:0)+(dir==1?-6:0),dir==2,dir==1?py-1:py+1);}
   if(mode==FISH)push(SP_I_ROD,px-8+DX[dir]*10+(dir<2?7:0),py-24,dir==2,dir==1?py-1:py+1);
+  for(int i=0;i<nL;i++){int w=sprs[L[i].sp].sh;if(w&&L[i].sy!=999)shadow(L[i].x,L[i].y,w);}   /* bóng đổ vẽ trước mọi hình */
   for(int i=0;i<nL;i++)spr(L[i].sp,L[i].x,L[i].y,L[i].fl);
-  for(int i=0;i<NPPL;i++)if(npcOn(i)&&storyDue(i)&&!(i<5&&vwants(i))){int x=npc[i].x-camx-4,y=npc[i].y-camy-36-(frame>>4&1);if(x>-8&&x<256&&y>-14&&y<180)texto(x,y,"♥",C_E2,C_O0);}
+  for(int i=0;i<NPPL;i++)if(npcOn(i)&&storyDue(i)&&!(i<5&&vwants(i))){int x=npc[i].x-camx-4,y=npc[i].y-camy-39-(frame>>4&1);if(x>-8&&x<256&&y>-14&&y<180)texto(x,y,"♥",C_E2,C_O0);}
   if(S.quest==6&&zone==SPOT_FLAG_Z){static const u8 fc[5]={C_E2,C_Z1,C_U2,C_V1,C_L3};for(int k=0;k<2;k++){int x=SPOT_FLAG_X+k*152-camx,y=SPOT_FLAG_Y-camy;fill(x,y,2,62,C_K2);for(int j=0;j<5;j++)fill(x+2,y+j*2,18-j*0,2,fc[j]),fill(x+4+j,y+2+j,14-j*2,10-j*2,fc[j]);}}
   if(mode==PLAY&&!moving){int cx,cy;target(&cx,&cy);if(plotAt(cx,cy)>=0)spr(SP_CURSOR,cx*16-camx,cy*16-camy,0);}
   if(zone!=Z_INSIDE)weather();

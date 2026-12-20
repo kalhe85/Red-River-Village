@@ -6,10 +6,10 @@ PAL=[(255,0,255)]; IDX={}
 def ramp(n,cols):
     for i,c in enumerate(cols):
         IDX[n+str(i)]=len(PAL); PAL.append(tuple(int(c[j:j+2],16) for j in(0,2,4)))
-ramp('G','3f6b2c 558a35 6fa843 8cc152 aed66a'.split())      # cỏ (đổi theo mùa)
+ramp('G','3a6a2a 4f8a32 69aa3e 88c64c abdc64'.split())      # cỏ (đổi theo mùa)
 ramp('F','1f3f24 2f5c2e 437c38 5f9c45 86bd58'.split())      # lá cây, tre
-ramp('W','2b5d74 3a7a8c 4f97a3 77b9b8'.split())             # nước
-ramp('Y','4a8c9b 5aa0a9 77b9b8 5aa0a9'.split())             # nước lấp lánh (xoay màu)
+ramp('W','28567a 33719a 448fb5 7cbfd8'.split())             # nước
+ramp('Y','4486ad 56a1c4 8ccbe0 56a1c4'.split())             # nước lấp lánh (xoay màu)
 ramp('D','6b4a2f 8c6541 ab8156 c69c6d dab988'.split())      # đất
 ramp('M','3e2c20 553c2a 6d4e36 866346'.split())             # đất cày
 ramp('B','8e4a36 aa5f45 c27a5a d4967a'.split())             # gạch sân
@@ -25,9 +25,33 @@ ramp('A','2b2b33 4b4b57 737382 9c9ca8 c6c6cc e6e6e6'.split())  # xám
 ramp('L','cfc2a0 e6dbbd f5eed8 fffaf0'.split())             # vôi, giấy
 ramp('V','4d7a1e 79a82c a9d04a d5ec85'.split())             # mạ non, rau
 ramp('T','241f3d 3f2f5c 6b3f6e a1546c d4735c ee9c5a f8c46c fde59a'.split()) # trời chiều
-ramp('O',['20161a','000000'])
+ramp('O',['20161a','000000','2c2433'])          # viền, đen, tóc đen
 ramp('Z',['ffffff','ffd84a','e8a020'])
 ramp('Q',['fff4c0','ffd86a','e4f27a','d6e4ff'])                 # ánh sáng ban đêm: đèn, trăng, đom đóm (đêm không bị tối đi)
+# viền màu (kiểu tranh điểm ảnh ấm): viền đen O0 của hình đổi thành màu sẫm của chính mảng màu bên cạnh,
+# sẫm hơn màu tối nhất của dải, ngả tím xanh một chút cho mềm
+import colorsys
+OUTC={}
+for _l in sorted({k[0] for k in IDX if k[0] not in 'OQTYZ'}):
+    _r,_g,_b=PAL[IDX[_l+'0']]; _h,_lv,_s=colorsys.rgb_to_hls(_r/255,_g/255,_b/255)
+    _h=(_h+(0.72-_h)*0.18)%1; _lv=max(0.07,_lv*0.5); _s=min(1,_s*0.9+0.08)
+    _c=tuple(int(v*255) for v in colorsys.hls_to_rgb(_h,_lv,_s)); IDX[_l+'o']=len(PAL); PAL.append(_c)
+    for _k in [k for k in IDX if k[0]==_l and k[1:].isdigit()]: OUTC[IDX[_k]]=IDX[_l+'o']
+for _k in('Z0','Z1','Z2'): OUTC[IDX[_k]]=IDX['So']
+OUTLUT=np.arange(256,dtype=np.uint8)
+for _a,_b in OUTC.items(): OUTLUT[_a]=_b
+NOCOLOUT=('MINI_','TITLE','PAPER','CURSOR')
+def colout(a):
+    o=IDX['O0']; m=a==o
+    if not m.any(): return a
+    cand=np.zeros_like(a)
+    for sh,ax in((1,0),(-1,0),(1,1),(-1,1)):
+        n=np.roll(a,sh,ax)
+        if ax==0: (n[:1] if sh==1 else n[-1:])[:]=0
+        else: (n[:,:1] if sh==1 else n[:,-1:])[:]=0
+        ok=(cand==0)&(n!=0)&(n!=o)&(OUTLUT[n]!=n)
+        cand[ok]=n[ok]
+    r=a.copy(); w=m&(cand!=0); r[w]=OUTLUT[cand[w]]; return r
 I=IDX
 def ci(n): return I[n] if isinstance(n,str) else n
 SPR=[]; BLOB=bytearray()
@@ -40,6 +64,7 @@ def outline(im,c='O0'):
     a[n&~m]=ci(c); return Image.fromarray(a)
 def add(name,im,ox=0,oy=0):
     a=arr(im)
+    if not name.startswith(NOCOLOUT): a=colout(a)
     if a.shape[1]%4: a=np.pad(a,((0,0),(0,4-a.shape[1]%4)))
     SPR.append((name,a.shape[1],a.shape[0],ox,oy,len(BLOB))); BLOB.extend(a.tobytes())
     while len(BLOB)%4: BLOB.append(0)
@@ -56,6 +81,14 @@ def noise(h,w,s):
     fy=fy*fy*(3-2*fy);fx=fx*fx*(3-2*fx)
     a=g[y0][:,x0];b=g[y0][:,x0+1];c=g[y0+1][:,x0];d=g[y0+1][:,x0+1]
     return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy
+def darker(a,ys,x0,x1,steps=1):
+    """bóng mái hắt xuống tường: đổi từng điểm sang màu tối hơn cùng dải"""
+    inv={v:k for k,v in IDX.items() if len(k)==2 and k[1].isdigit()}
+    for y in ys:
+        if not 0<=y<a.shape[0]: continue
+        for x in range(max(0,x0),min(a.shape[1],x1+1)):
+            k=inv.get(int(a[y,x]))
+            if k and k[0] not in 'QTYZ': a[y,x]=IDX[k[0]+str(max(0,int(k[1])-steps))]
 def foliage(im,cx,cy,r,n,cols=('F0','F1','F2','F3','F4'),sq=.8):
     """tán lá: nhiều cụm nhỏ, sáng ở trên trái"""
     d=dr(im); pts=[]
@@ -67,6 +100,22 @@ def foliage(im,cx,cy,r,n,cols=('F0','F1','F2','F3','F4'),sq=.8):
             rel=((x-cx)+(y-cy)*1.4)/r
             if k>=3 and rel>-.1+(.3 if k==3 else -.2): continue
             x1=x+off*.6;y1=y+off; d.ellipse([x1-cr,y1-cr*.8,x1+cr,y1+cr*.8],fill=ci(cols[k]))
+def clumps(im,cx,cy,rx,ry,n,rmin=6,rmax=9,cols=('F0','F1','F2','F3','F4'),sq=.85):
+    """tán lá từng cụm tròn rõ khối (kiểu tranh điểm ảnh nông trại): mỗi cụm viền sẫm, thân vừa, sáng ở trên trái; cụm dưới che cụm trên"""
+    d=dr(im); pts=[]
+    for _ in range(n):
+        a=random.random()*6.283; q=math.sqrt(random.random())
+        pts.append((cx+q*rx*math.cos(a),cy+q*ry*math.sin(a),random.uniform(rmin,rmax)))
+    pts.sort(key=lambda p:p[1])
+    for x,y,r in pts:
+        low=(y-cy)/max(1,ry)
+        e=lambda k,dx=0,dy=0:[x+dx-r*k,y+dy-r*k*sq,x+dx+r*k,y+dy+r*k*sq]
+        d.ellipse(e(1.0,0,1),fill=ci(cols[0]))
+        d.ellipse(e(.92),fill=ci(cols[1]))
+        d.ellipse(e(.72,-.6,-.8),fill=ci(cols[2]))
+        if low<.55:
+            d.ellipse(e(.38,-r*.32,-r*.36),fill=ci(cols[3]))
+            for _ in range(2): d.point([x-r*.4+random.uniform(-1.5,1.5),y-r*.5*sq+random.uniform(-1,1)],fill=ci(cols[4]))
 def roof(im,x0,y0,x1,y1,inset,curl=0):
     """mái ngói: thang, hàng ngói vảy"""
     a=arr(im).copy()
@@ -81,7 +130,9 @@ def roof(im,x0,y0,x1,y1,inset,curl=0):
             h=((x+(r%2)*3)//6*31+r*17)%11
             if h==0:k+=1
             if h==1:k-=1
+            if x<x0+ins+3 or x>x1-ins-3: k-=1
             a[y,x]=ci('R%d'%max(0,min(4,k)))
+    darker(a,range(y1+1,y1+4),x0+2,x1-2); darker(a,[y1+1],x0+2,x1-2)
     im=Image.fromarray(a);d=dr(im)
     d.rectangle([x0+inset-2,y0-3,x1-inset+2,y0],fill=ci('R1'));d.line([x0+inset-2,y0-3,x1-inset+2,y0-3],fill=ci('R4'))
     d.line([x0,y1,x1,y1],fill=ci('R0'))
@@ -113,9 +164,14 @@ def thatch(im,x0,y0,x1,y1,inset):
     for y in range(y0,y1+1):
         t=(y-y0)/(y1-y0); ins=int(inset*(1-t)**1.1)
         for x in range(x0+ins,x1-ins+1):
+            ry=(y-y0)%6; wav=int(1.2*math.sin(x*.55+(y-y0)//6*1.7))
             k=2+((x*7+y*3)%5==0)-((x*3+y*5)%7==0)+(1 if t<.2 else 0)-(1 if t>.85 else 0)
-            if (y-y0)%5==4 and (x+y)%3: k-=1
+            if ry+wav<=0: k+=1
+            if ry+wav>=5: k-=2
+            elif ry+wav==4: k-=1
+            if x<x0+ins+3 or x>x1-ins-3: k-=1
             a[y,x]=ci('S%d'%max(0,min(4,k)))
+    darker(a,range(y1+1,y1+5),x0+3,x1-3); darker(a,[y1+1,y1+2],x0+3,x1-3)
     im=Image.fromarray(a);d=dr(im);d.line([x0+inset,y0,x1-inset,y0],fill=ci('S0'));d.line([x0,y1,x1,y1],fill=ci('S0'))
     for x in range(x0+2,x1,4): d.line([x,y1,x+1,y1+2],fill=ci('S1'))
     return im
@@ -240,7 +296,7 @@ for x0,x1,w in((46,46,9),(39,30,3),(53,62,3),(42,36,4),(51,57,4),(34,25,2),(59,6
     d.line([x0,50,x1,96],fill=ci('K1'),width=w); d.line([x0-1,50,x1-1,96],fill=ci('K3'),width=max(1,w//3))
 for k in range(8): d.line([38+k*2,94,30+k*4,97],fill=ci('K1'))
 d.rectangle([43,84,49,92],fill=ci('E1'));d.rectangle([44,86,48,91],fill=ci('O0'));d.point([46,90],fill=ci('Z1'))
-foliage(im,46,36,36,130); d=dr(im)
+clumps(im,46,38,34,26,34,7,11); d=dr(im)
 for x in(20,28,64,72,56): d.line([x,56,x,random.randrange(66,78)],fill=ci('K2'))
 add('BANYAN',outline(im,'F0'),46,96)
 # bụi tre
@@ -294,58 +350,81 @@ for x in range(24,50,6): d.rectangle([x,24,x+3,26],fill=ci('Z1'))
 im=roof(im,0,6,71,18,10); add('GATE',outline(im),36,67)
 im=new(16,16);d=dr(im);[ (d.rectangle([x,3,x+2,14],fill=ci('K3')),d.line([x+2,3,x+2,14],fill=ci('K1')),d.point([x+1,2],fill=ci('K4'))) for x in(2,7,12)];d.rectangle([0,6,15,7],fill=ci('K4'));d.rectangle([0,11,15,12],fill=ci('K2'));add('FENCE',im,8,15)
 # ------------------------------------------------ nhân vật
-FR='''
-................
+# Tỉ lệ kiểu tranh điểm ảnh nông trại: đầu to (12 dòng), mắt, má hồng, tay buông hai bên, cao 25-26 điểm.
+# O viền, H nón (h bóng nón), B tóc (b tóc tối), K khăn, S da (s da tối), E mắt, Q má hồng, C áo (c áo tối), P quần (p quần tối)
+HEAD_HAT='''
 .......OO.......
 ......OHHO......
 .....OHHHhO.....
-....OHHHHhhO....
-...OHHHHHHhhO...
-..OHHHHHHHHhhO..
-.OOhhhhhhhhhhOO.
-...OBSSSSSSBO...
-...OSSESSESSO...
-...OSSESSESSO...
-...OsQSSSSQsO...
-....OsSssSsO....
-...OCCCssCCCO...
+....OHHHHHhO....
+...OHHHHHHHhO...
+..OHHHHHHHHHhO..
+.OHHHHHHHHHHHhO.
+OOhhhhhhhhhhhhOO
+..OBSSSSSSSSbO..
+..OSSESSSSESsO..
+..OSSESSSSESsO..
+..OSQSSSSSSQsO..
+...OSSSssSSsO...
+....OOssssOO....
+'''.strip('\n').split('\n')
+HEAD_HAIR='''
+................
+.....OOOOOO.....
+....OBBBBBbO....
+...OBBBBBBBbO...
+..OBBBBBBBBBbO..
+..OBBBBBBBBbbO..
+..OBSSBBBBSSbO..
+..OBSSSSSSSSbO..
+..OSSESSSSESsO..
+..OSSESSSSESsO..
+..OSQSSSSSSQsO..
+...OSSSssSSsO...
+....OOssssOO....
+'''.strip('\n').split('\n')
+BACK_HAT=HEAD_HAT[:8]+['..OBBBBBBBBBbO..']*4+['...OBBBBBBbbO...','....OOssssOO....']
+BACK_HAIR=HEAD_HAIR[:6]+['..OBBBBBBBBBbO..']*4+['...OBBBBBBbbO...','....OOssssOO....']
+BODY='''
+...OCCCSSCCcO...
 ..OCCCCCCCCCcO..
+..OCOCCCCCCOcO..
 ..OCOCCCCCCOcO..
 ..OSOCCCCCcOSO..
 ...OOcCCCccOO...
 ....OPPPPPpO....
 '''.strip('\n').split('\n')
-BK=FR[:8]+['...OBBBBBBBBO...']*4+['....OBBBBBBO....']+['...OCCCBBCCCO...']+FR[14:]
-SD='''
-................
-.......OO.......
-......OHHO......
-.....OHHHhO.....
-....OHHHHhhO....
-...OHHHHHHhhO...
-..OHHHHHHHHhhO..
-.OOhhhhhhhhhhOO.
+SIDE_HAT=HEAD_HAT[:8]+'''
 ....OSSSSSBBO...
 ....OESSSSBBO...
-....OESSSSBBO...
-....OSQSSsBBO...
+....OESSSSBbO...
+....OSQSSsBbO...
 .....OSSSssO....
+......OOssO.....
+'''.strip('\n').split('\n')
+SIDE_HAIR='''
+................
+.....OOOOOO.....
+....OBBBBBBO....
+...OBBBBBBBbO...
+...OBBBBBBBBbO..
+...OSBBBBBBBbO..
+..OSSSSBBBBBbO..
+..OSSSSSBBBbO...
+..OSESSSSBBbO...
+..OSESSSSSBbO...
+..OSSQSSSSSsO...
+...OSSSSSssO....
+....OOsssOO.....
+'''.strip('\n').split('\n')
+SBODY='''
 .....OCCCCcO....
 ....OCCCCCcO....
 ....OCCcCCcO....
 ....OCCcCCcO....
-....OcCSCccO....
-....OPPPPPpO....
-'''.strip('\n').split('\n')
-HAIR='''
-................
-................
-................
-................
-.....OOOOOO.....
-....OKKKKKKO....
-...OKKKKKKKKO...
-...OBBBBBBBBO...
+....OCSSCccO....
+.....OCCCcO.....
+.....OPPPpO.....
 '''.strip('\n').split('\n')
 LF=[['....OPPOOPpO....','....OPPOOPpO....','....OSSOOSSO....','.....OO..OO.....'],
     ['....OPPOOPpO....','....OSSOOPpO....','.....OO.OSSO....','.........OO.....'],
@@ -355,14 +434,21 @@ LS=[['.....OPPPpO.....','.....OPPPpO.....','.....OSSSsO.....','......OOOO......'
     ['.....OPPPpO.....','.....OPPpO......','.....OSSSO......','......OOO.......']]
 def setc(r,y,xs,c): r[y]=''.join(c if i in xs else ch for i,ch in enumerate(r[y]))
 def person(name,hat=None,hair='O0',cl=('C1','C0'),pt=('A0','O0'),skin=('N2','N1'),kerchief=None,braid=0):
-    m=dict(O='O0',S=skin[0],s=skin[1],Q='E3',E='O1',B=hair,K=kerchief or hair,C=cl[0],c=cl[1],P=pt[0],p=pt[1],H='S3',h='S1')
-    for dn,b,l in(('D',FR,LF),('U',BK,LF),('L',SD,LS)):
-        bb=list(b if hat else HAIR+b[8:])
-        if braid:   # tóc dài tết bím: thò ra hai bên mặt, sau lưng một bím
-            if dn=='D': [setc(bb,y,(4,11),'B') for y in(9,10)]
-            if dn=='U': [setc(bb,y,(7,8),'B') for y in(14,15,16)]
-            if dn=='L': [setc(bb,y,(10,),'B') for y in(12,13,14)]
-        for f in range(3): add(f'{name}_{dn}{f}',rows('\n'.join(bb+l[f]),m),8,22)
+    hair='O2' if hair=='O0' else hair; kerchief='O2' if kerchief=='O0' else kerchief
+    hb={'O2':'O2','A4':'A3','A5':'A4','A1':'A0','C0':'C0','N2':'N1'}.get(hair,hair)
+    m=dict(O='O0',S=skin[0],s=skin[1],Q='E3',E='O1',B=hair,b=hb,K=kerchief or hair,C=cl[0],c=cl[1],P=pt[0],p=pt[1],H='S3',h='S1')
+    for dn,head,body,l in(('D',HEAD_HAT if hat else HEAD_HAIR,BODY,LF),('U',BACK_HAT if hat else BACK_HAIR,BODY,LF),('L',SIDE_HAT if hat else SIDE_HAIR,SBODY,LS)):
+        hh=list(head); bb=list(body)
+        if dn=='U': bb=[r.replace('SS','CC') if i==0 else r for i,r in enumerate(bb)]
+        if kerchief and not hat:   # khăn vấn quanh đầu
+            for y in range(1,5): hh[y]=hh[y].replace('B','K').replace('b','K')
+        if braid:   # tóc dài tết bím
+            if dn=='D': [setc(hh,y,(2,13),'B') for y in(8,9,10)]
+            if dn=='U': [setc(bb,y,(7,8),'b') for y in(0,1,2,3)]
+            if dn=='L': [setc(hh,y,(12,),'B') for y in(9,10,11)]
+        rows_=hh+bb
+        for f in range(3):
+            g=rows_+l[f]; add(f'{name}_{dn}{f}',rows('\n'.join(g),m),8,len(g)-1)
 person('HERO',hat=1)
 person('HEROF',hat=1,hair='C0',cl=('P2','P1'),pt=('A0','O0'),braid=1)   # nhân vật chính là bạn nữ: áo hồng, tóc tết
 person('CHIEF',hair='A4',cl=('U1','U0'),pt=('L2','L0'),kerchief='A0')
@@ -796,11 +882,9 @@ add('MARKET',outline(im),88,94)
 # cây bàng: tán xòe từng tầng
 im=new(72,88);d=dr(im)
 d.line([36,86,36,20],fill=ci('K1'),width=5);d.line([35,86,35,24],fill=ci('K3'))
-for y,w in((60,30),(44,26),(28,20),(14,12)):
+for y,w in((14,12),(28,20),(44,26),(60,30)):   # cây bàng: tán xòe từng tầng, mỗi tầng một hàng cụm lá dẹt
     d.line([36-w,y+2,36+w,y+2],fill=ci('K1'),width=2)
-    for _ in range(26):
-        x=36+random.uniform(-w-4,w+4);yy=y+random.uniform(-6,2);r=random.uniform(3,6)
-        d.ellipse([x-r,yy-r*.6,x+r,yy+r*.6],fill=ci(random.choice(['F1','F2','F2','F3','F4'])))
+    clumps(im,36,y-2,w,3,max(5,w//3),4,7,sq=.6); d=dr(im)
 for _ in range(10):
     x=random.uniform(8,64);yy=random.uniform(10,62);d.ellipse([x-2,yy-1,x+2,yy+1],fill=ci(random.choice(['E2','Z2'])))
 add('BANGTREE',outline(im,'F0'),36,86)
@@ -1032,9 +1116,25 @@ SE=[PAL,seas('2f6330 418238 559c40 71b44a 9ccf60','173a22 245630 35753a 4d9442 7
 c15=lambda c:(c[0]>>3)|((c[1]>>3)<<5)|((c[2]>>3)<<10)
 to_=len(BLOB)
 for t in TILEB: BLOB.extend(t)
+# bóng đổ dưới người, con vật, cây, đồ vật: bán kính ngang (game vẽ hình bầu dục sẫm, xem shadow() trong game.c)
+SHW={'BANYAN':34,'BAMBOO0':12,'BAMBOO1':12,'BANANA':10,'CAU':7,'BANGTREE':20,'HOADAI':14,'TRENON':9,'WELL':13,'JAR':8,'STRAW':17,'VORUOU':10,'VORUOU1':10,
+     'CHUMTRA':8,'CHUMTRA1':8,'ROCK':12,'BUFF0':15,'BUFF1':15,'HEN0':5,'HEN1':5,'DOG0':8,'DOG1':8,'CAT0':7,'CAT1':7,'VIT0':5,'VIT1':5,'LONC0':6,'LONC1':6,'LON0':9,'LON1':9,
+     'SENHOA':0,'CHE1':9,'CHE2':9,'STUMP':10,'GAO':12,'BELL':10,'STALL1':0}
+def shadowOf(n):
+    if n in SHW: return SHW[n]
+    if len(n)>3 and n[-3]=='_' and n[-2] in 'DUL' and n[-1] in '012': return 7     # người
+    return 0
+# màu bóng: mỗi màu đổi sang màu gần nhất với chính nó tối đi, ngả xanh tím
+_cand=[i for k,i in IDX.items() if k[0] not in 'QZTY' and i>0]
+_P=np.array(PAL,float)
+SHADE=list(range(256))
+for i in range(1,len(PAL)):
+    r,g,b=PAL[i]; t=np.array([r*.62,g*.66,b*.78+10])
+    SHADE[i]=min(_cand,key=lambda j:((_P[j]-t)**2).sum()) if IDX.get('Q0',-1)>i or i>IDX['Q3'] else i
 with open('build/gfx.h','w') as o:
-    o.write('#pragma once\ntypedef struct{unsigned short w,h;short ox,oy;unsigned off;}Spr;\ntypedef struct{short s,x,y;}Obj;\ntypedef struct{unsigned char x0,y0,x1,y1,to,tx,ty,d;}Warp;\ntypedef struct{const char*name;unsigned char w,h,ms;const unsigned short*map;const unsigned char*sol;const char*ch;const Obj*obj;unsigned char nobj;const Warp*warp;unsigned char nwarp;short mini;}ZoneDef;\nextern const unsigned char gfx_bin[];\nenum{%s,SPR_N};\n'%','.join('SP_'+s[0] for s in SPR))
-    o.write('static const Spr sprs[]={%s};\n'%','.join('{%d,%d,%d,%d,%d}'%s[1:] for s in SPR))
+    o.write('#pragma once\ntypedef struct{unsigned short w,h;short ox,oy;unsigned off;unsigned char sh;}Spr;\ntypedef struct{short s,x,y;}Obj;\ntypedef struct{unsigned char x0,y0,x1,y1,to,tx,ty,d;}Warp;\ntypedef struct{const char*name;unsigned char w,h,ms;const unsigned short*map;const unsigned char*sol;const char*ch;const Obj*obj;unsigned char nobj;const Warp*warp;unsigned char nwarp;short mini;}ZoneDef;\nextern const unsigned char gfx_bin[];\nenum{%s,SPR_N};\n'%','.join('SP_'+s[0] for s in SPR))
+    o.write('static const Spr sprs[]={%s};\n'%','.join('{%d,%d,%d,%d,%d,%d}'%(s[1:]+(shadowOf(s[0]),)) for s in SPR))
+    o.write('static const unsigned char shadeLUT[256]={%s};\n'%','.join(map(str,SHADE)))
     o.write('#define TILE_OFF %d\n#define NTILE %d\n'%(to_,len(TILEB)))
     o.write('enum{%s,NZONE};\n'%','.join('Z_'+z.key for z in ZONES))
     o.write('#define ZMAXW %d\n#define ZMAXH %d\n'%(max(z.w for z in ZONES),max(z.h for z in ZONES)))
