@@ -43,7 +43,7 @@ Vườn và ruộng trồng được 20 loại cây. Mỗi cây có mùa riêng 
 | Thu (tháng 7–9) | lúa, rau muống, mồng tơi, mướp, bầu, ớt, ngô, bí đỏ, khoai lang, su hào, cải bẹ, hành lá, cà chua |
 | Đông (tháng 10–12) | su hào, cải bẹ, bắp cải, hành lá, khoai tây, cà chua, khoai lang |
 
-Có 12 loại cá. Mỗi chỗ câu có cá riêng: ao nhà và ao làng (rô, chép, trắm, mè, diếc), đầm sen ở cánh đồng (cá quả, lươn), sông Hồng ở bến đò (bống, ngạnh, lăng, cá chiên rất hiếm). Cá trê và lươn ra nhiều về đêm hoặc trời mưa. Ao chùa là ao phóng sinh nên không câu. Mỗi ngày câu được 3 con (thêm khi lên cấp Câu cá). Sổ tay có mục Cá ghi loài đã câu, chỗ câu và chuyện về con cá.
+Câu cá: chờ phao chìm thì bấm A, rồi giữ A để thanh xanh bám theo con cá cho đến khi đầy vạch. Có 12 loại cá. Mỗi chỗ câu có cá riêng: ao nhà và ao làng (rô, chép, trắm, mè, diếc), đầm sen ở cánh đồng (cá quả, lươn), sông Hồng ở bến đò (bống, ngạnh, lăng, cá chiên rất hiếm). Cá trê và lươn ra nhiều về đêm hoặc trời mưa. Ao chùa là ao phóng sinh nên không câu. Mỗi ngày câu được 3 con (thêm khi lên cấp Câu cá). Sổ tay có mục Cá ghi loài đã câu, chỗ câu và chuyện về con cá.
 
 Làng có 10 người để làm quen: bác Trưởng thôn, bà Cả, cô Lụa, cụ Đồ, bé Tí, sư cô Tâm, ông Bảy lái đò, chị Mận, bác Thiết thợ rèn, bé Mít. Trò chuyện, biếu quà để thân hơn; mỗi tim mới là một câu chuyện về phong tục làng quê, ghi vào sổ tay.
 
@@ -58,6 +58,8 @@ Men theo đê lên phố huyện: chợ huyện của cô Hằng họp cả ngà
 Tre và sen: bác Thiết bán rìu và liềm. Bụi tre già bổ rìu ba nhát thì đổ, được tre và củi; gốc tre vài hôm sau nhú măng, măng để lâu thành tre non rồi bụi tre già (mùa đông chậm, đêm mưa nhanh). Đào măng thì nấu canh măng. Nhà mới cần tre làm kèo (6, 12, 20 cây). Đầm sen ở cánh đồng nở hoa tháng Tư đến tháng Sáu, tháng Bảy, tháng Tám có gương sen lấy hạt; mùa đông sen ngủ. Liềm để phát cỏ dại mọc trên đất trống (cỏ cho lợn ăn) và gặt lúa một lượt 3 ô.
 
 Góc vườn nhà phía đông có chỗ trồng chè: mua cây chè giống ở ông lang hoặc cô Hằng về trồng, 7 ngày sau hái búp. Ngoài sân có vò rượu (3 thóc, 2 bó củi, ủ 2 ngày ra 2 chai rượu gạo để bán) và chum ướp trà sen (2 bông sen, 2 búp chè, qua một đêm). Cuối nghĩa trang có lối lên đồi núi: núi đá vôi, suối, rừng tre, đồi chè dại và nhà ông lang Phúc. Trên đồi hái 6 cây thuốc nam theo mùa (ngải cứu, tía tô, kinh giới, gừng, nghệ, kim ngân); lần đầu hái được nghe công dụng, ghi vào sổ tay mục Chuyện. Ông lang mua thuốc nam giá cao.
+
+Làng có giờ giấc: chiều 5 giờ rưỡi trẻ con về nhà, 6 giờ chợ tan và các quán đóng cửa, 8 giờ tối ai cũng vào nhà ngủ. Ngày chợ phiên (ngày 3, ngày 8) chợ đông người bán người mua; trẻ con chơi trên bãi sông và ở chợ huyện, mỗi em kể một trò chơi dân gian.
 
 Trời có nắng, mưa, mưa phùn mùa xuân, mưa giông mùa hạ, sương mù sáng mùa đông. Xuân có cánh hoa đào bay, thu có lá rơi, đêm hè có đom đóm. Trời tối dần theo giờ; đêm rằm trăng sáng, bóng trăng in trên mặt sông, mặt ao, phố huyện lên đèn.
 
@@ -107,6 +109,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 - `src/food.h`: đồ bếp, 29 món ăn, món cúng ngày lễ, món dân làng thích
 - `src/nature.h`: tre, sen, chè, cây thuốc nam, cỏ dại, vò rượu, chum ướp trà
 - `src/spirit.h`: nghĩa trang làng, kỷ niệm về bà, đồ nghề ở phố huyện
+- `src/crowd.h`: người đi chợ phiên, trẻ con chơi ở bãi sông và chợ huyện
 - `src/tales.h`, `src/talefn.h`: 10 nhân vật truyện xưa, việc nhờ, đoạn truyện, giới thiệu sách
 - `src/music.h`, `src/waves.h`: ba bài nhạc và tiếng động (dùng chung cho máy DS và `tools/nhac.c` nghe thử trên máy tính)
 - `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)

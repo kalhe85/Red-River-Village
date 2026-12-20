@@ -2,7 +2,8 @@
    Mỗi người có 5 tim. Lên một tim thì kể một chuyện về phong tục làng quê Bắc Bộ, chuyện đã nghe ghi vào sổ tay.
    Lời viết cho trẻ khoảng 9 tuổi: câu ngắn, giải thích rõ. Dấu | là sang trang. % là chỗ ghi tên món quà. */
 enum{N_CHIEF,N_BACA,N_LUA,N_CUDO,N_TI,N_SU,N_BAY,N_MAN,N_THIET,N_MIT,NPPL,N_BUFF=NPPL,N_HEN,N_HEN2,N_DOG,N_HANG,N_SAT,N_LANG,
-     N_MO,N_THANH,N_THINO,N_LIEN,N_AN,N_LAOHAC,N_VANG,N_DAU,N_VAN,N_COM,N_SON,N_TAM,NNPC};  /* từ N_MO: nhân vật truyện xưa (tales.h) */  /* N_HANG, N_SAT: cô hàng chợ huyện, chú bán đồ nghề */
+     N_MO,N_THANH,N_THINO,N_LIEN,N_AN,N_LAOHAC,N_VANG,N_DAU,N_VAN,N_COM,N_SON,N_TAM,
+     N_KID0,N_KID1,N_KID2,N_KID3,N_KID4,N_KID5,N_KID6,N_KHACH0,N_KHACH1,N_KHACH2,N_KHACH3,N_KHACH4,N_KHACH5,N_KHACH6,NNPC};  /* từ N_KID0: trẻ con chơi, người đi chợ (crowd.h) */  /* từ N_MO: nhân vật truyện xưa (tales.h) */  /* N_HANG, N_SAT: cô hàng chợ huyện, chú bán đồ nghề */
 enum{HEART=15};   /* điểm thân thiết cho mỗi tim: trò chuyện +1 mỗi ngày, quà thích nhất +8, quà thích +4, quà khác +2, ngày lễ gấp đôi */
 enum{R_NONE,R_MONEY,R_SEED,R_ITEM,R_PERK};   /* quà khi kể xong chuyện; R_PERK: được lợi lâu dài, xem pperk() */
 typedef struct{const char*title,*text;u8 rk,ra;u16 rn;}Story;

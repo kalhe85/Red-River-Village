@@ -948,6 +948,24 @@ person('TAM',hat=1,cl=('P1','P0'),pt=('O0','O1'))                             # 
 person('COM',hat=1,cl=('V1','V0'),pt=('O0','O1'))                             # cô hàng cốm
 person('DAU',hair='O0',kerchief='C0',cl=('C2','C1'),pt=('O0','O1'))           # chị Dậu
 person('VAN',hair='O0',kerchief='O0',cl=('L2','L1'),pt=('L1','L0'))           # anh khóa Vân: khăn đen, áo trắng
+# trẻ con chơi ở bãi sông, ở chợ; người đi chợ phiên
+person('KID0',hair='O0',cl=('L2','L1'),pt=('U1','U0'))                         # cậu bé áo trắng thả diều
+person('KID1',hair='C0',cl=('P2','P1'),pt=('O0','O1'),braid=1)                 # bé gái tóc tết
+person('KID2',hair='O0',cl=('S2','S1'),pt=('C1','C0'),skin=('N1','N0'))       # cậu bé áo vàng
+person('KID3',hair='O0',kerchief='E2',cl=('V2','V1'),pt=('O0','O1'))           # bé gái buộc khăn đỏ
+person('KID4',hair='O0',cl=('E2','E1'),pt=('A1','A0'))                         # cậu bé áo đỏ
+im=new(14,22);d=dr(im)   # diều giấy: khung tre chéo, đuôi dài
+d.polygon([(7,0),(13,7),(7,14),(1,7)],fill=ci('E2'));d.polygon([(7,0),(13,7),(7,7)],fill=ci('Z1'));d.polygon([(7,7),(7,14),(1,7)],fill=ci('Z1'))
+d.line([7,0,7,14],fill=ci('K2'));d.line([1,7,13,7],fill=ci('K2'))
+for y in range(15,22): d.point([7+(1 if y%4<2 else -1),y],fill=ci('E2' if y%2 else 'U2'))
+add('KITE',outline(im),7,21)
+person('KHACH0',hat=1,cl=('P1','P0'),pt=('O0','O1'))                           # chị bán rau
+person('KHACH1',hair='O0',kerchief='O0',cl=('U1','U0'),pt=('A2','A1'),skin=('N1','N0'))   # bác bán nồi đất
+person('KHACH2',hair='A4',kerchief='K1',cl=('C2','C1'),pt=('O0','O1'))         # cụ bà đi chợ
+person('KHACH3',hat=1,cl=('L2','L1'),pt=('O0','O1'))                           # cô bán nón
+person('KHACH4',hair='O0',cl=('K3','K2'),pt=('O0','O1'))                       # anh đi chợ
+person('KHACH5',hair='A5',cl=('L2','L0'),pt=('C1','C0'),skin=('N1','N0'))      # cụ ông bán gà
+person('KHACH6',hat=1,cl=('E2','E1'),pt=('O0','O1'))                           # cô bán hàng xáo
 person('MO',hair='A3',kerchief='E1',cl=('C1','C0'),pt=('C0','O0'),skin=('N1','N0'))  # ông Mõ
 # tre non: khóm thấp, ít cây
 im=new(30,40);d=dr(im)

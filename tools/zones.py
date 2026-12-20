@@ -357,6 +357,10 @@ V.rect('p',49,7,54,8); V.o('HUT',51*16+8,6*16+14,(49,4,54,6))           # nhà l
 # nhân vật truyện xưa (chỉ ra mặt vào mùa của truyện)
 V.spot('LAOHAC',50*16+8,8*16+10); V.spot('VANG',52*16+8,8*16+12); V.spot('SON',25*16+8,19*16+10); V.spot('TAM',6*16+8,19*16+10)
 V.spot('VAN',15*16+8,11*16+10); V.spot('THANH',8*16+8,30*16+10); V.spot('MO',34*16+8,13*16+10)
+# chợ phiên đông người: người bán sau lều, người mua trước lều, trẻ con theo mẹ đi chợ
+V.spot('KHACH0',35*16,27*16+14); V.spot('KHACH3',43*16,27*16+14); V.spot('KHACH1',33*16+8,29*16+10); V.spot('KHACH2',41*16+8,29*16+12); V.spot('KHACH4',46*16+8,28*16+10)
+V.spot('KHACH5',32*16+8,24*16+10); V.spot('KHACH6',45*16+8,24*16+12)
+V.spot('KID3',36*16+8,30*16+10); V.spot('KID4',40*16+8,30*16+12)
 V.spot('STALL1',35*16,26*16+6); V.spot('STALL2',39*16,26*16+6); V.spot('STALL3',43*16,26*16+6); V.spot('FLAG',37*16,100)
 # Đê sông Hồng: sông, bãi bồi, mặt đê
 K=Zone('DIKE','Đê sông Hồng',60,22)
@@ -374,6 +378,7 @@ for x in range(0,60,4):
     if not(9<=x<=16 or 41<=x<=48): K.o('BAMBOO%d'%(x//4%2),x*16+8,21*16+10)
 K.warp(12,21,13,21,'FARM',19,1,0); K.warp(44,21,45,21,'VILLAGE',27,1,0)
 K.spot('BAY',29*16+8,6*16+12); K.spot('THINO',44*16+8,11*16+10)
+K.spot('KID0',20*16+8,8*16+10); K.spot('KID1',23*16+8,7*16+12); K.spot('KID2',36*16+8,8*16+10)   # trẻ con chơi trên bãi sông
 K.warp(59,12,59,13,'TOWN',2,15,3)                                   # theo mặt đê lên phố huyện
 # Cánh đồng và đầm sen
 D=Zone('FIELD','Cánh đồng',56,40)
@@ -425,6 +430,7 @@ for x in(9,14,33,38): T.o('STALL%d'%(x%3+1),x*16+8,(23 if x in(9,38) else 26)*16
 T.rect('p',0,15,1,15)
 T.warp(0,14,0,16,'DIKE',57,12,2)
 T.spot('HANG',24*16+8,25*16+12); T.spot('SAT',11*16+8,14*16+12)
+T.spot('KID5',18*16+8,27*16+10); T.spot('KID6',30*16+8,27*16+10)   # trẻ con chơi ở chợ huyện
 T.spot('LIEN',31*16+8,16*16+10); T.spot('AN',33*16+8,16*16+10); T.spot('COM',16*16+8,19*16+10)
 # Nghĩa trang làng: ngoài cánh đồng, lũy tre, cây hoa đại, mộ bà, am thờ chúng sinh
 N=Zone('NGHIA','Nghĩa trang làng',36,26)

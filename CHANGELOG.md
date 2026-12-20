@@ -2,6 +2,13 @@
 
 ## Chưa phát hành
 
+- Sửa theo góp ý của chủ dự án (2026-12-20):
+  - Sương mù và mưa không còn nhuộm màu trong nhà; ngoài trời, lúc đang đọc chữ thì sương nhạt đi cho rõ chữ
+  - Thời tiết lưu được: mưa nắng tính từ số ngày (`dayRoll`), không bốc thăm, nên tắt máy mở lại vẫn đúng như sáng hôm đó. Mã lưu không đổi
+  - Câu cá dễ hơn: thanh câu dài hơn (42 điểm, trước 34), cá bơi chậm hơn một phần tư và ít đổi hướng, giữ trúng cá thì đầy nhanh hơn, cá cắn câu chờ lâu hơn. Thử bằng máy với người chơi phản ứng chậm nửa giây: trước câu được 57%, nay gần như lần nào cũng được. Mỗi ngày vẫn chỉ 3 con
+  - Giờ giấc (`awake`): 5 giờ rưỡi chiều trẻ con về nhà; 6 giờ chiều chợ phiên tan (dỡ lều), quán bà Cả, chợ huyện, hiệu đồ nghề đóng cửa; 8 giờ tối ai cũng vào nhà ngủ. Trừ chị em Liên đợi tàu đêm và bé Tí đêm rước đèn Trung thu
+  - Chợ phiên đông hơn (`src/crowd.h`): thêm 7 người bán, người mua (rau, nồi đất, nón lá, gà, hàng xáo...) và 2 trẻ con theo mẹ đi chợ
+  - Trẻ con chơi trên bãi sông (3 em, có cu Tũn thả diều) và ở chợ huyện (2 em); trời mưa thì ở nhà. Mỗi em kể một trò chơi dân gian: thả diều, rồng rắn lên mây, đánh khăng, ô ăn quan, bịt mắt bắt dê, nhảy dây, chơi chuyền, đá cầu...
 - Truyện xưa (`src/tales.h`, `src/talefn.h`): 10 nhân vật trong truyện văn học làng quê Bắc Bộ trước 1945 ghé làng theo mùa, mỗi người nhờ một việc nhỏ:
   - ông Mõ (Việc làng, Ngô Tất Tố): tháng Giêng, Hai, ở xóm làng gần sân đình; trò chuyện với 3 người để báo tin hội làng
   - anh Thanh (Dưới bóng hoàng lan, Thạch Lam): tháng Ba, xóm làng; 2 búp chè pha nước mời bà
