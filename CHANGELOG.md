@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+- Đồ họa, bước 1 theo phong cách tranh điểm ảnh nông trại ấm áp (học cách vẽ, không lấy hình của game khác):
+  - Viền màu: viền đen của mọi hình đổi thành màu sẫm của chính mảng màu bên cạnh (lá viền xanh sẫm, gạch viền nâu đỏ...), nhìn mềm hơn
+  - Bóng đổ hình bầu dục dưới người, con vật, cây, giếng, chum, đống rơm, đá (bảng màu bóng `shadeLUT`, độ rộng bóng ở `sprs[].sh`)
+  - Nhân vật mới: đầu to, có mắt và má hồng, tay buông hai bên, cao 25-26 điểm (trước 23)
+  - Máy DS (giả lập): chỗ nặng nhất vẫn là rừng tre trên đồi, 29,9 ms mỗi khung, đủ 30 khung/giây
 - Sửa lỗi trên DSi thật: mèo (hoặc chó) và gà mái trước nhà bị kẹt, nấp sau vò rượu và chum ướp trà, vì hai cái chum đặt đúng chỗ con vật nằm. Dời vò rượu ra góc sân cạnh giếng, chum ướp trà ra cạnh đường đất phía đông; `test.sh` kiểm tra chỗ nằm của con vật không bị vật gì chắn
 - README: ghi rõ game lấy cảm hứng và học nhiều cách chơi từ Stardew Valley; hình, nhạc, nhân vật, nội dung đều tự làm
 - Tre, sen, chè, thuốc nam, rượu gạo (`src/nature.h`):
