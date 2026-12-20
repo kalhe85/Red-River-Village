@@ -353,6 +353,10 @@ V.warp(0,20,0,21,'FARM',37,11,2); V.warp(27,0,28,0,'DIKE',44,20,1); V.warp(55,20
 V.spot('CHIEF',41*16+12,174); V.spot('BACA',24*16+4,16*16+12); V.spot('LUA',38*16+8,27*16+14); V.spot('CUDO',12*16+8,11*16+8); V.spot('TI',20*16,24*16)
 V.spot('LUAHOME',50*16+8,33*16+12); V.spot('THIET',19*16+8,30*16+8)
 V.o('FORGE',22*16,30*16+8,(21,29,22,30))
+V.rect('p',49,7,54,8); V.o('HUT',51*16+8,6*16+14,(49,4,54,6))           # nhà lão Hạc, góc đông bắc
+# nhân vật truyện xưa (chỉ ra mặt vào mùa của truyện)
+V.spot('LAOHAC',50*16+8,8*16+10); V.spot('VANG',52*16+8,8*16+12); V.spot('SON',25*16+8,19*16+10); V.spot('TAM',6*16+8,19*16+10)
+V.spot('VAN',15*16+8,11*16+10); V.spot('THANH',8*16+8,30*16+10); V.spot('MO',34*16+8,13*16+10)
 V.spot('STALL1',35*16,26*16+6); V.spot('STALL2',39*16,26*16+6); V.spot('STALL3',43*16,26*16+6); V.spot('FLAG',37*16,100)
 # Đê sông Hồng: sông, bãi bồi, mặt đê
 K=Zone('DIKE','Đê sông Hồng',60,22)
@@ -369,7 +373,7 @@ K.rect('#',0,21,59,21); K.rect('#',0,14,0,21); K.rect('#',59,14,59,21); K.rect('
 for x in range(0,60,4):
     if not(9<=x<=16 or 41<=x<=48): K.o('BAMBOO%d'%(x//4%2),x*16+8,21*16+10)
 K.warp(12,21,13,21,'FARM',19,1,0); K.warp(44,21,45,21,'VILLAGE',27,1,0)
-K.spot('BAY',29*16+8,6*16+12)
+K.spot('BAY',29*16+8,6*16+12); K.spot('THINO',44*16+8,11*16+10)
 K.warp(59,12,59,13,'TOWN',2,15,3)                                   # theo mặt đê lên phố huyện
 # Cánh đồng và đầm sen
 D=Zone('FIELD','Cánh đồng',56,40)
@@ -386,7 +390,7 @@ D.top_bamboo(1,gaps=[(26,29)])
 D.bamboo_edge(gaps=[(27,0,28,0),(55,10,55,10)])
 D.rect('#',0,0,55,0); D.rect('p',27,0,28,1)
 D.warp(27,0,28,0,'VILLAGE',27,37,1); D.warp(55,10,55,10,'NGHIA',2,13,3)   # bờ ruộng phía đông ra nghĩa trang làng
-D.spot('BUFF',20*16,9*16+8); D.spot('MAN',11*16+8,11*16+8); D.spot('MIT',30*16,17*16+8)
+D.spot('DAU',11*16+8,7*16+10); D.spot('BUFF',20*16,9*16+8); D.spot('MAN',11*16+8,11*16+8); D.spot('MIT',30*16,17*16+8)
 # Chùa làng
 C=Zone('PAGODA','Chùa làng',40,30)
 C.rect('p',0,19,19,19); C.rect('p',0,18,19,18); C.rect('p',19,12,20,23)
@@ -421,6 +425,7 @@ for x in(9,14,33,38): T.o('STALL%d'%(x%3+1),x*16+8,(23 if x in(9,38) else 26)*16
 T.rect('p',0,15,1,15)
 T.warp(0,14,0,16,'DIKE',57,12,2)
 T.spot('HANG',24*16+8,25*16+12); T.spot('SAT',11*16+8,14*16+12)
+T.spot('LIEN',31*16+8,16*16+10); T.spot('AN',33*16+8,16*16+10); T.spot('COM',16*16+8,19*16+10)
 # Nghĩa trang làng: ngoài cánh đồng, lũy tre, cây hoa đại, mộ bà, am thờ chúng sinh
 N=Zone('NGHIA','Nghĩa trang làng',36,26)
 N.rect('p',0,13,35,13); N.rect('p',17,4,18,22); N.rect('p',6,7,30,7); N.rect('p',6,19,30,19)
