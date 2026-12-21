@@ -2,6 +2,19 @@
 
 ## Chưa phát hành
 
+- Sửa theo lượt chơi thử lần 2 trên melonDS (2026-12-21):
+  - Chợ tan dần: hết giờ thì người bán, người mua, trẻ con đi bộ ra lối ra gần nhất của khu (`homeward`, `exitMap`), khuất màn hình mới biến mất; lều chợ khuất màn hình mới dỡ (`stallGone`, `stallUp`). Sang khu khác lúc tối thì người đã về nhà. Từ 17:00 người chợ nói "dọn hàng về thôi"; ai đang về nhà thì chào "Tối rồi, về nhà nghỉ thôi"
+  - Chiều tà tối dần đều: nhuộm màu tính từng khung hình, 17:00-19:00 chuyển dần từ cam sang xanh đêm, hơi tối đi (`tintAmt` nay 0..64, thêm `tintRGB`, `tintDim`). Trước đây 18:30 tối sầm một bước. Báo trăng lên đổi sang 19:00
+  - Chợ phiên: chỉ ô dưới lều mới chắn (ô 34-35, 38-39, 42-43 hàng 26), khe giữa các lều đi qua được, không còn kẹt sau dãy lều
+  - Đi ngang vào người thì đứng yên, không trượt lệch lên xuống (chỉ trượt góc khi vướng tường, `wallAt`); bấm A nói chuyện được với người đứng lệch một chút về phía đang nhìn, không vung cuốc hay gieo hạt
+  - Sương mù mỏng hơn quanh nhân vật và phao câu
+  - Kiểm thử mới trong `tests/test.h` ("choi thu lan 2"): lối đi giữa lều, chợ tan dần, trẻ con về nhà, độ sáng chiều tà từng khung hình, nói chuyện khi đứng cạnh, chạm bản đồ khi đứng sát người (62 vị trí, không kẹt lần nào)
+  - Đợt 2 (cùng ngày): thông báo không còn vỡ chữ (bản cũ cắt giữa chữ có dấu ở 95 byte; nay 200 byte, cắt đúng chỗ, bản chạy thử báo lỗi nếu thông báo quá 2 dòng); rút gọn 3 thông báo dài (mua liềm, mua rìu, chỗ trồng chè)
+  - Hàng ngay sau lều chợ làng và sau sạp chợ huyện cũng chắn, không đứng khuất sau mái được
+  - Đứng sát hoặc chồng lên người: bấm A vẫn nói chuyện
+  - Chùa làng: bấm A vào chùa để thắp hương (mỗi ngày một lần, thêm sức; mồng một, rằm thêm nhiều hơn), vào gác chuông để đánh chuông
+  - Chạm bản đồ nhỏ lệch một ô cạnh lối ra (lối ra chỉ rộng 1 ô) thì vẫn đi thẳng vào lối ra sang khu bên kia
+  - Mã lưu không đổi
 - Sửa theo góp ý của chủ dự án (2026-12-20):
   - Sương mù và mưa không còn nhuộm màu trong nhà; ngoài trời, lúc đang đọc chữ thì sương nhạt đi cho rõ chữ
   - Thời tiết lưu được: mưa nắng tính từ số ngày (`dayRoll`), không bốc thăm, nên tắt máy mở lại vẫn đúng như sáng hôm đó. Mã lưu không đổi

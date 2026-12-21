@@ -59,7 +59,7 @@ Tre và sen: bác Thiết bán rìu và liềm. Bụi tre già bổ rìu ba nhá
 
 Góc vườn nhà phía đông có chỗ trồng chè: mua cây chè giống ở ông lang hoặc cô Hằng về trồng, 7 ngày sau hái búp. Ngoài sân có vò rượu (3 thóc, 2 bó củi, ủ 2 ngày ra 2 chai rượu gạo để bán) và chum ướp trà sen (2 bông sen, 2 búp chè, qua một đêm). Cuối nghĩa trang có lối lên đồi núi: núi đá vôi, suối, rừng tre, đồi chè dại và nhà ông lang Phúc. Trên đồi hái 6 cây thuốc nam theo mùa (ngải cứu, tía tô, kinh giới, gừng, nghệ, kim ngân); lần đầu hái được nghe công dụng, ghi vào sổ tay mục Chuyện. Ông lang mua thuốc nam giá cao.
 
-Làng có giờ giấc: chiều 5 giờ rưỡi trẻ con về nhà, 6 giờ chợ tan và các quán đóng cửa, 8 giờ tối ai cũng vào nhà ngủ. Ngày chợ phiên (ngày 3, ngày 8) chợ đông người bán người mua; trẻ con chơi trên bãi sông và ở chợ huyện, mỗi em kể một trò chơi dân gian.
+Làng có giờ giấc: chiều 5 giờ rưỡi trẻ con về nhà, 6 giờ chợ tan và các quán đóng cửa, 8 giờ tối ai cũng vào nhà ngủ. Đến giờ, mọi người đi bộ về, lều chợ dỡ dần; trời chiều tối dần từ 5 giờ đến 7 giờ. Ngày chợ phiên (ngày 3, ngày 8) chợ đông người bán người mua; trẻ con chơi trên bãi sông và ở chợ huyện, mỗi em kể một trò chơi dân gian.
 
 Trời có nắng, mưa, mưa phùn mùa xuân, mưa giông mùa hạ, sương mù sáng mùa đông. Xuân có cánh hoa đào bay, thu có lá rơi, đêm hè có đom đóm. Trời tối dần theo giờ; đêm rằm trăng sáng, bóng trăng in trên mặt sông, mặt ao, phố huyện lên đèn.
 

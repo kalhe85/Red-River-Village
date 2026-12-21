@@ -59,7 +59,7 @@ static void nodeAct(int i){int k=nodes[i].k;
     sadd(s==1?" Sen mọc trong bùn mà hoa vẫn thơm.":" Gương sen có hạt sen.");say_(sb);sfx(SFX_PICK);actT=10;botDirty=1;return;}
   if(k==K_CHE||k==K_CHENHA){
     if(k==K_CHENHA&&!(S.tea>>teaIdx(i)&1)){
-      if(!S.pan[P_CHEGIONG]){say_("Chỗ trồng chè. Mua cây chè giống ở nhà ông lang trên đồi núi, hoặc cô Hằng ở phố huyện.");return;}
+      if(!S.pan[P_CHEGIONG]){say_("Chỗ trồng chè. Cây chè giống bán ở nhà ông lang và chỗ cô Hằng.");return;}
       if(!use(2))return;S.pan[P_CHEGIONG]--;S.tea|=1<<teaIdx(i);S.nd[i]=7;say_("Đã trồng cây chè. Chè lâu năm, lớn rồi thì hái búp mãi.");sfx(SFX_HOE);actT=10;gainxp(SK_FARM,2);botDirty=1;return;}
     if(k==K_CHENHA&&S.nd[i]>3){say_("Cây chè còn nhỏ, chưa hái được.");return;}
     if(!teaSeason()){say_("Mùa đông chè nghỉ. Xuân sang chè mới ra búp.");return;}
