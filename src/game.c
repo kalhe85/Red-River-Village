@@ -796,7 +796,9 @@ static void play(void){
   else if(down&K_X)openBag();else if(down&K_Y)openBook();else if(down&K_START){mode=PAUSE;sel=0;botDirty=1;sfx(SFX_MOVE);}else if(down&K_SELECT){mode=HELP;botDirty=1;}
   if(down&K_TOUCH){
     if(ty>=146&&tx>=8&&tx<248){u8 L_[3+NC];int n=barList(L_),o=barOff(L_,n),i=(tx-8)/24;i=i<3?i:i+o;if(i<n){tool=L_[i];sfx(SFX_MOVE);botDirty=1;}}
-    else if(tx>=mmox()&&tx<mmox()+MAPW*Z->ms&&ty>=mmoy()&&ty<mmoy()+MAPH*Z->ms){autoStall=0;route((tx-mmox())/Z->ms,(ty-mmoy())/Z->ms);sfx(SFX_MOVE);}
+    else if(tx>=mmox()&&tx<mmox()+MAPW*Z->ms&&ty>=mmoy()&&ty<mmoy()+MAPH*Z->ms){int gx=(tx-mmox())/Z->ms,gy=(ty-mmoy())/Z->ms;
+      for(int i=0;i<Z->nwarp;i++){const Warp*w=&Z->warp[i];if(gx>=w->x0-1&&gx<=w->x1+1&&gy>=w->y0-1&&gy<=w->y1+1){gx=gx<w->x0?w->x0:gx>w->x1?w->x1:gx;gy=gy<w->y0?w->y0:gy>w->y1?w->y1:gy;break;}}   /* chạm lệch một ô cạnh lối ra: đi thẳng vào lối ra */
+      autoStall=0;route(gx,gy);sfx(SFX_MOVE);}
     else if(tx>=132&&tx<190&&ty>=122&&ty<142)openBag();else if(tx>=190&&ty>=122&&ty<142)openBook();
   }
 }

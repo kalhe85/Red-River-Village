@@ -413,6 +413,9 @@ int main(void){
    {S.day=d;morning();mode=PLAY;tmin=600;travel(Z_PAGODA,23,9);assert((px>>4)==23&&((py-2)>>4)==9);face(1);int e0=S.energy=50;P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Chùa làng"));fits(dlgAll,224,4);skip();mode=PLAY;assert(S.energy>e0);
     e0=S.energy;P(K_A);assert(S.energy==e0&&mode==PLAY);F(0,2);
     travel(Z_PAGODA,13,10);face(1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Gác chuông"));fits(dlgAll,224,4);skip();mode=PLAY;}
+   /* chạm lệch một ô cạnh lối ra vẫn sang khu bên kia */
+   {tmin=600;mode=PLAY;travel(Z_FARM,20,10);int n=0;for(int i=0;i<Z->nwarp;i++){const Warp*w=&Z->warp[i];int z0=zone,x=w->x0,y=w->y0;x+=x==0?1:x==MAPW-1?-1:0;y+=y==0?1:y==MAPH-1?-1:0;
+      if(x==w->x0&&y==w->y0)continue;go(x,y);for(int f=0;f<40&&zone==z0;f++)F(0,1);assert(zone==w->to);n++;travel(Z_FARM,20,10);}assert(n);}
    puts("choi thu lan 2 ok");}
   {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
    hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);

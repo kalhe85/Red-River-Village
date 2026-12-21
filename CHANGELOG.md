@@ -13,6 +13,7 @@
   - Hàng ngay sau lều chợ làng và sau sạp chợ huyện cũng chắn, không đứng khuất sau mái được
   - Đứng sát hoặc chồng lên người: bấm A vẫn nói chuyện
   - Chùa làng: bấm A vào chùa để thắp hương (mỗi ngày một lần, thêm sức; mồng một, rằm thêm nhiều hơn), vào gác chuông để đánh chuông
+  - Chạm bản đồ nhỏ lệch một ô cạnh lối ra (lối ra chỉ rộng 1 ô) thì vẫn đi thẳng vào lối ra sang khu bên kia
   - Mã lưu không đổi
 - Sửa theo góp ý của chủ dự án (2026-12-20):
   - Sương mù và mưa không còn nhuộm màu trong nhà; ngoài trời, lúc đang đọc chữ thì sương nhạt đi cho rõ chữ
