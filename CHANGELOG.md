@@ -9,6 +9,10 @@
   - Đi ngang vào người thì đứng yên, không trượt lệch lên xuống (chỉ trượt góc khi vướng tường, `wallAt`); bấm A nói chuyện được với người đứng lệch một chút về phía đang nhìn, không vung cuốc hay gieo hạt
   - Sương mù mỏng hơn quanh nhân vật và phao câu
   - Kiểm thử mới trong `tests/test.h` ("choi thu lan 2"): lối đi giữa lều, chợ tan dần, trẻ con về nhà, độ sáng chiều tà từng khung hình, nói chuyện khi đứng cạnh, chạm bản đồ khi đứng sát người (62 vị trí, không kẹt lần nào)
+  - Đợt 2 (cùng ngày): thông báo không còn vỡ chữ (bản cũ cắt giữa chữ có dấu ở 95 byte; nay 200 byte, cắt đúng chỗ, bản chạy thử báo lỗi nếu thông báo quá 2 dòng); rút gọn 3 thông báo dài (mua liềm, mua rìu, chỗ trồng chè)
+  - Hàng ngay sau lều chợ làng và sau sạp chợ huyện cũng chắn, không đứng khuất sau mái được
+  - Đứng sát hoặc chồng lên người: bấm A vẫn nói chuyện
+  - Chùa làng: bấm A vào chùa để thắp hương (mỗi ngày một lần, thêm sức; mồng một, rằm thêm nhiều hơn), vào gác chuông để đánh chuông
   - Mã lưu không đổi
 - Sửa theo góp ý của chủ dự án (2026-12-20):
   - Sương mù và mưa không còn nhuộm màu trong nhà; ngoài trời, lúc đang đọc chữ thì sương nhạt đi cho rõ chữ

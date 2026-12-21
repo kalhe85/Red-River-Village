@@ -159,7 +159,7 @@ static void mmxy(int cx,int cy,int*x,int*y){*x=mmox()+cx*Z->ms+Z->ms/2;*y=mmoy()
 
 static char tileCh(int cx,int cy){return cx>=0&&cy>=0&&cx<MAPW&&cy<MAPH?Z->ch[cy*MAPW+cx]:'#';}
 static int mode,sel,top_,tool; static int px,py,dir,walk,moving,autoN; static u8 autoP[300];
-static int actT,camx,camy,toastT; static char toast[96];
+static int actT,camx,camy,toastT; static char toast[200];
 static const char*dlgThen,*dlgThenName;   /* trang nói tiếp sau lời thoại (giới thiệu truyện gốc) */
 static const char*dlgName,*dlgText;static int dlgPos,dlgLen,dlgNext;static char dlgBuf[400],dlgAll[900];static const char*dlgRest;
 static int shopTab,shopMkt; static int fishSt,fishT,fishPos,fishV,barPos,barV,fishGot,fishKind,floX,floY; static int nightT,nightKind; static char code[520];static int codeN,codeMax;static const char*codeMsg;
@@ -172,7 +172,11 @@ static int stallOf(int cx){return cx<37?0:cx<41?1:2;}
 static int stallUp(int k){return market()&&zone==SPOT_STALL1_Z&&(marketOpen()||!(stallGone>>k&1));}
 static int festToday(void){for(int i=0;i<NFEST;i++)if(fest[i].d==ngay&&fest[i].m==month)return i;return -1;}
 static int inseason(int c){return crop[c].season>>month&1;}
-static void say_(const char*t){int i=0;for(;t[i]&&i<95;i++)toast[i]=t[i];toast[i]=0;toastT=85;}
+static void say_(const char*t){int i=0;for(;t[i]&&i<199;i++)toast[i]=t[i];while(i&&t[i]&&((u8)t[i]&0xC0)==0x80)i--;toast[i]=0;toastT=85;   /* không cắt giữa một chữ có dấu */
+#ifdef HOST
+  if(wrap(0,0,226,toast,0,14,0)>2||t[i]){printf("thong bao qua dai: %s\n",t);assert(0);}   /* thông báo hiện tối đa 2 dòng */
+#endif
+}
 static void sfx(int s){sfxReq=s;}
 static const char*const wxName[5]={"Nắng","Mưa","Mưa phùn","Mưa giông","Sương mù"};
 static void setWx(void){wx=0;if(rain)wx=(month<=3||month==12)?2:(month>=5&&month<=8&&S.day%3==0)?3:1;else if((month>=10||month<=2)&&S.day%2==0)wx=4;}
@@ -645,11 +649,20 @@ static int petAt(int fx,int fy){if(zone!=Z_FARM)return 0;
       say_(petLine[a->k][(S.day+j)%3]);if(!was)sfx(SFX_PICK);return 1;}}
   return 0;}
 #include "nature.h"
+/* chùa làng: thắp hương (mỗi ngày một lần), đánh chuông */
+static int templeDay=-1;
+static void templeAct(void){
+  if(templeDay==S.day){say_("Cháu thắp hương rồi. Mai lại lên chùa nhé.");return;}
+  templeDay=S.day;int big=ngay==1||ngay==15;S.energy+=big?15:5;if(S.energy>emax())S.energy=emax();sfx(SFX_BELL);botDirty=1;
+  dialog("Chùa làng",big?"Cháu thắp nén hương, chắp tay vái Phật, cầu cho cả nhà bình an.|Ngày rằm, mồng một, người làng lên chùa thắp hương, ăn chay, nói lời hiền lành. Lòng thấy nhẹ nhõm, khỏe hẳn ra!"
+    :"Cháu thắp nén hương, chắp tay vái Phật. Trong chùa thơm mùi hương trầm.|Ngày rằm và mồng một hằng tháng, chùa đông người lên lễ hơn ngày thường.",PLAY);}
+static void bellAct(void){sfx(SFX_BELL);dialog("Gác chuông","Boong... boong... Tiếng chuông chùa ngân xa khắp cánh đồng.|Sáng sớm và chiều tối, sư cô thỉnh chuông nhắc mọi người sống hiền lành, thương nhau.",PLAY);}
 static void action(void){
   int cx,cy;target(&cx,&cy);int fx=px+DX[dir]*14,fy=py+DY[dir]*12;
   for(int i=0;i<NNPC;i++)if(npcOn(i)){int w=i==N_BUFF?20:12;if(iabs(npc[i].x-fx)<w&&iabs(npc[i].y-fy)<12){if(npc[i].kind!=2)npc[i].dir=dir^1;talk(i);return;}}
   {int bi=-1,bd=99;for(int i=0;i<NNPC;i++)if(npcOn(i)&&npc[i].kind!=2){   /* người đứng lệch một chút về phía đang nhìn: vẫn nói chuyện, không vung cuốc */
-     int al=dir<2?(npc[i].y-py)*DY[dir]:(npc[i].x-px)*DX[dir],pe=dir<2?iabs(npc[i].x-px):iabs(npc[i].y-py);if(al>=2&&al<=26&&pe<=17&&al+pe<bd){bd=al+pe;bi=i;}}
+     int al=dir<2?(npc[i].y-py)*DY[dir]:(npc[i].x-px)*DX[dir],pe=dir<2?iabs(npc[i].x-px):iabs(npc[i].y-py);
+     if(((al>=2&&al<=26&&pe<=17)||(iabs(npc[i].x-px)<12&&iabs(npc[i].y-py)<10))&&iabs(al)+pe<bd){bd=iabs(al)+pe;bi=i;}}   /* hoặc đứng sát ngay cạnh, chồng lên nhau */
    if(bi>=0){npc[bi].dir=dir^1;talk(bi);return;}}
   if(petAt(fx,fy))return;
   {char c=tileCh(cx,cy);   /* trong nhà: giường, bếp, chạn, bàn thờ, hòm */
@@ -664,7 +677,8 @@ static void action(void){
    if(c=='I'){amAct();return;}
    if(c=='H'){say_("Hòm gỗ của ông bà để lại, đựng áo Tết.");return;}
    if(c=='J'&&tool!=1){say_("Chum nước mưa. Cầm gáo để múc.");return;}}
-  if(cx==18+0&&0)return;
+  if(zone==Z_PAGODA&&cx>=15&&cx<=25&&cy>=4&&cy<=8){templeAct();return;}
+  if(zone==Z_PAGODA&&cx==13&&cy>=8&&cy<=9){bellAct();return;}
   if(marketOpen()&&tileCh(cx,cy)=='T'){talk(N_LUA);return;}
   if(tileCh(cx,cy)=='W'&&tool!=1){say_("Giếng nước trong vắt. Cầm gáo để múc.");return;}
   {int k=nodeAt(cx,cy);if(k>=0){nodeAct(k);return;}}
@@ -809,7 +823,7 @@ static void buysell(int n){
     int b=buyAt(sel);
     if(b==NC){if(S.trau)return;if(S.money<400){sfx(SFX_BAD);return;}S.money-=400;S.trau=1;sfx(SFX_WIN);return;}
     if(b>=410){int k=b-410;if(S.gear>>k&1){say_("Cháu có rồi mà.");return;}if(S.money<gearCost[k]){sfx(SFX_BAD);return;}S.money-=gearCost[k];S.gear|=1<<k;sfx(SFX_WIN);
-      say_(k?"Đã mua rìu! Đến bụi tre già bấm A để chặt. Tre đổ rồi gốc tre sẽ mọc măng, măng lớn lại thành tre.":"Đã mua liềm! Bấm A vào cỏ dại để phát cỏ. Gặt lúa có liềm thì gặt một lượt 3 ô.");botDirty=1;return;}
+      say_(k?"Đã mua rìu! Bấm A vào bụi tre già để chặt. Gốc tre lại mọc măng thành tre.":"Đã mua liềm! Bấm A vào cỏ dại để phát cỏ. Gặt lúa một lượt 3 ô.");botDirty=1;return;}
     if(b>=400){int k=b-400,l=S.tlv[k];if(l>=2){say_("Đồ này tốt nhất rồi.");return;}if(S.money<tlCost[l]){sfx(SFX_BAD);return;}S.money-=tlCost[l];S.tlv[k]++;sfx(SFX_WIN);sbeg();sadd("Đã mua ");addlow(tlName[k][l+1]);sadd("! ");sadd(tlPerk[k][l]);sadd(".");say_(sb);botDirty=1;return;}
     if(b>=200){buyAnimal(b-200);return;}
     if(b>=100){int p=b-100,k=0;while(n--&&S.money>=pan[p].cost&&S.pan[p]<99){S.money-=pan[p].cost;S.pan[p]++;k++;}sfx(k?SFX_COIN:SFX_BAD);botDirty=1;return;}

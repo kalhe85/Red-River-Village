@@ -58,7 +58,7 @@ Chủ dự án đã chốt (2026-12-19):
 
 14. Góp ý 2026-12-20: xong. Sương, mưa không nhuộm trong nhà; mưa tính từ số ngày (`dayRoll`) nên nạp lại đúng thời tiết; câu cá dễ hơn (`fishBar` 42, cá chậm, +3/-2); giờ giấc `awake(i)` (trẻ con 17:30, chợ và quán 18:00 `marketOpen`, mọi người 20:00); `src/crowd.h`: 9 người chợ phiên, 7 trẻ con (`N_KID0`..), cu Tũn thả diều.
 
-15. Chơi thử lần 2 (2026-12-21, phiên Claude trên RP5): xong. Hết giờ người đi bộ ra lối ra rồi mới ẩn khi khuất màn hình (`homeward`, `Npc.gone`, `zoneGone` khi đổi khu), lều chợ dỡ khi khuất (`stallUp`); chiều tà nhuộm liên tục (`tintAmt` 0..64); ô `T` chỉ dưới lều; không trượt góc khi vướng người.
+15. Chơi thử lần 2 (2026-12-21, phiên Claude trên RP5): xong. Hết giờ người đi bộ ra lối ra rồi mới ẩn khi khuất màn hình (`homeward`, `Npc.gone`, `zoneGone` khi đổi khu), lều chợ dỡ khi khuất (`stallUp`); chiều tà nhuộm liên tục (`tintAmt` 0..64); ô `T` dưới lều và hàng ngay sau lều; không trượt góc khi vướng người; `say_` cắt đúng chữ UTF-8 và kiểm tối đa 2 dòng; chùa: `templeAct`, `bellAct`.
 
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 

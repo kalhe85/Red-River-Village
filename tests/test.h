@@ -405,6 +405,14 @@ int main(void){
       if(gx<0)continue;px=sx;py=sy;autoN=0;int mx,my;mmxy(gx,gy,&mx,&my);touch(mx,my);for(int f=0;f<900&&autoN&&mode==PLAY;f++)F(0,1);tot++;
       if((px>>4)!=gx||((py-2)>>4)!=gy){bad++;printf("  ket canh nguoi %d (%d,%d) huong %d: toi %d,%d thay vi %d,%d\n",i,npc[i].x,npc[i].y,k,px>>4,(py-2)>>4,gx,gy);}}}
     printf("di tu canh nguoi: %d/%d lan khong toi\n",bad,tot);assert(!bad);}
+   /* đợt 2: hàng sau lều chợ làng và sạp chợ huyện cũng chắn (không đứng khuất sau mái); đứng chồng lên người vẫn nói chuyện được */
+   {S.day=d;morning();mode=PLAY;tmin=600;travel(Z_VILLAGE,37,24);for(int x=34;x<=43;x++)assert(solidAt(x*16+8,25*16+8)==(x==34||x==35||x==38||x==39||x==42||x==43));
+    travel(Z_TOWN,20,27);for(int k=0;k<4;k++){static const u8 sx[4]={9,14,33,38};int y=(k==0||k==3)?21:24;assert(solidAt(sx[k]*16+8,y*16+8));}
+    tmin=600;setzone(SPOT_SAT_Z);Npc*c=&npc[N_SAT];px=c->x;py=c->y+8;dir=2;tool=3;P(K_A);assert(mode==DLG);skip();mode=PLAY;}
+   /* chùa làng: thắp hương mỗi ngày một lần, đánh chuông */
+   {S.day=d;morning();mode=PLAY;tmin=600;travel(Z_PAGODA,23,9);assert((px>>4)==23&&((py-2)>>4)==9);face(1);int e0=S.energy=50;P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Chùa làng"));fits(dlgAll,224,4);skip();mode=PLAY;assert(S.energy>e0);
+    e0=S.energy;P(K_A);assert(S.energy==e0&&mode==PLAY);F(0,2);
+    travel(Z_PAGODA,13,10);face(1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Gác chuông"));fits(dlgAll,224,4);skip();mode=PLAY;}
    puts("choi thu lan 2 ok");}
   {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
    hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);
