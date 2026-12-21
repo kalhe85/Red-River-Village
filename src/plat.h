@@ -6,7 +6,7 @@ enum{SFX_NONE,SFX_HOE,SFX_WATER,SFX_PLANT,SFX_PICK,SFX_COIN,SFX_TALK,SFX_BAD,SFX
 /* do phần lõi ghi, phần máy đọc */
 extern u8 fbTop[256*192], fbBot[256*192];
 extern u16 palNow[256],palTop[256]; extern int botDirty;
-extern int tintColor,tintAmt,fadeAmt;   /* tintAmt 0..16, fadeAmt 0..16 (tối dần) */
+extern int tintColor,tintAmt,fadeAmt;   /* tintAmt 0..64, fadeAmt 0..16 (tối dần) */
 extern int sfxReq; extern int musicOn; extern int musicSong;   /* bài nhạc: 0 ban ngày, 1 đêm, 2 chợ phiên và ngày hội */
 void game_init(u32 seed);
 void game_frame(u32 held,int tx,int ty); /* 30 lần/giây */

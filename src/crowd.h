@@ -23,4 +23,4 @@ static void crowdMorning(void){
 #define CS(i,n) do{const Crowd*c_=&crowd[crowdOf(i)];int on_=c_->where==CW_PHIEN?market():!rain;if(on_)nset(i,c_->sp,SPOT_##n##_X,SPOT_##n##_Y,0,SPOT_##n##_Z);else npc[i].z=255;}while(0)
   CS(N_KID0,KID0);CS(N_KID1,KID1);CS(N_KID2,KID2);CS(N_KID3,KID3);CS(N_KID4,KID4);CS(N_KID5,KID5);CS(N_KID6,KID6);
   CS(N_KHACH0,KHACH0);CS(N_KHACH1,KHACH1);CS(N_KHACH2,KHACH2);CS(N_KHACH3,KHACH3);CS(N_KHACH4,KHACH4);CS(N_KHACH5,KHACH5);CS(N_KHACH6,KHACH6);}
-static int crowdTalk(int npc){int k=crowdOf(npc);if(k<0)return 0;dialog(crowd[k].name,crowd[k].line[(S.day+k)%3],PLAY);return 1;}
+static int crowdTalk(int npc){int k=crowdOf(npc);if(k<0)return 0;if(crowd[k].where!=CW_BAI&&tmin>=1020&&npc>=N_KHACH0){dialog(crowd[k].name,"Chiều rồi, dọn hàng về thôi. Phiên sau lại ra chợ nhé!",PLAY);return 1;}dialog(crowd[k].name,crowd[k].line[(S.day+k)%3],PLAY);return 1;}

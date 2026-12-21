@@ -46,7 +46,7 @@ int main(void){
   printf("suc %d nuoc %d\n",S.energy,S.water);
   for(int i=0;i<4;i++){go(3+i,21);face(0);tool=0;act();tool=3+RICE;act();assert(S.p[NG+PW+i].st==2);}shot("09_ruong");
   sleep_();assert(S.day==1);assert(S.p[0].age==1);shot("10_ngay2");toChief();P(K_A);skip();printf("quest %d tien %d\n",S.quest,S.money);assert(S.quest==2);
-  travel(SPOT_STALL1_Z,36,27);face(1);F(0,2);shot("11_cho");P(K_A);F(0,80);skip();assert(mode==SHOP);F(0,2);shot("12_ban");P(K_L);F(0,2);shot("13_mua");int m=S.money;P(K_A);printf("mua: %d->%d\n",m,S.money);P(K_B);
+  travel(SPOT_STALL1_Z,39,27);face(1);F(0,2);shot("11_cho");P(K_A);F(0,80);skip();assert(mode==SHOP);F(0,2);shot("12_ban");P(K_L);F(0,2);shot("13_mua");int m=S.money;P(K_A);printf("mua: %d->%d\n",m,S.money);P(K_B);
   /* câu cá */
   travel(Z_FARM,14,13);face(0);tool=2;int got=0;for(int t=0;t<12&&S.energy>4;t++){P(K_A);int n=0;while(mode==FISH&&n++<3000){if(fishSt==0)F(0,1);else if(fishSt==1){if(!t)shot("14_can");P(K_A);}else{int f=(fishPos>>4)+5,b=(barPos>>4)+15+barV/2;F(f<b?K_A:0,1);if(t==0&&n==150)shot("15_cau");}}}
   got=fishc();printf("ca %d\n",got);assert(got>0);
@@ -272,7 +272,7 @@ int main(void){
    for(int i=0;i<(int)(sizeof W/sizeof W[0]);i++){S.day=W[i].day;morning();rain=W[i].rain;setWx();toastT=0;travel(W[i].z,W[i].x,W[i].y);tmin=W[i].tm;ttick=0;
      for(int f=0;f<400&&!flashT&&wx==3;f++)F(0,1);F(0,wx==3?1:3);toastT=0;F(0,1);shot(W[i].n);printf("%s: ngay %d thang %d, thoi tiet %d, trang %d\n",W[i].n,ngay,month,wx,moonLv());}
    S.day=75;setday();assert(ngay==15&&moonLv()==4);S.day=70;setday();assert(ngay==1&&moonLv()==0);
-   S.day=75;morning();rain=0;travel(Z_DIKE,30,9);tmin=1100;ttick=119;mode=PLAY;F(0,1);assert(tmin==1110&&!strncmp(toast,"Trăng rằm",11));
+   S.day=75;morning();rain=0;travel(Z_DIKE,30,9);tmin=1130;ttick=119;mode=PLAY;F(0,1);assert(tmin==1140&&!strncmp(toast,"Trăng rằm",11));
    for(int k=0;k<5;k++)assert(textw(wxName[k])+textw("Mùa xuân · ")<200);
    puts("pho huyen, nghia trang, thoi tiet ok");}
   {/* tre, sen, chè, thuốc nam, cỏ dại, rượu gạo, trà sen, liềm, rìu, đồi núi, ông lang (src/nature.h) */
@@ -355,7 +355,7 @@ int main(void){
    {mkcode();int r0=rain,w0=wx;assert(loadcode());assert(rain==r0&&wx==w0&&wx==2);}      /* mưa phùn sáng nay, nạp lại vẫn mưa phùn */
    for(int d=2;d<120;d++){S.day=d;morning();int r0=rain,w0=wx;morning();assert(rain==r0&&wx==w0);}
    {int d=2;for(;d<120;d++){S.day=d;morning();if(wx==4)break;}assert(wx==4);mode=PLAY;tmin=420;setzone(Z_INSIDE);px=8*16;py=8*16;F(0,2);assert(tintColor!=C_L2);
-    setzone(Z_FARM);px=SPOT_HOME_X;py=SPOT_HOME_Y;F(0,2);assert(tintColor==C_L2&&tintAmt<=6);dialog("Thử","Sương mù",PLAY);F(0,2);assert(tintAmt<=3);skip();mode=PLAY;}
+    setzone(Z_FARM);px=SPOT_HOME_X;py=SPOT_HOME_Y;F(0,2);assert(tintColor==C_L2&&tintAmt<=24);dialog("Thử","Sương mù",PLAY);F(0,2);assert(tintAmt<=12);skip();mode=PLAY;}
    /* câu cá: người chơi phản ứng chậm (nhìn cá rồi mới bấm, trễ 10 khung) vẫn câu được phần lớn */
    {int ok=0,N=300;for(int t=0;t<N;t++){fishSt=2;fishKind=t%NFISH;fishGot=120;fishPos=60<<4;fishV=0;barPos=50<<4;barV=0;mode=FISH;int hist[12]={0};
       for(int f=0;f<2000&&mode==FISH;f++){int want=(fishPos>>4)+5<(barPos>>4)+fishBar()/2;hist[f%12]=want;game_frame(hist[(f+2)%12]?K_A:0,0,0);}
@@ -373,6 +373,39 @@ int main(void){
    /* đêm rước đèn Trung thu bé Tí vẫn ra chơi */
    {int k=0;while(VT[k].type!=VG_NIGHT)k++;S.vq=k;S.vst=1;S.day=VT[k].e;morning();tmin=1150;assert(awake(N_TI));tmin=600;}
    puts("gop y 20/12 ok");}
+  {/* chơi thử lần 2 (21/12): chợ tan dần, trời tối dần, lối đi giữa các lều, nói chuyện khi đứng cạnh */
+   int d=0;for(;d<120;d++){S.day=d;morning();if(market()&&!rain)break;}assert(market());mode=PLAY;tmin=600;S.energy=100;
+   /* lối đi giữa các lều: ra sau lều rồi quay lại được, không kẹt */
+   travel(Z_VILLAGE,37,24);for(int x=33;x<=44;x++)assert(solidAt(x*16+8,26*16+8)==(x==34||x==35||x==38||x==39||x==42||x==43));assert((px>>4)==37&&((py-2)>>4)==24);go(37,28);assert((px>>4)==37&&((py-2)>>4)==28);
+   go(40,24);assert((px>>4)==40&&((py-2)>>4)==24);go(40,28);assert((px>>4)==40&&((py-2)>>4)==28);
+   /* 17:50 đứng giữa chợ; 18:00 chợ tan: không ai biến mất trước mắt, mọi người đi bộ về, lều khuất mắt mới dỡ */
+   go(38,29);tmin=1070;ttick=0;F(0,2);int seen[NNPC],n0=0;for(int i=0;i<NNPC;i++){seen[i]=npcOn(i)&&onCam(npc[i].x,npc[i].y);n0+=seen[i];}assert(n0>=6&&stallUp(0)&&stallUp(1)&&stallUp(2));
+   tmin=1080;ttick=0;F(0,1);for(int i=0;i<NNPC;i++)if(seen[i])assert(npcOn(i));assert(stallUp(0)&&stallUp(1)&&stallUp(2));
+   {int x0=npc[N_KHACH1].x,y0=npc[N_KHACH1].y;F(0,40);assert(npc[N_KHACH1].x!=x0||npc[N_KHACH1].y!=y0||!npcOn(N_KHACH1));}
+   F(0,30);shot("d0_cho_tan_dan");
+   {int f=0;for(;f<900;f++){int on=0;for(int i=N_KHACH0;i<NNPC;i++)on+=npcOn(i);if(!on&&!npcOn(N_LUA))break;F(0,1);}printf("cho tan: %d khung hinh moi ve het\n",f);for(int i=N_LUA;i<NNPC;i++)if(npcOn(i)&&(i==N_LUA||i>=N_KHACH0)){int cx=npc[i].x>>4,cy=(npc[i].y-2)>>4;printf("  con %d o %d,%d d=%d mv=%d\n",i,cx,cy,exitD[cy*MAPW+cx],npc[i].mv);}assert(f<900);}
+   assert(stallUp(1));travel(Z_DIKE,22,9);travel(Z_VILLAGE,38,24);assert(!stallUp(0)&&!stallUp(1)&&!stallUp(2)&&!npcOn(N_KHACH0)&&!solidAt(38*16+8,26*16+8));
+   /* trẻ con 17:30 cũng chạy về chứ không biến mất */
+   S.day=d;morning();mode=PLAY;travel(Z_DIKE,22,9);tmin=1040;ttick=0;F(0,2);assert(npcOn(N_KID1)&&onCam(npc[N_KID1].x,npc[N_KID1].y));tmin=1050;F(0,1);assert(npcOn(N_KID1));
+   {int f=0;for(;f<900&&(npcOn(N_KID0)||npcOn(N_KID1)||npcOn(N_KID2));f++)F(0,1);printf("tre con ve nha sau %d khung hinh\n",f);assert(f<900);}
+   /* trời tối dần: từ 16:50 tới 19:10, độ sáng mỗi khung hình đổi rất ít, không có bước nhảy; 19:00 tối hơn 17:00 */
+   {S.day=d;morning();rain=0;setWx();mode=PLAY;travel(Z_VILLAGE,30,19);tmin=1010;ttick=0;double prev=-1,mx=0,l17=0,l19=0;
+    for(int f=0;f<120*14;f++){F(0,1);double L=0;static const u8 ref[3]={C_G2,C_D3,C_W1};   /* màu cỏ, đất, nước (không nhấp nháy) */
+      for(int k=0;k<3;k++){u16 p=palTop[ref[k]];L+=(p&31)+(p>>5&31)+(p>>10&31);}
+      if(prev>=0&&fabs(L-prev)>mx)mx=fabs(L-prev);prev=L;if(!ttick&&tmin%40==20){char nm[32];sprintf(nm,"d1_chieu_%02d%02d",tmin/60,tmin%60);shot(nm);}if(tmin==1020&&!ttick)l17=L;if(tmin==1140&&!ttick)l19=L;}
+    printf("chieu ta: buoc lon nhat %.0f (mau 5 bit), sang 17h %.0f, 19h %.0f\n",mx,l17,l19);assert(mx<=5&&l19<l17*0.75);}   /* mỗi khung hình mỗi kênh màu đổi nhiều nhất 1 nấc */
+   /* đứng bên phải bác Trưởng thôn, giữ ← rồi bấm A: nói chuyện được, không trượt lệch */
+   {tmin=600;setzone(SPOT_CHIEF_Z);Npc*c=&npc[N_CHIEF];px=c->x+16;py=c->y+3;dir=2;int y0=py;for(int k=0;k<30;k++)F(K_LEFT,1);assert(py==y0);P(K_A);assert(mode==DLG);skip();mode=PLAY;
+    px=c->x-15;py=c->y-9;dir=3;tool=3;P(K_A);assert(mode==DLG);skip();mode=PLAY;}
+   /* chạm bản đồ khi đứng sát người: lần nào cũng đi được */
+   {int bad=0,tot=0;static const s8 ox[8]={-14,14,0,0,-12,12,-12,12},oy[8]={0,0,10,-9,8,8,-8,-8};
+    for(int i=0;i<NPPL;i++){if(npc[i].z>=NZONE||npc[i].kind)continue;for(int k=0;k<8;k++){S.energy=100;tmin=600;mode=PLAY;setzone(npc[i].z);px=npc[i].x+ox[k];py=npc[i].y+oy[k];
+      if(wallAt(px,py)||blocked(px,py))continue;int sx=px,sy=py,gx=-1,gy=-1;
+      for(int r=6;r<20&&gx<0;r++)for(int t=0;t<4&&gx<0;t++){int x=(px>>4)+(t==0?r:t==1?-r:0),y=((py-2)>>4)+(t==2?r:t==3?-r:0);if(x>0&&y>0&&x<MAPW-1&&y<MAPH-1&&!solidAt(x*16+8,y*16+8)){route(x,y);if(!route1(x,y,0)){gx=x;gy=y;}}}
+      if(gx<0)continue;px=sx;py=sy;autoN=0;int mx,my;mmxy(gx,gy,&mx,&my);touch(mx,my);for(int f=0;f<900&&autoN&&mode==PLAY;f++)F(0,1);tot++;
+      if((px>>4)!=gx||((py-2)>>4)!=gy){bad++;printf("  ket canh nguoi %d (%d,%d) huong %d: toi %d,%d thay vi %d,%d\n",i,npc[i].x,npc[i].y,k,px>>4,(py-2)>>4,gx,gy);}}}
+    printf("di tu canh nguoi: %d/%d lan khong toi\n",bad,tot);assert(!bad);}
+   puts("choi thu lan 2 ok");}
   {/* lưu vào thẻ nhớ: tự lưu mỗi sáng, "Chơi tiếp" ở màn tiêu đề, hỏi lại trước khi chơi mới, tệp hỏng thì bỏ qua */
    hostSaveOn=1;hostSavN=0;mode=PLAY;int n0=hostSaves;nextday();assert(hostSaves==n0+1&&savedNow&&hostSavN>12);
    int d=S.day,m=S.money,hl=S.hlv,x0=S.xp[0],g=S.girl;game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("88_tieu_de_luu");
