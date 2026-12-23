@@ -18,16 +18,26 @@ Game chỉ học cách chơi. Toàn bộ hình, nhạc, nhân vật, bản đồ
 
 Game thứ hai trong cùng kho, dựng trên nền của Làng Ven Đê: sau một năm ở làng, bạn nhỏ theo đò ông Bảy lên ngôi trường dạy phép ẩn trong mây trên núi Tản. Ý tưởng học kiểu trải nghiệm của Hogwarts Legacy (học trò mới ở trường phép, học phép, khám phá, gỡ một bí ẩn xưa), nhưng tên, nhân vật, phép, hình và nhạc đều tự sáng tác, dựa trên truyền thuyết Việt Nam (núi Tản Viên, tứ linh Long Lân Quy Phượng). Game không lấy gì từ Harry Potter, Hogwarts Legacy hay Stardew Valley.
 
-Bản hiện có là chương 1 trọn vẹn (giai đoạn 2), chơi khoảng 45-60 phút: [`release/truong-may.nds`](release/truong-may.nds).
+Bản hiện có là chương 1 trọn vẹn và đời sống ở trường (giai đoạn 3): [`release/truong-may.nds`](release/truong-may.nds). Chương 1 chơi khoảng 45-60 phút; xong chương 1 thì mở lớp học hằng ngày, chợ, bào chế, nghê con.
 
 - Ngày đầu: tới Bến mây, gặp thầy Tùng, tìm 10 chỗ lạ có dấu phép, về gian nhà sàn ngủ.
 - Lễ nhập học: chọn một trong bốn nhà Long, Lân, Quy, Phượng và mặc áo màu nhà; việc tốt được cộng điểm cho nhà.
 - Lớp Bùa chú của cô Vân: vẽ bùa bằng bút cảm ứng theo nét mờ ở màn dưới (khó thì giữ A, cô cầm tay vẽ giúp). Học 2 phép: Gọi mưa, Gọi nắng. Đổi phép bằng L/R, dùng bằng X.
 - Mảnh vườn trước nhà sàn: thầy Sâm cho hạt cỏ sao; gọi mưa để tưới cả luống, gọi nắng cho cây mau lớn, hái lá.
-- Hang Đom Đóm ở Rừng trúc sương: gọi nắng thắp ba đèn đá để mở cửa, gọi mưa làm dịu Đốm lửa nghịch, đẩy hai tảng đá kê qua suối ngầm, đánh thức Rùa Con bằng lá cỏ sao để nghe bí ẩn về nước sông. Mệt quá thì ngủ gục và tỉnh dậy ở nhà sàn, không có cảnh đánh nhau.
-- Lịch âm (truyện bắt đầu mồng 5 tháng Giêng, ngày thứ tư là Rằm), trăng, sáng tối. Game tự lưu vào `truong-may.sav` mỗi sáng và mỗi khi xong một việc chính; màn tiêu đề có "Chơi tiếp".
+- Hang Đom Đóm ở Rừng trúc sương: gọi nắng thắp ba đèn đá để mở cửa, gọi mưa làm dịu Đốm lửa nghịch, đẩy hai tảng đá kê qua suối ngầm, đánh thức Rùa Con bằng lá cỏ sao để nghe bí ẩn về nước sông. Mệt quá thì ngủ gục và tỉnh dậy ở phòng thuốc của bà Mơ, không có cảnh đánh nhau.
+- Lịch âm (truyện bắt đầu mồng 5 tháng Giêng, ngày thứ tư là Rằm), trăng, sáng tối. Game tự lưu vào `truong-may.sav` mỗi sáng, mỗi khi xong một việc chính và sau mỗi bài học; màn tiêu đề có "Chơi tiếp".
 
-Chưa có: chương 2-5, ba môn còn lại, bào chế, linh thú, chợ chân núi, nhạc riêng (đang dùng tạm nhạc của Làng Ven Đê). Chưa thử trên máy DSi thật.
+Sau chương 1 (đời sống ở trường):
+
+- 5 môn, mỗi ngày một môn: Bùa chú (cô Vân, học phép Gọi gió), Thảo dược (thầy Sâm, đố nhận mặt cây thuốc quanh nhà), Bào chế (bà Mơ, trò khuấy nồi), Linh thú (chú Lộc, nhận nuôi nghê con), Sử tích (cụ Thư kể Sơn Tinh Thủy Tinh, Thánh Gióng, Con Rồng cháu Tiên, Bánh chưng bánh giầy, Hồ Gươm rồi hỏi một câu). Thầy cô nào có bài hôm nay thì có dấu chấm than trên đầu.
+- Vườn 3 loại cây: cỏ sao, hoa đèn, sâm mây (bấm Y đổi hạt). Gọi gió cạnh vườn thì hái cả luống; gọi gió ở rừng trúc thì sương tan.
+- Bào chế ở nồi đất trong nhà sàn: trà cỏ sao, cao hoa đèn, nước sâm. Uống trong túi đồ để lấy lại sức, hoặc bán, hoặc làm quà.
+- Nghê con ở chuồng cạnh nhà: mỗi ngày vuốt ve, cho ăn; thân rồi thì cách ngày tha về một viên ngọc sương.
+- 10 bạn bè, thầy cô có tim. Chào mỗi ngày, tặng quà (mỗi người thích nhất một món) thì thân lên; tim thứ nhất và thứ hai mỗi tim kể một truyện xưa: 20 truyện (cá chép vượt Vũ Môn, chú Cuội, Cóc kiện trời, cây khế, Mai An Tiêm, Tuệ Tĩnh, Trạng Hiền, Thạch Sanh, cây tre trăm đốt...).
+- Chợ chân núi (xuống cầu gỗ ở Bến mây): cô Mận bán hạt giống, bánh cốm; mua lá, hoa, củ, trà, cao, ngọc sương.
+- Sổ tay (START): túi đồ, bạn bè, môn học, bảng điểm bốn nhà. Thêm 3 khu: Thư viện, Phòng thuốc (hai cửa bên của giảng đường), Chợ chân núi.
+
+Chưa có: chương 2-5 (bốn hang thử thách và đoạn kết), các phép còn lại, trang trí phòng, lễ hội, nhạc riêng (đang dùng tạm nhạc của Làng Ven Đê). Chưa thử trên máy DSi thật.
 
 ![Trường Mây](docs/truong-may.png)
 
@@ -127,7 +137,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 
 - `src/core.h`: phần lõi dùng chung cho cả hai game: khung hình, vẽ hình, vẽ chữ tiếng Việt, số ngẫu nhiên
 - `src/game.c`: Làng Ven Đê: lối chơi, lời thoại, giá cả, mùa vụ
-- `src/tan/game.c`: Trường Mây: lối chơi, lời thoại
+- `src/tan/game.c`: Trường Mây: lối chơi; `src/tan/story.h` lời thoại chương 1; `src/tan/life.h`, `src/tan/lifeui.h` đời sống ở trường (môn học, bạn bè, đồ, chợ, sổ tay)
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
 - `src/food.h`: đồ bếp, 29 món ăn, món cúng ngày lễ, món dân làng thích
 - `src/nature.h`: tre, sen, chè, cây thuốc nam, cỏ dại, vò rượu, chum ướp trà

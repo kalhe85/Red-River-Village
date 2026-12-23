@@ -2,6 +2,21 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 3 (đời sống ở trường, mở sau khi xong chương 1):
+  - 3 khu mới: Thư viện và Phòng thuốc (cửa hai bên giảng đường), Chợ chân núi (cầu gỗ ở Bến mây; chưa xong chương 1 thì ông Bảy chưa chở). Xóm nhà sàn thêm chuồng linh thú, gian nhà sàn thêm nồi đất
+  - 5 môn, mỗi ngày một môn xoay vòng (`sjToday`), một bài mỗi ngày, hết bài mới thì ôn: Bùa chú (bùa thứ ba, phép Gọi gió), Thảo dược (4 câu đố cây thuốc, thưởng hạt giống), Bào chế (3 công thức, trò khuấy nồi), Linh thú (3 bài, bài đầu nhận nghê con), Sử tích (5 truyện, mỗi truyện một câu hỏi). Trả lời sai vẫn xong bài, ít điểm hơn
+  - Phép Gọi gió: cạnh vườn thì hái cả luống cây chín, ở rừng trúc thì thổi tan sương. L/R xoay vòng ba phép
+  - Vườn thêm hoa đèn (4 ngày) và sâm mây (6 ngày); Y đổi hạt giống đang chọn
+  - Bào chế ở nồi đất nhà sàn: trà cỏ sao (+40 sức), cao hoa đèn (+70), nước sâm (đầy sức); uống trong túi đồ
+  - Nghê con: vuốt ve, cho ăn lá cỏ sao hoặc bánh cốm; đủ thân thì ngày chẵn tha về một viên ngọc sương
+  - 10 người có tim (6 điểm một tim, tối đa 5): chào +1 mỗi ngày, quà +3, quà thích nhất +6; tim 1 và tim 2 mỗi tim kể một truyện xưa (20 truyện trong `src/tan/life.h`)
+  - Chợ chân núi: cô Mận, màn Mua/Bán, tiền đồng (xong chương 1 được thưởng 30 đồng)
+  - Sổ tay (START): Túi đồ, Bạn bè, Môn học, Bốn nhà (ba nhà kia mỗi ngày thêm 7-8 điểm). SELECT vẫn là Cách chơi
+  - Ngủ gục thì tỉnh dậy ở Phòng thuốc, bà Mơ dặn dò (trước đây tỉnh ở nhà sàn)
+  - Mã lưu đổi từ `TM1` sang `TM2` (thêm tiền, túi đồ, tim, bài học, nghê con ở cuối). Mã `TM1` của bản chương 1 vẫn nạp được, phần mới bắt đầu từ 0. Tự lưu thêm sau mỗi bài học
+  - `sh test-tan.sh`: chơi hết chương 1 rồi đi học 14 ngày (đủ 5 môn, Gọi gió, hoa đèn, nấu cao, nghê con, chợ, quà, truyện), nạp mã `TM1` cũ, 289 trang lời thoại vừa khung, đi lung tung 30.000 khung. `python3 tests/emu_tan.py` đo thêm sổ tay, cửa hàng, câu hỏi, khuấy nồi: 10-21 ms mỗi khung, 30 khung/giây
+  - `tools/zones_tan.py` báo lỗi ngay nếu tên hình mới trùng tên hình của Làng Ven Đê (lần này vấp `MO`, `MAN`)
+  - Chưa có: trang trí phòng, lễ hội, bot đo độ dài, nhạc riêng; chưa thử trên máy thật
 - Trường Mây, giai đoạn 2 (chương 1 trọn vẹn, 45-60 phút chơi):
   - 5 khu mới: Xóm nhà sàn (vườn thuốc thầy Sâm, mảnh vườn 8 ô), Gian nhà sàn (giường, bàn học, hòm), Giảng đường, Rừng trúc sương, Hang Đom Đóm. Sân trường thêm hai cầu mây sang đông và tây
   - Cốt truyện chương 1 (`src/tan/story.h`): tìm 10 chỗ lạ, ngủ, lễ nhập học và chọn nhà (đổi áo theo màu nhà, cộng điểm nhà), lớp Bùa chú của cô Vân, trồng cỏ sao với thầy Sâm, hang Đom Đóm, Rùa Con kể chuyện nước sông, gặp anh Khải lớp trên, màn "Hết chương 1" rồi chơi tiếp được
