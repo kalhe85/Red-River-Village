@@ -2,6 +2,8 @@
 import numpy as np, random, math, sys, os
 from PIL import Image, ImageDraw, ImageFont
 random.seed(7); rng=np.random.RandomState(7)
+# GAME: bộ hình cho game nào. 'lang' là Làng Ven Đê (mặc định), 'tan' là Trường Mây (tools/zones_tan.py). Kết quả ghi vào OUT.
+GAME=os.environ.get('GAME','lang'); OUT='build' if GAME=='lang' else 'build/'+GAME; os.makedirs(OUT,exist_ok=True)
 PAL=[(255,0,255)]; IDX={}
 def ramp(n,cols):
     for i,c in enumerate(cols):
@@ -28,6 +30,10 @@ ramp('T','241f3d 3f2f5c 6b3f6e a1546c d4735c ee9c5a f8c46c fde59a'.split()) # tr
 ramp('O',['20161a','000000','2c2433'])          # viền, đen, tóc đen
 ramp('Z',['ffffff','ffd84a','e8a020'])
 ramp('Q',['fff4c0','ffd86a','e4f27a','d6e4ff'])                 # ánh sáng ban đêm: đèn, trăng, đom đóm (đêm không bị tối đi)
+if GAME=='tan':
+    ramp('X','93abc6 b4c8dc d3e0ee ecf2f8'.split())             # mây, sương núi
+    ramp('H','1d5454 2c837a 52b3a0 98dcc8'.split())             # ngọc, dấu phép
+    ramp('J','454f5c 616e7c 8290a0 a7b3bf'.split())             # đá núi
 # viền màu (kiểu tranh điểm ảnh ấm): viền đen O0 của hình đổi thành màu sẫm của chính mảng màu bên cạnh,
 # sẫm hơn màu tối nhất của dải, ngả tím xanh một chút cho mềm
 import colorsys
@@ -40,7 +46,7 @@ for _l in sorted({k[0] for k in IDX if k[0] not in 'OQTYZ'}):
 for _k in('Z0','Z1','Z2'): OUTC[IDX[_k]]=IDX['So']
 OUTLUT=np.arange(256,dtype=np.uint8)
 for _a,_b in OUTC.items(): OUTLUT[_a]=_b
-NOCOLOUT=('MINI_','TITLE','PAPER','CURSOR')
+NOCOLOUT=('MINI_','TITLE','PAPER','CURSOR','ICON')
 def colout(a):
     o=IDX['O0']; m=a==o
     if not m.any(): return a
@@ -1073,7 +1079,8 @@ icon('G_CHEGIONG',lambda d:(d.polygon([(4,9),(12,9),(11,15),(5,15)],fill=ci('R2'
 for n in('NGAICUU','TIATO','KINHGIOI','GUNG','NGHE','KIMNGAN'):
     i_=Image.fromarray(np.array(next(Image.frombytes('L',(s[1] if s[1]%4==0 else s[1]+4-s[1]%4,s[2]),bytes(BLOB[s[5]:s[5]+(s[1] if s[1]%4==0 else s[1]+4-s[1]%4)*s[2]])) for s in SPR if s[0]=='H_'+n))).crop((1,1,17,17))
     add('G_'+n,i_,0,0)
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zones.py'),encoding='utf8').read())
+TOOLS=os.path.dirname(os.path.abspath(__file__))
+exec(open(os.path.join(TOOLS,'zones.py'),encoding='utf8').read())
 # ------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8); bay=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16.
 Y,X=np.mgrid[0:192,0:256]; v=(Y/112.)**.9*7; a=np.clip((v+bay[Y%4,X%4]).astype(int),0,7)+I['T0']; a=a.astype(np.uint8)
@@ -1120,10 +1127,11 @@ f2=ImageFont.truetype(FS,12);t2='Red River Village';x2=int(128-d.textlength(t2,f
 for dx in(-1,0,1):
     for dy in(-1,0,1): d.text((x2+dx,39+dy),t2,font=f2,fill=ci('O0'))
 d.text((x2,39),t2,font=f2,fill=ci('T7'))
-add('TITLE',im)
+add('TITLE' if GAME=='lang' else 'TITLE_LANG',im)
 # ------------------------------------------------ chữ
 import re
-src=open('src/game.c',encoding='utf8').read() if os.path.exists('src/game.c') else ''
+import glob
+src=''.join(open(f,encoding='utf8').read() for f in (glob.glob('src/*.[ch]') if GAME=='lang' else glob.glob('src/%s/*.[ch]'%GAME)))
 al="aăâeêioôơuưyAĂÂEÊIOÔƠUƯY"; import unicodedata
 chars=set(chr(c) for c in range(32,127))|set('đĐ–…·×“”’→←↑↓►▼●♥♡✓')|set(al)
 for c in al:
@@ -1144,12 +1152,19 @@ SE=[PAL,seas('2f6330 418238 559c40 71b44a 9ccf60','173a22 245630 35753a 4d9442 7
     seas('6b6a2a 8c8835 a9a043 c4b654 dccf78','33401f 4f5c2a 6d7a34 8f9645 b5b45c'),
     seas('5a5c3a 74744a 8b8858 a39c69 bdb685','29382a 3b4e36 4f6542 6a7c52 8c976a')]
 c15=lambda c:(c[0]>>3)|((c[1]>>3)<<5)|((c[2]>>3)<<10)
+if GAME!='lang':   # game khác: chỉ giữ hình game đó dùng (KEEP do tools/zones_<game>.py khai), bỏ hình riêng của Làng Ven Đê cho nhẹ
+    used={q[0] for z in ZONES for q in z.obj}
+    keep=[s_ for s_ in SPR if s_[0] in used or s_[0].startswith('MINI_') or KEEP(s_[0])]
+    nb=bytearray(); ns=[]
+    for n_,w_,h_,ox_,oy_,o_ in keep: ns.append((n_,w_,h_,ox_,oy_,len(nb))); nb.extend(BLOB[o_:o_+w_*h_])
+    SPR[:]=ns; BLOB[:]=nb
 to_=len(BLOB)
 for t in TILEB: BLOB.extend(t)
 # bóng đổ dưới người, con vật, cây, đồ vật: bán kính ngang (game vẽ hình bầu dục sẫm, xem shadow() trong game.c)
 SHW={'BANYAN':34,'BAMBOO0':12,'BAMBOO1':12,'BANANA':10,'CAU':7,'BANGTREE':20,'HOADAI':14,'TRENON':9,'WELL':13,'JAR':8,'STRAW':17,'VORUOU':10,'VORUOU1':10,
      'CHUMTRA':8,'CHUMTRA1':8,'ROCK':12,'BUFF0':15,'BUFF1':15,'HEN0':5,'HEN1':5,'DOG0':8,'DOG1':8,'CAT0':7,'CAT1':7,'VIT0':5,'VIT1':5,'LONC0':6,'LONC1':6,'LON0':9,'LON1':9,
      'SENHOA':0,'CHE1':9,'CHE2':9,'STUMP':10,'GAO':12,'BELL':10,'STALL1':0}
+SHW.update(globals().get('SHW_EXTRA',{}))
 def shadowOf(n):
     if n in SHW: return SHW[n]
     if len(n)>3 and n[-3]=='_' and n[-2] in 'DUL' and n[-1] in '012': return 7     # người
@@ -1161,7 +1176,7 @@ SHADE=list(range(256))
 for i in range(1,len(PAL)):
     r,g,b=PAL[i]; t=np.array([r*.62,g*.66,b*.78+10])
     SHADE[i]=min(_cand,key=lambda j:((_P[j]-t)**2).sum()) if IDX.get('Q0',-1)>i or i>IDX['Q3'] else i
-with open('build/gfx.h','w') as o:
+with open(OUT+'/gfx.h','w') as o:
     o.write('#pragma once\ntypedef struct{unsigned short w,h;short ox,oy;unsigned off;unsigned char sh;}Spr;\ntypedef struct{short s,x,y;}Obj;\ntypedef struct{unsigned char x0,y0,x1,y1,to,tx,ty,d;}Warp;\ntypedef struct{const char*name;unsigned char w,h,ms;const unsigned short*map;const unsigned char*sol;const char*ch;const Obj*obj;unsigned char nobj;const Warp*warp;unsigned char nwarp;short mini;}ZoneDef;\nextern const unsigned char gfx_bin[];\nenum{%s,SPR_N};\n'%','.join('SP_'+s[0] for s in SPR))
     o.write('static const Spr sprs[]={%s};\n'%','.join('{%d,%d,%d,%d,%d,%d}'%(s[1:]+(shadowOf(s[0]),)) for s in SPR))
     o.write('static const unsigned char shadeLUT[256]={%s};\n'%','.join(map(str,SHADE)))
@@ -1181,7 +1196,7 @@ with open('build/gfx.h','w') as o:
     o.write('static const unsigned short pals[4][256]={%s};\n'%','.join('{'+','.join(str(c15(c)) for c in p)+'}' for p in SE))
     for k,v in I.items(): o.write('#define C_%s %d\n'%(k,v))
     o.write('typedef struct{unsigned short cp;unsigned char w;unsigned short r[17];}Glyph;\nstatic const Glyph font[]={%s};\n#define NGLYPH %d\n'%(','.join('{%d,%d,{%s}}'%(a,w,','.join(map(str,r))) for a,w,r in G),len(G)))
-open('build/gfx.bin','wb').write(BLOB)
+open(OUT+'/gfx.bin','wb').write(BLOB)
 print('palette',len(PAL),'sprites',len(SPR),'blob',len(BLOB),'missing',[c for c in set(src) if ord(c)>126 and c not in chars])
 if len(sys.argv)>1:   # ảnh xem trước: build/map_<khu>.png
     P=[v for c in PAL for v in c]
@@ -1193,13 +1208,14 @@ if len(sys.argv)>1:   # ảnh xem trước: build/map_<khu>.png
             Y0,X0=y-oy,x-ox; ys=slice(max(0,Y0),min(H,Y0+h)); xs=slice(max(0,X0),min(W,X0+w))
             if ys.stop<=ys.start or xs.stop<=xs.start: continue
             qq=q[ys.start-Y0:ys.stop-Y0,xs.start-X0:xs.stop-X0]; reg=a[ys,xs]; reg[qq>0]=qq[qq>0]
-        im=Image.fromarray(a);im.putpalette(P);im.convert('RGB').save('build/map_%s.png'%z.key.lower())
+        im=Image.fromarray(a);im.putpalette(P);im.convert('RGB').save(OUT+'/map_%s.png'%z.key.lower())
     sh=Image.new('RGB',(512,400),(110,140,90));x=y=0;rh=0
     for n,w,h,ox,oy,o in SPR:
         if w>60:continue
         q=Image.frombytes('L',(w,h),bytes(BLOB[o:o+w*h]));mk=q.point(lambda v:255 if v else 0);q.putpalette(P)
         if x+w>510:x=0;y+=rh+2;rh=0
         sh.paste(q.convert('RGB'),(x,y),mk);x+=w+2;rh=max(rh,h)
-    sh.resize((1536,1200),0).save('build/sheet.png')
+    sh.resize((1536,1200),0).save(OUT+'/sheet.png')
     for n in('TITLE','PAPER'):
-        s=S[n];q=Image.frombytes('L',(256,192),bytes(BLOB[s[5]:s[5]+256*192]));q.putpalette(P);q.convert('RGB').resize((768,576),0).save(f'build/{n}.png')
+        if n not in S: continue
+        s=S[n];q=Image.frombytes('L',(256,192),bytes(BLOB[s[5]:s[5]+256*192]));q.putpalette(P);q.convert('RGB').resize((768,576),0).save(f'{OUT}/{n}.png')

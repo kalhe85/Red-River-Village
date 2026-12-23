@@ -1,0 +1,38 @@
+# Trường Mây: chạy release/truong-may.nds trên giả lập DeSmuME (pip install py-desmume), sau build-tan.sh. Ảnh ở build/tan/emu.png
+import os;os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
+from desmume.emulator import DeSmuME
+from desmume.controls import Keys,keymask
+from PIL import Image
+import subprocess
+e=DeSmuME();e.open('release/truong-may.nds')
+sy={l.split()[2]:int(l.split()[0],16) for l in subprocess.getoutput('llvm-nm build/tan/arm9.elf').split('\n') if len(l.split())==3}
+rd=lambda n:e.memory.unsigned.read_long(sy[n])
+sh=[];T=[]
+def run(n):
+    for _ in range(n): e.cycle(False)
+def shot(): sh.append(e.screenshot().convert('RGB'))
+def key(k,n=5):
+    e.input.keypad_add_key(keymask(k));run(n);e.input.keypad_rm_key(keymask(k));run(5)
+def tap(x,y):  # cảm ứng của libnds trên DeSmuME đọc lệch +1 điểm mỗi chiều
+    e.input.touch_set_pos(max(0,x-1),max(0,y-1));run(6);e.input.touch_release();run(6)
+ZN={'ben':(8,50,5),'san':(8,50,3)}
+def go(z,cx,cy,n=500):
+    ox,oy,m=ZN[z];tap(ox+cx*m+m//2,oy+cy*m+m//2);run(n)
+def perf(n=60):
+    m=0
+    for _ in range(n): run(2);m=max(m,rd('dbgTicks'))
+    T.append(round(m/131.072,1))
+def skip():
+    for _ in range(40):
+        if rd('mode')!=3: break
+        key(Keys.KEY_A)
+run(120);shot();key(Keys.KEY_A);run(20);shot();key(Keys.KEY_A);run(60);shot();print('mode',rd('mode'),'(3 la loi thoai)')
+skip();perf();shot();print('ben may: khu',rd('zone'),rd('px'),rd('py'))
+go('ben',11,0,500);print('len san truong: khu',rd('zone'));assert rd('zone')==1
+go('san',20,13,400);key(Keys.KEY_UP,3);key(Keys.KEY_A);run(60);shot();print('gap thay: mode',rd('mode'));skip();run(10);perf();shot()
+for c in((13,12),(7,13),(32,13),(23,22),(19,27)): go('san',*c,0);perf(120)
+print('ms moi khung, lon nhat moi doan',T,'(co 33 ms moi khung)')
+print('so khung game/giay:',end=' ');a=rd('frame');run(600);print((rd('frame')-a)/10)
+W=Image.new('RGB',(len(sh)*270,400),'white')
+for i,s in enumerate(sh): W.paste(s,(i*270,0))
+W.resize((W.width*2,W.height*2),0).save('build/tan/emu.png')

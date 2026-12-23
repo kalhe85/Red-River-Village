@@ -14,6 +14,16 @@ Game chỉ học cách chơi. Toàn bộ hình, nhạc, nhân vật, bản đồ
 
 ![Ảnh trong game](docs/screenshots.png)
 
+## Trường Mây (game thứ hai, đang làm)
+
+Game thứ hai trong cùng kho, dựng trên nền của Làng Ven Đê: sau một năm ở làng, bạn nhỏ theo đò ông Bảy lên ngôi trường dạy phép ẩn trong mây trên núi Tản. Ý tưởng học kiểu trải nghiệm của Hogwarts Legacy (học trò mới ở trường phép, học phép, khám phá, gỡ một bí ẩn xưa), nhưng tên, nhân vật, phép, hình và nhạc đều tự sáng tác, dựa trên truyền thuyết Việt Nam (núi Tản Viên, tứ linh Long Lân Quy Phượng). Game không lấy gì từ Harry Potter, Hogwarts Legacy hay Stardew Valley.
+
+Bản hiện có là giai đoạn 1 (nền móng), chơi khoảng 5-10 phút: [`release/truong-may.nds`](release/truong-may.nds). Có màn tiêu đề, chọn bạn gái hay bạn trai, đi lại ở Bến mây và Sân trường, trò chuyện với ông Bảy, thầy Tùng, bạn Sim, và tìm 10 chỗ lạ có dấu phép. Chưa lưu game.
+
+![Trường Mây](docs/truong-may.png)
+
+Kế hoạch: (1) nền móng: xong; (2) chương 1 trọn vẹn: nhập học, chọn nhà, lớp vẽ bùa, 2 phép, vườn nhỏ, một hang nhỏ; (3) đời sống ở trường: 5 môn, vườn, bào chế, linh thú, bạn bè, chợ chân núi; (4) cốt truyện chương 2-5; (5) hoàn thiện.
+
 ## Tải và chơi
 
 Bản mới nhất: [`release/lang-ven-de.nds`](release/lang-ven-de.nds)
@@ -99,12 +109,16 @@ Trên Ubuntu:
     wf-pacman -Syu && wf-pacman -S wf-tools && wf-config repo enable blocksds && wf-pacman -Syu && wf-pacman -S blocksds-toolchain
     sh build.sh     # ra release/lang-ven-de.nds
     sh test.sh      # tự chơi thử trên PC, ảnh nằm ở build/shots
+    sh build-tan.sh # Trường Mây: ra release/truong-may.nds
+    sh test-tan.sh  # Trường Mây: tự chơi thử trên PC, ảnh nằm ở build/tan/shots
 
-Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/emu.py`.
+Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/emu.py` (Trường Mây: `python3 tests/emu_tan.py`).
 
 ## Cấu trúc
 
-- `src/game.c`: lối chơi, lời thoại, giá cả, mùa vụ
+- `src/core.h`: phần lõi dùng chung cho cả hai game: khung hình, vẽ hình, vẽ chữ tiếng Việt, số ngẫu nhiên
+- `src/game.c`: Làng Ven Đê: lối chơi, lời thoại, giá cả, mùa vụ
+- `src/tan/game.c`: Trường Mây: lối chơi, lời thoại
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
 - `src/food.h`: đồ bếp, 29 món ăn, món cúng ngày lễ, món dân làng thích
 - `src/nature.h`: tre, sen, chè, cây thuốc nam, cỏ dại, vò rượu, chum ướp trà
@@ -114,7 +128,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 - `src/music.h`, `src/waves.h`: ba bài nhạc và tiếng động (dùng chung cho máy DS và `tools/nhac.c` nghe thử trên máy tính)
 - `src/ds9.c`, `src/ds7.c`: phần cứng DS qua thư viện libnds của BlocksDS (hình, phím, cảm ứng, lưu thẻ nhớ, nhạc)
 - `tools/art.py`: vẽ nhân vật, cây trồng, đồ vật
-- `tools/zones.py`: vẽ các khu bản đồ, lối đi giữa các khu, chỗ đứng của dân làng. Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`
+- `tools/zones.py`: cách vẽ nền và ghép khu bản đồ; `tools/zones_lang.py` là các khu của Làng Ven Đê, `tools/zones_tan.py` là hình và các khu của Trường Mây (chạy với `GAME=tan`). Chạy `python3 tools/art.py xem` để xuất ảnh từng khu ra `build/map_*.png`
 - `tools/icon.py`: biểu tượng game trên menu máy DS
 - `tests/`: kịch bản tự chơi thử; `tests/pace.c` là bot chơi hết cốt truyện để đo độ dài game
 

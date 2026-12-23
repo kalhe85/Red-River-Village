@@ -2,6 +2,13 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 1 (nền móng): game thứ hai trong cùng kho, tệp riêng `release/truong-may.nds`, không đụng tới Làng Ven Đê
+  - Tách phần lõi dùng chung ra `src/core.h` (khung hình, vẽ hình, vẽ chữ, số ngẫu nhiên). `src/game.c` của Làng Ven Đê nay gọi lại tệp này; tệp `release/lang-ven-de.nds` dựng lại giống hệt bản cũ từng byte, mã lưu không đổi
+  - `tools/art.py` nhận `GAME=tan`: dùng lại cách vẽ, thêm 3 dải màu (mây, ngọc, đá núi), chỉ giữ hình game mới dùng, ghi vào `build/tan/`. Các khu của Làng Ven Đê chuyển sang `tools/zones_lang.py`; hình và khu của game mới ở `tools/zones_tan.py`
+  - `src/tan/game.c`: màn tiêu đề, chọn bạn gái hay bạn trai, hai khu Bến mây và Sân trường (giảng đường, cờ bốn nhà Long Lân Quy Phượng, bia đá lưng rùa, đèn đá, thông núi, hạc), đi bằng phím hoặc chạm bản đồ nhỏ, lời thoại nhiều trang
+  - Việc đầu tiên: gặp thầy Tùng, rồi tìm 10 chỗ lạ có dấu phép lấp lánh; mỗi chỗ kể một điều về tứ linh, bia đá, chim hạc, núi Tản
+  - `sh build-tan.sh`, `sh test-tan.sh` (tự chơi hết phần này, kiểm 41 trang lời thoại vừa khung, đi lung tung 20.000 khung hình), `python3 tests/emu_tan.py` (giả lập DS: 16-21 ms mỗi khung, 30 khung/giây)
+  - Chưa có: lưu game, lịch và thời tiết, phép, lớp học, nhạc riêng (đang dùng tạm nhạc ban ngày của Làng Ven Đê)
 - Sửa theo lượt chơi thử lần 2 trên melonDS (2026-12-21):
   - Chợ tan dần: hết giờ thì người bán, người mua, trẻ con đi bộ ra lối ra gần nhất của khu (`homeward`, `exitMap`), khuất màn hình mới biến mất; lều chợ khuất màn hình mới dỡ (`stallGone`, `stallUp`). Sang khu khác lúc tối thì người đã về nhà. Từ 17:00 người chợ nói "dọn hàng về thôi"; ai đang về nhà thì chào "Tối rồi, về nhà nghỉ thôi"
   - Chiều tà tối dần đều: nhuộm màu tính từng khung hình, 17:00-19:00 chuyển dần từ cam sang xanh đêm, hơi tối đi (`tintAmt` nay 0..64, thêm `tintRGB`, `tintDim`). Trước đây 18:30 tối sầm một bước. Báo trăng lên đổi sang 19:00

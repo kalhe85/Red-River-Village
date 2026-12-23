@@ -62,6 +62,18 @@ Chủ dự án đã chốt (2026-12-19):
 
 Ghi chú từ bot chơi cả năm: làm đủ nhà (19.000đ) thì cuối năm còn khoảng 9.500đ. Có thể thêm chỗ tiêu tiền: dụng cụ tốt hơn, mở rộng vườn.
 
+## Trường Mây (game thứ hai, chủ dự án yêu cầu 2026-12-23)
+
+Game trường phép trên núi Tản, dựng trên nền Làng Ven Đê, tệp riêng `release/truong-may.nds`. Học kiểu trải nghiệm của Hogwarts Legacy nhưng mọi tên, nhân vật, phép, hình, nhạc tự sáng tác theo truyền thuyết Việt Nam; không lấy gì từ Harry Potter hay Stardew Valley. Không được làm hỏng Làng Ven Đê: sau mỗi thay đổi ở phần dùng chung, `sh test.sh` phải qua và `build/gfx.bin` của Làng không đổi.
+
+- Lệnh: `sh test-tan.sh` (ảnh ở `build/tan/shots`), `sh build-tan.sh`, `python3 tests/emu_tan.py`. Xem bản đồ: `GAME=tan python3 tools/art.py xem` ra `build/tan/map_*.png`.
+- Dùng chung: `src/core.h` (vẽ, chữ), `src/plat.h`, `src/ds9.c` (tên tệp lưu đặt bằng `-DSAVE`), `src/ds7.c` và nhạc, `tools/art.py`, `tools/zones.py`.
+- Riêng: `src/tan/game.c`, `tools/zones_tan.py` (hình, khu, `KEEP` chọn hình cũ được giữ, `PAINT_EXTRA` vẽ nền mây `y`, sân đá `t`, vách núi `j`), `tests/tan_test.h`.
+- Cốt truyện đã chốt: bạn nhỏ từ Làng Ven Đê tìm thấy sáo trúc của bà, hạc mang thư mời, ông Bảy chở đò lên trường; nghe được "tiếng đất" nên thấy dấu phép cổ; nước sông mỗi năm một dữ; bốn linh vật Long, Lân, Quy, Phượng để lại bốn thử thách trong bốn hang; anh học trò lớp trên muốn lấy ngọc nước; kết bằng hòa giải, không ai bị đánh bại. Mở đầu và 5 chương theo mùa, 8-10 giờ chơi.
+- Cách chơi đã chốt: 5 môn (Bùa chú vẽ bằng bút cảm ứng, Thảo dược, Bào chế, Linh thú, Sử tích); khoảng 12 phép đổi bằng L/R, dùng được ở vườn và khi khám phá; gian nhà sàn riêng (vườn cây phép, bàn bào chế, chuồng linh thú); khoảng 12 khu; hang giải đố và dỗ tinh linh bằng phép đúng hệ ngũ hành, thua thì tỉnh dậy ở phòng thuốc; khoảng 10 bạn bè, thầy cô, mỗi tim kể một truyền thuyết; bốn nhà thi đua điểm; lịch âm, mùa, thời tiết, trăng, lễ hội như Làng Ven Đê.
+- Giai đoạn: 1 nền móng (xong: tiêu đề, chọn nhân vật, Bến mây, Sân trường, thầy Tùng, bạn Sim, 10 chỗ lạ `finds`); 2 chương 1 trọn vẹn 45-60 phút (nhập học, chọn nhà, một lớp vẽ bùa, 2 phép, vườn nhỏ, một hang nhỏ), con chủ dự án chơi thử rồi mới làm tiếp; 3 đời sống ở trường; 4 chương 2-5; 5 hoàn thiện (nhạc, cân bằng, sổ tay, bot đo độ dài, máy thật).
+- Chưa có: lưu game, lịch, phép. Khi thêm lưu game thì đặt mã lưu riêng, không dùng chung với Làng Ven Đê.
+
 ## Nhạc và hình mới
 
 Đặt làm ở một phiên khác, chủ dự án sẽ gửi file vào:
