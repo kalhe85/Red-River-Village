@@ -2,6 +2,16 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 2 (chương 1 trọn vẹn, 45-60 phút chơi):
+  - 5 khu mới: Xóm nhà sàn (vườn thuốc thầy Sâm, mảnh vườn 8 ô), Gian nhà sàn (giường, bàn học, hòm), Giảng đường, Rừng trúc sương, Hang Đom Đóm. Sân trường thêm hai cầu mây sang đông và tây
+  - Cốt truyện chương 1 (`src/tan/story.h`): tìm 10 chỗ lạ, ngủ, lễ nhập học và chọn nhà (đổi áo theo màu nhà, cộng điểm nhà), lớp Bùa chú của cô Vân, trồng cỏ sao với thầy Sâm, hang Đom Đóm, Rùa Con kể chuyện nước sông, gặp anh Khải lớp trên, màn "Hết chương 1" rồi chơi tiếp được
+  - Vẽ bùa bằng bút cảm ứng: đi bút dọc nét mẫu, vẽ hai lượt (lượt hai chỉ còn chấm dẫn đường), lệch xa thì vẽ lại, giữ A thì được vẽ giúp
+  - 2 phép: Gọi mưa (tưới cả vườn, làm dịu Đốm lửa) và Gọi nắng (cây lớn thêm, thắp đèn đá). X dùng phép, L/R đổi phép, mỗi lần tốn 4 sức
+  - Hang: đèn đá sáng dần thì hang bớt tối, cửa đá, Đốm chắn lối (chạm vào mất sức, hết sức thì ngủ gục và tỉnh ở nhà sàn), đẩy đá xuống suối làm đá kê, bia đá đặt lại câu đố
+  - Lịch âm, giờ (10 phút game mỗi 8 giây), chiều tối nhuộm màu, sương ở rừng trúc, trăng theo ngày; quá 23 giờ thì được đưa về nhà ngủ
+  - Lưu game riêng: mã `TM1` trong `truong-may.sav`, tự lưu mỗi sáng và mỗi khi xong một việc chính; màn tiêu đề có "Chơi tiếp". Không dùng chung mã lưu với Làng Ven Đê
+  - `sh test-tan.sh` tự chơi hết chương 1 (132 trang lời thoại vừa khung, lưu rồi nạp lại, đi lung tung 30.000 khung); `python3 tests/emu_tan.py` đo cả rừng trúc, hang và màn vẽ bùa: 16-21 ms mỗi khung, 30 khung/giây
+  - Chưa đúng hẳn mô tả: thua thì tỉnh ở nhà sàn (chưa có phòng thuốc); nhạc vẫn dùng tạm của Làng Ven Đê; chưa thử trên máy thật
 - Trường Mây, giai đoạn 1 (nền móng): game thứ hai trong cùng kho, tệp riêng `release/truong-may.nds`, không đụng tới Làng Ven Đê
   - Tách phần lõi dùng chung ra `src/core.h` (khung hình, vẽ hình, vẽ chữ, số ngẫu nhiên). `src/game.c` của Làng Ven Đê nay gọi lại tệp này; tệp `release/lang-ven-de.nds` dựng lại giống hệt bản cũ từng byte, mã lưu không đổi
   - `tools/art.py` nhận `GAME=tan`: dùng lại cách vẽ, thêm 3 dải màu (mây, ngọc, đá núi), chỉ giữ hình game mới dùng, ghi vào `build/tan/`. Các khu của Làng Ven Đê chuyển sang `tools/zones_lang.py`; hình và khu của game mới ở `tools/zones_tan.py`

@@ -18,7 +18,16 @@ Game chỉ học cách chơi. Toàn bộ hình, nhạc, nhân vật, bản đồ
 
 Game thứ hai trong cùng kho, dựng trên nền của Làng Ven Đê: sau một năm ở làng, bạn nhỏ theo đò ông Bảy lên ngôi trường dạy phép ẩn trong mây trên núi Tản. Ý tưởng học kiểu trải nghiệm của Hogwarts Legacy (học trò mới ở trường phép, học phép, khám phá, gỡ một bí ẩn xưa), nhưng tên, nhân vật, phép, hình và nhạc đều tự sáng tác, dựa trên truyền thuyết Việt Nam (núi Tản Viên, tứ linh Long Lân Quy Phượng). Game không lấy gì từ Harry Potter, Hogwarts Legacy hay Stardew Valley.
 
-Bản hiện có là giai đoạn 1 (nền móng), chơi khoảng 5-10 phút: [`release/truong-may.nds`](release/truong-may.nds). Có màn tiêu đề, chọn bạn gái hay bạn trai, đi lại ở Bến mây và Sân trường, trò chuyện với ông Bảy, thầy Tùng, bạn Sim, và tìm 10 chỗ lạ có dấu phép. Chưa lưu game.
+Bản hiện có là chương 1 trọn vẹn (giai đoạn 2), chơi khoảng 45-60 phút: [`release/truong-may.nds`](release/truong-may.nds).
+
+- Ngày đầu: tới Bến mây, gặp thầy Tùng, tìm 10 chỗ lạ có dấu phép, về gian nhà sàn ngủ.
+- Lễ nhập học: chọn một trong bốn nhà Long, Lân, Quy, Phượng và mặc áo màu nhà; việc tốt được cộng điểm cho nhà.
+- Lớp Bùa chú của cô Vân: vẽ bùa bằng bút cảm ứng theo nét mờ ở màn dưới (khó thì giữ A, cô cầm tay vẽ giúp). Học 2 phép: Gọi mưa, Gọi nắng. Đổi phép bằng L/R, dùng bằng X.
+- Mảnh vườn trước nhà sàn: thầy Sâm cho hạt cỏ sao; gọi mưa để tưới cả luống, gọi nắng cho cây mau lớn, hái lá.
+- Hang Đom Đóm ở Rừng trúc sương: gọi nắng thắp ba đèn đá để mở cửa, gọi mưa làm dịu Đốm lửa nghịch, đẩy hai tảng đá kê qua suối ngầm, đánh thức Rùa Con bằng lá cỏ sao để nghe bí ẩn về nước sông. Mệt quá thì ngủ gục và tỉnh dậy ở nhà sàn, không có cảnh đánh nhau.
+- Lịch âm (truyện bắt đầu mồng 5 tháng Giêng, ngày thứ tư là Rằm), trăng, sáng tối. Game tự lưu vào `truong-may.sav` mỗi sáng và mỗi khi xong một việc chính; màn tiêu đề có "Chơi tiếp".
+
+Chưa có: chương 2-5, ba môn còn lại, bào chế, linh thú, chợ chân núi, nhạc riêng (đang dùng tạm nhạc của Làng Ven Đê). Chưa thử trên máy DSi thật.
 
 ![Trường Mây](docs/truong-may.png)
 

@@ -71,8 +71,11 @@ Game trường phép trên núi Tản, dựng trên nền Làng Ven Đê, tệp 
 - Riêng: `src/tan/game.c`, `tools/zones_tan.py` (hình, khu, `KEEP` chọn hình cũ được giữ, `PAINT_EXTRA` vẽ nền mây `y`, sân đá `t`, vách núi `j`), `tests/tan_test.h`.
 - Cốt truyện đã chốt: bạn nhỏ từ Làng Ven Đê tìm thấy sáo trúc của bà, hạc mang thư mời, ông Bảy chở đò lên trường; nghe được "tiếng đất" nên thấy dấu phép cổ; nước sông mỗi năm một dữ; bốn linh vật Long, Lân, Quy, Phượng để lại bốn thử thách trong bốn hang; anh học trò lớp trên muốn lấy ngọc nước; kết bằng hòa giải, không ai bị đánh bại. Mở đầu và 5 chương theo mùa, 8-10 giờ chơi.
 - Cách chơi đã chốt: 5 môn (Bùa chú vẽ bằng bút cảm ứng, Thảo dược, Bào chế, Linh thú, Sử tích); khoảng 12 phép đổi bằng L/R, dùng được ở vườn và khi khám phá; gian nhà sàn riêng (vườn cây phép, bàn bào chế, chuồng linh thú); khoảng 12 khu; hang giải đố và dỗ tinh linh bằng phép đúng hệ ngũ hành, thua thì tỉnh dậy ở phòng thuốc; khoảng 10 bạn bè, thầy cô, mỗi tim kể một truyền thuyết; bốn nhà thi đua điểm; lịch âm, mùa, thời tiết, trăng, lễ hội như Làng Ven Đê.
-- Giai đoạn: 1 nền móng (xong: tiêu đề, chọn nhân vật, Bến mây, Sân trường, thầy Tùng, bạn Sim, 10 chỗ lạ `finds`); 2 chương 1 trọn vẹn 45-60 phút (nhập học, chọn nhà, một lớp vẽ bùa, 2 phép, vườn nhỏ, một hang nhỏ), con chủ dự án chơi thử rồi mới làm tiếp; 3 đời sống ở trường; 4 chương 2-5; 5 hoàn thiện (nhạc, cân bằng, sổ tay, bot đo độ dài, máy thật).
-- Chưa có: lưu game, lịch, phép. Khi thêm lưu game thì đặt mã lưu riêng, không dùng chung với Làng Ven Đê.
+- Giai đoạn: 1 nền móng (xong); 2 chương 1 trọn vẹn 45-60 phút (xong 2026-12-23, chờ con chủ dự án chơi thử rồi mới làm tiếp); 3 đời sống ở trường; 4 chương 2-5; 5 hoàn thiện (nhạc, cân bằng, sổ tay, bot đo độ dài, máy thật).
+- Chương 1 (`src/tan/story.h` lời thoại, `src/tan/game.c`): việc chính theo `Q_ARRIVE`..`Q_DONE`; 7 khu (Bến mây, Sân trường, Xóm nhà sàn, Gian nhà sàn, Giảng đường, Rừng trúc sương, Hang Đom Đóm); 2 phép `spName` (Gọi mưa, Gọi nắng; `cast`); vẽ bùa `runes`/`runeStep`; vườn 8 ô cỏ sao `S.p`; hang: đèn `S.lamps`, đá đẩy `da`, đá kê `S.br`, Đốm `FL_DOM`. Người mới: cô Vân (`COVAN`), thầy Sâm, anh Khải. Lịch: `ngay()` bắt đầu mồng 5 tháng Giêng, `TICK` khung cho 10 phút.
+- Lưu game riêng: mã `TM1` + toàn bộ `S` dạng hex + 2 ký tự kiểm tra, tệp `truong-may.sav`. Đổi cấu trúc `S` thì mã cũ hết dùng được: đổi tên mã (`TM2`) hoặc ghi rõ trong CHANGELOG.
+- Tên hình mới không được trùng tên hình của Làng (đã vấp `VAN`, `FENCE`).
+- Chưa có: phòng thuốc (thua thì tỉnh ở nhà sàn), 3 môn còn lại, bào chế, linh thú, chợ chân núi, nhạc riêng.
 
 ## Nhạc và hình mới
 

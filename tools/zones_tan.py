@@ -1,10 +1,11 @@
 # Trường Mây: hình và các khu của game trường phép trên núi Tản. Được tools/zones.py chạy khi GAME=tan.
 # Dùng lại các hàm vẽ của art.py (person, roof, clumps, outline...) và lớp Zone của zones.py.
 _n0=len(SPR)
-SOLIDCH+='yj'
-COL_EXTRA={'y':'X2','t':'J3','j':'J1'}
-BIG_EXTRA={'HALL':'R3'}
-SHW_EXTRA={'PINE':14,'LANTERN':5,'STELE':9,'CRANE0':5,'CRANE1':5,'BANNER0':3,'BANNER1':3,'BANNER2':3,'BANNER3':3}
+SOLIDCH+='yjuha'
+COL_EXTRA={'y':'X2','t':'J3','j':'J1','n':'K3','u':'K1','e':'J1','h':'A0','a':'W1'}
+BIG_EXTRA={'HALL':'R3','NHASAN':'S2'}
+SHW_EXTRA={'PINE':14,'LANTERN':5,'STELE':9,'CRANE0':5,'CRANE1':5,'BANNER0':3,'BANNER1':3,'BANNER2':3,'BANNER3':3,
+  'DA':7,'LANTERN0':5,'RUA0':12,'RUA1':12,'MANGDA':5,'BIEN':5,'RAO':0,'DOM0':5,'DOM1':5,'DOMN0':4,'DOMN1':4}
 def PAINT_EXTRA(z,M,hard,soft,isin,shade,n1,n2,n3,xx,yy):
     H,W=M.shape
     # biển mây quanh núi: những đụn mây tròn, sáng ở trên
@@ -36,6 +37,36 @@ def PAINT_EXTRA(z,M,hard,soft,isin,shade,n1,n2,n3,xx,yy):
         cr=jm&(np.abs(n2-.5)<.02); M[cr]=ci('A0')
         M[jm&(n3>.985)]=ci('J3')
         moss=jm&~np.roll(jm,-3,0); M[moss]=ci('F1')
+    # sàn gỗ nhà sàn, giảng đường: ván nằm ngang, so le
+    nm=isin(hard,'n')
+    if nm.any():
+        r=yy//8; ox=(r%3)*11; bx=(xx+ox)//32; h=(bx*29+r*53)%7
+        out=np.where(h<2,ci('K4'),ci('K3')).astype(np.uint8)
+        out[(n3>.9)]=ci('K4'); out[(yy%8==7)]=ci('K1'); out[((xx+ox)%32==31)]=ci('K2'); out[(yy%8==0)]=ci('K4')
+        M[nm]=out[nm]
+    # vách gỗ: ván đứng, xà trên, chân vách
+    um=isin(hard,'u')
+    if um.any():
+        out=np.where((xx//8)%2==0,ci('K2'),ci('K1')).astype(np.uint8); out[xx%8==0]=ci('K0'); out[(n3>.95)]=ci('K3')
+        out[yy<5]=ci('K1'); out[yy==5]=ci('K0'); out[(yy>=44)&(yy<48)]=ci('K0')
+        side=(xx<16)|(xx>=W-16)|(yy>=H-16); out[side]=ci('K1'); out[side&((xx%16==0)|(yy%16==0))]=ci('K0')
+        M[um]=out[um]
+    # nền hang, vách hang, suối ngầm
+    em=isin(hard,'e')
+    if em.any():
+        shade(em,['J0','J1','J2'],n1*.45+n2*.45+n3*.1,[.3,.72]); M[em&(n3>.985)]=ci('A0'); M[em&(n3<.012)]=ci('J3')
+    hm=isin(hard,'h')
+    if hm.any():
+        shade(hm,['O1','A0','A1'],n1*.5+n2*.4+n3*.1,[.42,.66])
+        def dn(a,k):
+            r=np.roll(a,k,0); r[:k]=a[:1]; return r
+        face=hm&~dn(~np.roll(hm,-14,0)&~hm,0)&np.roll(~hm,-14,0)     # mặt vách: 14 điểm phía trên nền hang
+        shade(face,['A0','A1','J0'],n2*.6+n3*.4,[.3,.6]); M[face&(xx%9==0)&(n3>.3)]=ci('O1')
+        lip=hm&np.roll(~hm,-1,0); M[lip]=ci('O1')
+    am=isin(hard,'a')
+    if am.any():
+        shade(am,['U0','W0','W1'],n1*.5+n2*.4,[.3,.62]); rip=am&(n2>.6)&((yy%7)==3)&(((xx+yy*3)%14)<4); M[rip]=ci('W2')
+        M[am&~np.roll(am,3,0)]=ci('O1'); M[am&(n3>.99)]=ci('Q3')
 # ------------------------------------------------------------ hình
 # giảng đường: nhà gỗ lớn trên nền đá, hai tầng mái cong, bậc thềm ở giữa
 im=new(184,112);d=dr(im)
@@ -99,6 +130,173 @@ add('PINE',outline(im,'F0'),24,70)
 # người: thầy hiệu trưởng (áo chàm, tóc bạc, khăn xếp), bạn Sim (áo màu ngọc, tóc tết)
 person('TUNG',hair='A5',cl=('U1','U0'),pt=('L2','L0'))
 person('SIM',hair='O0',cl=('H2','H1'),pt=('A0','O0'),braid=1)
+# ------------------------------------------------------------ giai đoạn 2: học trò, thầy cô, nhà sàn, lớp học, vườn, hang
+# áo học trò theo màu nhà: Long chàm, Lân đỏ, Quy ngọc, Phượng vàng. HS<g><k>: g 0 bạn trai, 1 bạn gái; k là nhà
+for k,cl in enumerate((('U2','U1'),('E2','E1'),('H2','H1'),('Z1','Z2'))):
+    person('HS0%d'%k,hair='O0',cl=cl,pt=('A1','A0'))
+    person('HS1%d'%k,hair='C0',cl=cl,pt=('A1','A0'),braid=1)
+person('COVAN',hair='O0',cl=('P2','P1'),pt=('L2','L0'),kerchief='X1')        # cô Vân dạy Bùa chú: áo hồng cánh sen, khăn vấn màu mây
+person('SAM',hat=1,cl=('V1','V0'),pt=('C1','C0'),skin=('N1','N0'))        # thầy Sâm dạy Thảo dược: nón lá, áo xanh lá
+person('KHAI',hair='O0',cl=('U1','U0'),pt=('A1','A0'),kerchief='U3')       # anh Khải lớp trên, nhà Long
+# nhà sàn: nhà gỗ trên cột, mái lá, cầu thang ở giữa
+def nhasan():
+    im=new(112,88);d=dr(im)
+    d.rectangle([10,62,101,84],fill=ci('O0'))                                   # gầm sàn tối
+    for x in(10,34,74,98): d.rectangle([x,58,x+3,86],fill=ci('K1'));d.line([x,58,x,86],fill=ci('K3'))
+    d.rectangle([6,56,105,62],fill=ci('K2'));d.line([6,56,105,56],fill=ci('K4'));d.line([6,62,105,62],fill=ci('K0'))
+    d.rectangle([12,30,99,56],fill=ci('K3'))
+    for x in range(12,100,7): d.line([x,30,x,56],fill=ci('K2'))
+    d.rectangle([12,30,99,33],fill=ci('K1'))
+    for x in(22,76):                                                           # cửa sổ chấn song
+        d.rectangle([x,38,x+13,50],fill=ci('O0'));d.rectangle([x+1,39,x+12,49],fill=ci('Q1'))
+        for k in range(x+4,x+12,3): d.line([k,39,k,49],fill=ci('K1'))
+    d.rectangle([47,36,64,56],fill=ci('K0'));d.rectangle([49,38,62,56],fill=ci('E0'));d.line([55,38,55,56],fill=ci('K0'))
+    for i in range(6):                                                         # cầu thang
+        y=58+i*5; d.rectangle([46-i,y,65+i,y+2],fill=ci('K4'));d.line([46-i,y+3,65+i,y+3],fill=ci('K1'))
+    d.line([45,57,38,87],fill=ci('K2'));d.line([66,57,73,87],fill=ci('K2'))
+    im=thatch(im,2,4,109,32,22)
+    return outline(im)
+add('NHASAN',nhasan(),56,86)
+# hàng rào tre thấp quanh vườn thuốc
+im=new(16,14);d=dr(im)
+for x in(1,6,11): d.rectangle([x,2,x+2,13],fill=ci('S2'));d.line([x,2,x,13],fill=ci('S3'));d.point([x+1,1],fill=ci('S3'))
+d.line([0,5,15,5],fill=ci('S1'));d.line([0,10,15,10],fill=ci('S1'))
+add('RAO',outline(im,'S0'),8,13)
+# luống thuốc (trang trí): mấy khóm lá
+for k,(c1,c2,c3) in enumerate((('F2','F3','P2'),('V1','V2','Z1'),('F1','F3','E2'))):
+    im=new(16,14);d=dr(im)
+    for x,y in((3,9),(8,7),(12,10)):
+        d.line([x,y+3,x,y],fill=ci(c1));d.line([x,y,x-2,y-2],fill=ci(c2));d.line([x,y,x+2,y-2],fill=ci(c2));d.point([x,y-2],fill=ci(c3))
+    add('HERB%d'%k,outline(im,'F0'),8,13)
+# cỏ sao: 4 mức lớn, lá hình sao phát sáng khi chín
+for k in range(4):
+    im=new(16,20);d=dr(im)
+    if k==0: d.line([8,18,8,15],fill=ci('V1'));d.point([7,15],fill=ci('V2'));d.point([9,14],fill=ci('V2'))
+    if k>=1:
+        h=(0,7,11,13)[k]; d.line([8,18,8,18-h],fill=ci('F2'))
+        for y,s in((16,1),(13,-1),(10,1))[:k+0 if k<3 else 3]:
+            if 18-h<y: d.line([8,y,8+3*s,y-2],fill=ci('F3'));d.point([8+4*s,y-2],fill=ci('V2'))
+    if k>=2: d.ellipse([6,18-h-2,10,18-h+2],fill=ci('V2'))
+    if k==3:
+        cx,cy=8,4
+        for dx,dy in((0,-3),(3,-1),(2,3),(-2,3),(-3,-1)): d.line([cx,cy,cx+dx,cy+dy],fill=ci('Q2'))
+        d.rectangle([cx-1,cy-1,cx+1,cy+1],fill=ci('Q0'));d.point([cx,cy],fill=ci('Z0'))
+    add('COSAO%d'%k,outline(im,'F0') if k else im,0,4)
+# biểu tượng 16x16: phép Gọi mưa, phép Gọi nắng, hạt cỏ sao, lá cỏ sao
+im=new(16,16);d=dr(im)
+d.ellipse([1,3,8,9],fill=ci('X2'));d.ellipse([5,1,13,8],fill=ci('X3'));d.ellipse([8,4,15,10],fill=ci('X2'));d.rectangle([3,7,13,10],fill=ci('X2'));d.line([3,10,13,10],fill=ci('X0'))
+for x in(4,8,12): d.line([x,12,x-1,15],fill=ci('W3'))
+add('I_MUA',outline(im,'U0'))
+im=new(16,16);d=dr(im)
+for a in range(8):
+    x=7.5+7*math.cos(a*.785);y=7.5+7*math.sin(a*.785); d.line([7.5+4*math.cos(a*.785),7.5+4*math.sin(a*.785),x,y],fill=ci('Z2'))
+d.ellipse([4,4,11,11],fill=ci('Z1'));d.ellipse([5,5,9,9],fill=ci('Q0'))
+add('I_NANG',outline(im,'S0'))
+im=new(16,16);d=dr(im);d.polygon([(4,5),(11,5),(13,14),(2,14)],fill=ci('S2'));d.rectangle([5,3,10,5],fill=ci('S3'));d.line([4,6,11,6],fill=ci('E1'))
+for x,y in((6,10),(9,9),(8,12)): d.point([x,y],fill=ci('Q2'))
+add('I_HAT',outline(im,'K0'))
+im=new(16,16);d=dr(im)
+for dx,dy in((0,-6),(6,-2),(4,5),(-4,5),(-6,-2)): d.line([8,8,8+dx,8+dy],fill=ci('V2'),width=2)
+d.ellipse([6,6,10,10],fill=ci('Q2'));d.point([8,8],fill=ci('Z0'));d.line([8,10,8,15],fill=ci('F2'))
+add('I_LA',outline(im,'F0'))
+# ----- trong nhà: bàn học, cửa sổ nhìn ra mây, giá sách, hoành phi, bàn thấp của học trò, chiếu
+im=new(40,30);d=dr(im)
+d.rectangle([1,10,38,16],fill=ci('K3'));d.line([1,10,38,10],fill=ci('K4'));d.line([1,16,38,16],fill=ci('K1'))
+for x in(3,34): d.rectangle([x,16,x+2,28],fill=ci('K1'))
+d.rectangle([6,5,15,10],fill=ci('L2'));d.line([6,7,15,7],fill=ci('A2'));d.line([6,9,13,9],fill=ci('A2'))      # tờ giấy
+d.rectangle([22,3,24,10],fill=ci('S2'));d.rectangle([21,8,29,10],fill=ci('A1'))                              # ống bút, nghiên mực
+d.line([26,2,27,8],fill=ci('K1'));d.point([26,1],fill=ci('O1'))
+add('DESK',outline(im),20,28)
+im=new(34,28);d=dr(im)
+d.rectangle([0,0,33,27],fill=ci('K1'));d.rectangle([2,2,31,25],fill=ci('X1'))
+d.ellipse([4,12,18,24],fill=ci('X3'));d.ellipse([14,8,30,22],fill=ci('X2'));d.rectangle([2,20,31,25],fill=ci('X3'));d.ellipse([22,4,27,9],fill=ci('Q0'))
+d.line([16,2,16,25],fill=ci('K1'));d.line([2,13,31,13],fill=ci('K1'))
+add('WINDOW',im,17,27)
+im=new(34,46);d=dr(im)
+d.rectangle([1,1,32,44],fill=ci('K1'));d.rectangle([3,3,30,42],fill=ci('K0'))
+for i,y in enumerate((3,16,29)):
+    d.line([3,y+12,30,y+12],fill=ci('K3'))
+    for j in range(6):
+        c=('E1','U2','H1','S2','P1','L1')[(i*2+j)%6]; x=4+j*4+(j>3)
+        if (i+j)%4==3: d.ellipse([x,y+6,x+5,y+11],fill=ci('L2'));d.point([x+2,y+8],fill=ci('E1'))    # cuộn giấy
+        else: d.rectangle([x,y+2+(j%2),x+3,y+11],fill=ci(c));d.line([x,y+4+(j%2),x+3,y+4+(j%2)],fill=ci('Z1'))
+add('SHELF',outline(im),17,45)
+im=new(84,24);d=dr(im)
+d.rectangle([0,0,83,23],fill=ci('K1'));d.rectangle([2,2,81,21],fill=ci('E0'));d.rectangle([3,3,80,20],outline=ci('Z2'))
+for k in range(4):      # bốn hoa văn vàng trên hoành phi (hình mây cuộn, không phải chữ)
+    x=13+k*16
+    d.polygon([(x+4,6),(x+9,12),(x+4,18),(x-1,12)],outline=ci('Z1'));d.rectangle([x+3,11,x+5,13],fill=ci('Q0'))
+add('HOANH',im,42,23)
+im=new(30,20);d=dr(im)
+d.rectangle([1,6,28,10],fill=ci('K3'));d.line([1,6,28,6],fill=ci('K4'));d.line([1,10,28,10],fill=ci('K1'))
+for x in(3,25): d.rectangle([x,10,x+1,16],fill=ci('K1'))
+d.rectangle([8,3,16,6],fill=ci('L2'));d.line([9,4,14,4],fill=ci('A2'));d.rectangle([20,2,22,6],fill=ci('S2'))
+d.ellipse([9,14,21,19],fill=ci('E1'));d.ellipse([10,14,20,17],fill=ci('E2'))       # đệm ngồi
+add('BANHOC',outline(im),15,18)
+# ----- rừng trúc, hang
+# cửa hang trong vách đá
+im=new(52,52);d=dr(im)
+d.ellipse([0,0,51,70],fill=ci('J1'));d.ellipse([4,4,47,70],fill=ci('J2'));d.ellipse([10,12,41,70],fill=ci('O1'));d.ellipse([14,18,37,70],fill=ci('U0'))
+for x,y in((8,10),(40,14),(24,5)): d.line([x,y,x+3,y+2],fill=ci('F2'));d.point([x+1,y-1],fill=ci('F3'))
+for x,y in((20,30),(30,26),(25,38)): d.point([x,y],fill=ci('Q2'))
+add('CUAHANG',outline(im,'A0'),26,51)
+# đèn đá chưa thắp
+im=new(14,26);d=dr(im)
+d.rectangle([5,14,8,23],fill=ci('J2'));d.line([5,14,5,23],fill=ci('J3'));d.rectangle([2,23,11,25],fill=ci('J1'));d.line([2,23,11,23],fill=ci('J3'))
+d.rectangle([2,7,11,14],fill=ci('J2'));d.rectangle([4,8,9,13],fill=ci('O1'));d.line([6,8,6,13],fill=ci('J1'))
+d.polygon([(0,7),(13,7),(9,3),(4,3)],fill=ci('J1'));d.line([4,3,9,3],fill=ci('J3'));d.rectangle([6,0,7,3],fill=ci('J2'))
+add('LANTERN0',outline(im,'A0'),7,25)
+# cửa đá chắn lối, khắc mặt trời
+im=new(18,34);d=dr(im)
+d.rounded_rectangle([0,0,17,33],3,fill=ci('J1'));d.rounded_rectangle([1,1,15,31],3,fill=ci('J2'));d.line([2,2,2,30],fill=ci('J3'))
+d.ellipse([5,8,12,15],outline=ci('J0'));d.point([8,11],fill=ci('J0'));d.point([9,12],fill=ci('J0'))
+for dx,dy in((0,-6),(0,6),(-6,0),(6,0)): d.point([8+dx,11+dy],fill=ci('J0'));d.point([9+dx,12+dy],fill=ci('J0'))
+d.line([3,22,14,22],fill=ci('J0'));d.line([3,26,14,26],fill=ci('J0'))
+add('CUADA',outline(im,'A0'),9,31)
+# tảng đá đẩy được, đá kê chân dưới nước
+im=new(16,18);d=dr(im)
+d.ellipse([0,2,15,17],fill=ci('J1'));d.ellipse([1,2,13,14],fill=ci('J2'));d.ellipse([3,4,8,8],fill=ci('J3'));d.line([9,10,12,13],fill=ci('J0'));d.line([4,12,6,14],fill=ci('J0'))
+add('DA',outline(im,'A0'),8,16)
+im=new(16,16);d=dr(im);d.ellipse([1,3,14,13],fill=ci('J0'));d.ellipse([2,2,13,11],fill=ci('J2'));d.ellipse([4,3,9,6],fill=ci('J3'))
+add('DAKE',im,0,0)
+# Đốm: tinh linh lửa nghịch (2 khung), lúc đã dịu (2 khung)
+for f in(0,1):
+    im=new(14,18);d=dr(im)
+    d.polygon([(7,0+f),(11,7),(12,12),(9,16),(4,16),(1,12),(3,7)],fill=ci('E2'));d.polygon([(7,4+f),(9,9),(10,13),(7,15),(4,13),(5,9)],fill=ci('Z2'));d.ellipse([5,10,8,14],fill=ci('Q0'))
+    d.point([5,11],fill=ci('O1'));d.point([8,11],fill=ci('O1'));d.line([5,13,8,13],fill=ci('E1'))
+    d.point([2-f,4],fill=ci('Z1'));d.point([12+f,5],fill=ci('Z1'))
+    add('DOM%d'%f,im,7,17)
+    im=new(12,14);d=dr(im)
+    d.ellipse([1,3+f,10,12+f],fill=ci('Z2'));d.ellipse([3,5+f,8,10+f],fill=ci('Q0'));d.polygon([(6,0+f),(8,4+f),(4,4+f)],fill=ci('Z2'))
+    d.line([3,8+f,4,8+f],fill=ci('O1'));d.line([7,8+f,8,8+f],fill=ci('O1'))      # mắt nhắm lim dim
+    add('DOMN%d'%f,im,6,13)
+# rùa đá nhỏ: ngủ, thức
+for f in(0,1):
+    im=new(30,20);d=dr(im)
+    d.ellipse([2,4,24,19],fill=ci('J1'));d.ellipse([4,2,22,15],fill=ci('J2' if not f else 'H1'));d.ellipse([7,4,15,9],fill=ci('J3' if not f else 'H2'))
+    for x in(9,13,17): d.line([x,4,x,14],fill=ci('J0' if not f else 'H0'))
+    d.line([5,9,21,9],fill=ci('J0' if not f else 'H0'))
+    d.ellipse([20,8,29,16],fill=ci('J2'));d.line([24,11,26,11] if not f else [25,10,25,11],fill=ci('O1'))
+    if f: d.point([25,10],fill=ci('Q2'))
+    for x in(5,19): d.rectangle([x,17,x+3,19],fill=ci('J1'))
+    add('RUA%d'%f,outline(im,'A0'),15,19)
+# bích họa cổ trên vách hang: sóng nước dâng, núi, bốn linh vật
+im=new(64,34);d=dr(im)
+d.rounded_rectangle([0,0,63,33],4,fill=ci('J0'));d.rounded_rectangle([2,2,61,31],3,fill=ci('J1'))
+d.polygon([(24,24),(32,8),(40,24)],fill=ci('J3'));d.rectangle([29,6,35,8],fill=ci('H2'))
+for x in range(4,60,8): d.arc([x,22,x+8,30],180,360,fill=ci('H2'))
+for x in range(8,56,8): d.arc([x,18,x+8,26],180,360,fill=ci('H1'))
+d.line([6,8,12,6],fill=ci('H3'));d.line([12,6,16,10],fill=ci('H3'))               # rồng
+d.ellipse([48,5,54,10],outline=ci('H3'))                                          # rùa
+d.line([8,14,12,12],fill=ci('H3'));d.point([13,11],fill=ci('H3'))                 # lân
+d.line([50,14,54,12],fill=ci('H3'));d.line([54,12,57,15],fill=ci('H3'))           # phượng
+add('BICHHOA',im,32,33)
+# măng đá
+im=new(12,18);d=dr(im);d.polygon([(6,0),(10,16),(2,16)],fill=ci('J1'));d.polygon([(6,0),(7,16),(2,16)],fill=ci('J2'));d.line([5,4,4,14],fill=ci('J3'))
+add('MANGDA',outline(im,'A0'),6,16)
+# biển chỉ đường gỗ
+im=new(16,20);d=dr(im);d.rectangle([7,8,8,19],fill=ci('K1'));d.polygon([(1,2),(12,2),(15,5),(12,9),(1,9)],fill=ci('K3'));d.line([3,4,10,4],fill=ci('K0'));d.line([3,6,9,6],fill=ci('K0'))
+add('BIEN',outline(im),8,19)
 # ------------------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8)
 for y in range(192):
@@ -146,7 +344,7 @@ for base,amp,c,ph in((23,2,'X1',0),(26,2,'X2',5),(29,1,'Z0',2)):
         e=int(round(base+amp*math.sin((x+ph)*6.283/11))); a[e:,x]=ci(c)
 add('ICON',Image.fromarray(a))
 _new={s_[0] for s_ in SPR[_n0:]}
-def KEEP(n): return n in _new or n.startswith(('HERO_','HEROF_','BAY_')) or n in('CURSOR','BANG','PAPER')
+def KEEP(n): return n in _new or n.startswith(('HERO_','HEROF_','BAY_','MOON')) or n in('CURSOR','BANG','PAPER','SOIL0','SOIL1','BED','CHEST','JAR','ROCK','BAMBOO0','BAMBOO1')
 # ------------------------------------------------------------ các khu
 # Bến mây: đò của ông Bảy cập bến giữa biển mây, lối đá đi lên sân trường
 B=Zone('BEN','Bến mây',24,18,'y')
@@ -158,19 +356,99 @@ B.tree('PINE',7,4); B.tree('PINE',16,4); B.tree('PINE',6,11); B.tree('PINE',17,1
 B.ot('HOADAI',15,7,(15,7,15,7))
 B.warp(11,0,12,0,'SAN',19,27,1)
 B.spot('START',11*16+8,12*16+10); B.spot('BAY',12*16+8,14*16+10); B.spot('CRANE',9*16+8,9*16+12)
-# Sân trường: giảng đường tựa vách núi, sân đá, cờ bốn nhà, cây đa cổ
+# Sân trường: giảng đường tựa vách núi, sân đá, cờ bốn nhà, cây đa cổ. Tây sang xóm nhà sàn, đông sang rừng trúc, cửa giảng đường vào lớp
 S_=Zone('SAN','Sân trường',40,30)
 S_.rect('y',0,0,1,29); S_.rect('y',38,0,39,29); S_.rect('y',0,28,39,29)
 S_.rect('j',2,0,37,3)
 for i,x in enumerate(range(4,38,8)): S_.o('NUI%d'%(i%2),x*16+8,(3 if i%2 else 4)*16+2)
 S_.o('HALL',20*16,9*16+14,(15,4,25,9))
 S_.rect('t',12,10,28,18)
-S_.rect('p',19,19,20,29); S_.rect('p',2,15,11,15); S_.rect('p',29,15,37,15)
+S_.rect('p',19,19,20,29); S_.rect('p',2,15,11,15); S_.rect('p',29,15,37,15); S_.rect('k',0,15,1,15); S_.rect('k',38,15,39,15)
 for k,x in enumerate((13,15,25,27)): S_.ot('BANNER%d'%k,x,11,(x,11,x,11))
 for x,y in((12,13),(28,13),(12,18),(28,18),(18,20),(21,20)): S_.ot('LANTERN',x,y,(x,y,x,y))
 S_.o('BANYAN',7*16+8,12*16+8,(7,11,8,12)); S_.o('WELL',32*16+8,12*16+8,(32,11,32,12))
 S_.ot('STELE',23,21,(23,21,23,21))
 for x,y in((3,6),(6,5),(10,6),(30,6),(34,5),(36,7),(3,20),(5,24),(10,25),(15,24),(25,24),(30,25),(35,23),(36,19),(3,11),(36,11)): S_.tree('PINE',x,y)
 for x,y in((10,20),(29,20),(33,18),(6,18)): S_.ot('HOADAI',x,y,(x,y,x,y))
-S_.warp(19,29,20,29,'BEN',11,1,0)
-S_.spot('TUNG',20*16,12*16+10); S_.spot('SIM',9*16+8,16*16+10); S_.spot('CRANE2',31*16+8,17*16+12)
+S_.warp(19,29,20,29,'BEN',11,1,0); S_.warp(0,15,0,15,'NHA',27,11,2); S_.warp(39,15,39,15,'RUNG',2,10,3); S_.warp(19,9,20,9,'LOP',7,10,1)
+S_.spot('TUNG',20*16,12*16+10); S_.spot('SIM',9*16+8,16*16+10); S_.spot('CRANE2',31*16+8,17*16+12); S_.spot('KHAI2',30*16+8,14*16+10)
+# Xóm nhà sàn: gian nhà sàn của mình, mảnh vườn 8 ô, vườn thuốc của thầy Sâm
+N=Zone('NHA','Xóm nhà sàn',30,22)
+N.rect('y',0,0,29,1); N.rect('y',0,20,29,21); N.rect('y',0,0,1,21); N.rect('y',28,0,29,21); N.rect('k',28,11,29,11)
+N.rect('p',8,9,8,11); N.rect('p',8,11,27,11); N.rect('p',20,8,20,11)
+N.o('NHASAN',8*16+8,8*16+14,(5,4,11,8)); N.ot('JAR',12,8,(12,8,12,8)); N.ot('LANTERN',10,9,(10,9,10,9))
+N.rect('v',4,13,7,14)
+N.rect('v',18,5,23,6)
+for x in range(17,25):
+    N.ot('RAO',x,4,(x,4,x,4))
+    if x!=20: N.ot('RAO',x,7,(x,7,x,7))
+for i,(x,y) in enumerate(((18,5),(19,6),(20,5),(21,6),(22,5),(23,6),(19,5),(22,6))): N.ot('HERB%d'%(i%3),x,y)
+N.o('NHASAN',22*16+8,17*16+14,(19,13,25,17))
+for x,y in((3,4),(14,3),(26,3),(3,17),(12,17),(15,14),(26,9)): N.tree('PINE',x,y)
+for x,y in((13,13),(3,10)): N.ot('HOADAI',x,y,(x,y,x,y))
+N.warp(29,11,29,11,'SAN',2,15,3); N.warp(8,8,8,8,'PHONG',7,9,1)
+N.spot('SAM',20*16+8,9*16+10); N.spot('GARDEN',4*16,13*16)
+# Gian nhà sàn: giường, bàn học cạnh cửa sổ, hòm gỗ, chiếu
+Q=Zone('PHONG','Gian nhà sàn',16,12,'n')
+Q.rect('u',0,0,15,2); Q.rect('u',0,0,0,11); Q.rect('u',15,0,15,11); Q.rect('u',0,11,15,11); Q.rect('n',7,11,8,11)
+Q.o('WINDOW',4*16,2*16+8); Q.o('DESK',4*16,4*16+12,(3,3,4,4)); Q.o('CHEST',9*16,3*16+14,(8,3,9,3)); Q.o('BED',13*16+8,4*16+14,(12,3,14,4))
+Q.deco.append(('mat',6*16,6*16+8))
+Q.warp(7,11,8,11,'NHA',8,9,0)
+Q.spot('BED',13*16+8,5*16+12)
+# Giảng đường: lớp Bùa chú của cô Vân
+C_=Zone('LOP','Giảng đường',16,12,'n')
+C_.rect('u',0,0,15,2); C_.rect('u',0,0,0,11); C_.rect('u',15,0,15,11); C_.rect('u',0,11,15,11); C_.rect('n',7,11,8,11)
+C_.o('HOANH',8*16,2*16+4); C_.o('WINDOW',4*16+8,2*16+10); C_.o('WINDOW',11*16+8,2*16+10)
+C_.o('SHELF',2*16,3*16+14,(1,3,2,3)); C_.o('SHELF',14*16,3*16+14,(13,3,14,3))
+for y in(7,9):
+    for x in(4,8,12):
+        if (x,y)!=(8,9): C_.o('BANHOC',x*16,y*16+14,(x-1,y,x,y))
+C_.warp(7,11,8,11,'SAN',19,10,0)
+C_.spot('VAN',8*16,4*16+10)
+# Rừng trúc sương: lối mòn qua rừng trúc tới cửa hang Đom Đóm
+R_=Zone('RUNG','Rừng trúc sương',28,20)
+R_.rect('j',0,0,27,3); R_.rect('y',0,4,1,19); R_.rect('k',0,10,1,10)
+for i,x in enumerate(range(3,28,8)): R_.o('NUI%d'%(i%2),x*16+8,(3 if i%2 else 4)*16+2)
+R_.rect('p',2,10,12,10); R_.rect('p',12,10,12,13); R_.rect('p',12,13,20,13); R_.rect('p',20,4,20,13)
+R_.o('CUAHANG',20*16+8,3*16+15)
+for x,y in((4,6),(7,7),(10,5),(14,7),(16,10),(24,6),(25,10),(23,13),(5,13),(8,15),(15,16),(19,16),(24,16),(3,17),(11,17),(26,14)):
+    R_.o('BAMBOO%d'%((x+y)%2),x*16+8,y*16+14); R_.T[y][x]='#'
+for x in range(2,28,3): R_.o('BAMBOO%d'%(x//3%2),x*16+8,19*16+10); R_.T[19][x]='#'; R_.T[19][min(27,x+1)]='#'; R_.T[19][min(27,x+2)]='#'
+for y in range(5,19,3): R_.o('BAMBOO%d'%(y//3%2),27*16+4,y*16+12)
+R_.rect('#',27,4,27,19)
+for x,y in((17,6),(22,9),(9,12),(6,9)): R_.ot('ROCK',x,y,(x,y,x,y))
+R_.ot('BIEN',21,9,(21,9,21,9))
+R_.warp(0,10,0,10,'SAN',37,15,2); R_.warp(20,3,20,3,'HANG',12,18,1)
+R_.spot('KHAI',22*16+8,6*16+10); R_.spot('BIEN',21,9)
+# Hang Đom Đóm: phòng ba đèn đá, cửa đá, Đốm chắn lối, suối ngầm phải đẩy đá kê, rùa đá và bích họa
+HANGMAP='''
+hhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhheeeeeeeehhhhhhhhh
+hhhhhhhhheeeeeeeehhhhhhhhh
+hhhhhhhhhaaaaaaaahhhhhhhhh
+hhhhhhhhhaaaaaaaahhhhhhhhh
+hhhhhheeeeeeeeeeeeeehhhhhh
+hhhhhheeeeeeeeeeeeeehhhhhh
+hhhhhheeeeeeeeeeeeeehhhhhh
+hhhhhheeeeeeeeeeeeeehhhhhh
+hhhhhhhhhhhhehhhhhhhhhhhhh
+hhhhhhhhhhhhehhhhhhhhhhhhh
+hhhhheeeeeeeeeeeeeeeehhhhh
+hhhhheeeeeeeeeeeeeeeehhhhh
+hhhhheeeeeeeeeeeeeeeehhhhh
+hhhhheeeeeeeeeeeeeeeehhhhh
+hhhhheeeeeeeeeeeeeeeehhhhh
+hhhhhhhhhhhhehhhhhhhhhhhhh
+hhhhhhhhhhhhehhhhhhhhhhhhh
+hhhhhhhhhhhhehhhhhhhhhhhhh
+'''.strip().split('\n')
+H_=Zone('HANG','Hang Đom Đóm',26,20,'h')
+for y,r in enumerate(HANGMAP):
+    for x,c in enumerate(r): H_.T[y][x]=c
+for k,(x,y) in enumerate(((7,13),(18,13),(15,15))): H_.solid.append((x,y,x,y)); H_.spot('LAMP%d'%k,x*16+8,y*16+14)
+H_.o('BICHHOA',13*16,2*16+1); H_.solid.append((12,2,13,2)); H_.spot('RUA',13*16,2*16+14)
+H_.ot('STELE',7,9,(7,9,7,9))
+for x,y in((5,12),(20,16),(6,6),(19,9),(9,2),(16,2),(10,16)): H_.ot('MANGDA',x,y,(x,y,x,y))
+H_.warp(12,19,12,19,'RUNG',20,5,0)
+H_.spot('DOOR',12*16+8,11*16+14); H_.spot('DOM',12*16+8,10*16+12); H_.spot('DA0',9,7); H_.spot('DA1',16,8); H_.spot('RESET',7,9); H_.spot('WATER',9,4)
