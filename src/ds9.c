@@ -9,8 +9,10 @@ static volatile u32 vbl;
 static void onVbl(void){vbl++;}
 /* lưu game: một tệp chữ (chính là mã lưu) nằm cạnh tệp .nds trên thẻ nhớ */
 static int fsOk;
+#ifndef SAVE   /* game khác (Trường Mây) đặt tên tệp lưu riêng khi biên dịch */
 #define SAVE "lang-ven-de.sav"
 #define TMP  "lang-ven-de.tmp"
+#endif
 int plat_save(const char*s,int n){
   if(!fsOk)return 0;FILE*f=fopen(TMP,"wb");if(!f)return 0;
   int ok=(int)fwrite(s,1,n,f)==n;ok&=fclose(f)==0;if(!ok){remove(TMP);return 0;}
