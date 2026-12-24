@@ -40,6 +40,13 @@ go('hang',7,14,300);key(Keys.KEY_UP,3);key(Keys.KEY_R);key(Keys.KEY_X);perf(40);
 go('hang',12,12,300);perf(120)
 e.memory.write_long(sy['mode'],7);run(4)      # màn vẽ bùa: màn dưới vẽ lại mỗi khung
 e.input.touch_set_pos(63,103);perf(30);e.input.touch_set_pos(80,84);perf(30);shot();e.input.touch_release();run(4);print('ve bua: runeP',rd('runeP'))
+# đời sống ở trường: sổ tay, cửa hàng, khuấy nồi, câu hỏi (ép thẳng mode; 11 QUIZ, 12 STIR, 13 SHOP, 15 BOOK)
+wb(S+7,12);wb(S+10,7);wb(S+11,9);wb(S+12,9);e.memory.write_long(sy['mode'],15);run(6);perf(20);shot()
+for _ in range(3): key(Keys.KEY_R);perf(10)
+shot();e.memory.write_long(sy['mode'],13);run(6);perf(20);key(Keys.KEY_RIGHT);perf(20);shot()
+e.memory.write_long(sy['quizCur'],sy['suQ']);e.memory.write_long(sy['mode'],11);run(6);perf(20);shot()
+e.memory.write_long(sy['stirHit'],0);e.memory.write_long(sy['mode'],12);run(4);perf(60);shot();e.memory.write_long(sy['mode'],2);run(10);perf(30)
+print('mode cuoi',rd('mode'))
 print('ms moi khung, lon nhat moi doan',T,'(co 33 ms moi khung)')
 print('so khung game/giay:',end=' ');a=rd('frame');run(600);print((rd('frame')-a)/10)
 W=Image.new('RGB',(len(sh)*270,400),'white')

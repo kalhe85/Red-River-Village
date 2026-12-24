@@ -26,6 +26,15 @@ static void travel(int z,int cx,int cy){
     if(zone==z0){printf("khong sang duoc khu %d tu khu %d, dung o %d,%d mode %d\n",v,zone,px>>4,(py-2)>>4,mode);assert(0);}}
   go(cx,cy);}
 static void at(int z,int cx,int cy,int d){travel(z,cx,cy);if((px>>4)!=cx||((py-2)>>4)!=cy){printf("khong toi duoc o %d,%d khu %d; dang o %d,%d khu %d\n",cx,cy,z,px>>4,(py-2)>>4,zone);assert(0);}face(d);}
+/* học bài hôm nay với đúng thầy cô: trả lời câu hỏi (ok=0 thì cố ý chọn sai), vẽ bùa, hoặc khuấy nồi */
+static int near(int i);static void drawRune(void);
+static void doLesson(int ok){int sj=sjToday(),l0=S.les[sj],p0=S.pts;assert(lessonOpen());assert(near(sjNpc[sj]));P(K_A);assert(mode==DLG&&dlgName==npcName[sjNpc[sj]]);
+  for(int i=0;i<900&&mode==DLG;i++)P(K_A);
+  if(mode==QUIZ){assert(sj==SJ_THAO||sj==SJ_THU||sj==SJ_SU);int a=ok?quizCur->ok:(quizCur->ok+1)%3;F(0,8);for(int k=0;k<a;k++)P(K_DOWN);assert(sel==a);P(K_A);}
+  else if(mode==RUNE){assert(sj==SJ_BUA);int n=runeMode==2?1:2;for(int k=0;k<n;k++){assert(mode==RUNE);drawRune();}}
+  else if(mode==STIR){assert(sj==SJ_BAO);int n=0;while(mode==STIR&&n++<4000){int x=stirX();if(stirHit<3&&x>=stirZone+4&&x<stirZone+stirW()-4)P(K_A);else F(0,1);}}
+  else assert(0);
+  assert(mode==DLG);for(int i=0;i<900&&mode==DLG;i++)P(K_A);F(0,8);assert(mode==PLAY&&!lessonOpen()&&S.pts>p0&&(S.les[sj]==l0+1||l0==sjN[sj]));}
 static int near(int i){static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};
   for(int t=0;t<4;t++){int x=(npc[i].x>>4)+ox[t],y=((npc[i].y-2)>>4)+oy[t];travel(npc[i].z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(facing()==i)return 1;}
   printf("khong toi duoc nguoi %d\n",i);return 0;}
@@ -36,7 +45,7 @@ static void see(int k){const Find*f=&finds[k];static const s8 ox[4]={0,-1,1,0},o
     travel(f->z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(facing()>=0)continue;P(K_A);if(mode==DLG&&dlgName==f->name){assert(S.seen>>k&1);return;}if(mode==DLG)skip();}
   printf("khong xem duoc cho la %d (%s)\n",k,f->name);assert(0);}
 static void sleep_(void){at(Z_PHONG,13,5,1);P(K_A);assert(mode==ASK);P(K_A);assert(mode==NIGHT);F(0,70);if(mode==DLG)skip();assert(mode==PLAY&&zone==Z_PHONG);}
-static void spell(int k){if(cur!=k)P(K_R);assert(cur==k);P(K_X);F(0,30);}
+static void spell(int k){for(int t=0;t<3&&cur!=k;t++)P(K_R);assert(cur==k);P(K_X);F(0,30);}
 /* vẽ một lượt bùa bằng bút: đi dọc nét mẫu */
 static void drawRune(void){int len=runeLen(runeK);for(int d=0;d<=len;d+=3){int x,y;runePt(runeK,d,&x,&y);game_frame(K_TOUCH,x+(d%7)-3,y+(d%5)-2);}F(0,45);}
 int main(void){
@@ -46,6 +55,15 @@ int main(void){
      T_VAN_INTRO,T_VAN_MUA,T_VAN_WAIT,T_VAN_BUSY,T_VAN_INTRO2,T_VAN_NANG,T_VAN_DONE,T_SAM_HI,T_SAM_SEED,T_SAM_PLANT,T_SAM_GOOD,T_SAM_GROW,T_SAM_DONE,T_DOOR_HALL,T_CAVE_DARK,T_BIEN,T_CUADA,T_DOM_SEE,T_DOM_CALM,T_DOM_FRIEND,
      T_BIA_HANG,T_RUA_SLEEP,T_RUA_WAKE,T_RUA_AGAIN,T_BICHHOA,T_KHAI_MEET,T_KHAI_WAIT,T_KHAI_DONE,T_FAINT,T_LATE,T_DESK,T_CHEST,T_WINDOW,T_HOANH,T_SHELF};
    for(unsigned i=0;i<sizeof all/sizeof all[0];i++)fits(all[i],224,4);for(int k=0;k<NFIND-1;k++)fits(finds[k].text,224,4);
+   for(int p=0;p<NPP;p++){for(int k=0;k<2;k++)fits(person[p].day[k],224,4);for(int k=0;k<NTALE;k++)fits(person[p].tale[k],224,4);}
+   {static const char*const more[]={T_MO_HI,T_THU_HI,T_LOC_HI,T_BAY_CHO,T_FAINT_MO,T_GIO_INTRO,T_GIO_DONE,T_BUA_REV,T_BUA_REVDONE,T_THAO_INTRO,T_THAO_REV,T_BAO_REV,T_BAO_REVDONE,T_THU_REV,T_NGHE_GIFT};
+    for(unsigned i=0;i<sizeof more/sizeof more[0];i++)fits(more[i],224,4);}
+   for(int k=0;k<3;k++){fits(baoIntro[k],224,4);fits(baoDone[k],224,4);fits(thuIntro[k],224,4);}
+   for(int k=0;k<5;k++)fits(suTale[k],224,4);
+   for(int k=0;k<12;k++){const Quiz*q=k<4?&thaoQ[k]:k<7?&thuQ[k-4]:&suQ[k-7];fits(q->q,224,4);static char b[500];sprintf(b,"Chưa đúng rồi. %s",q->why);fits(b,224,4);
+     for(int a=0;a<3;a++)if(textw(q->a[a])>208){printf("cau tra loi qua dai: %s\n",q->a[a]);assert(0);}}
+   for(int k=0;k<4;k++){fits(thaoGift[k],224,4);assert(textw(brewIt[k])<=208);}
+   for(int k=0;k<NIT;k++){assert(textw(item[k].name)<=84&&textw(item[k].desc)<=238);}
    for(int k=0;k<4;k++)fits(houseDesc[k],116,8);fits(T_END3,196,4);printf("loi thoai: %d trang, deu vua khung\n",pages);}
   game_init(1234);F(0,2);shot("01_tieu_de");assert(mode==TITLE&&!hasSave);
   P(K_DOWN);P(K_A);assert(mode==HELP);F(0,2);shot("02_cach_choi");P(K_A);F(0,8);assert(mode==TITLE);
@@ -59,6 +77,8 @@ int main(void){
   P(K_A);assert(mode==DLG);skip();
   for(int k=2;k<NFIND-1;k++){see(k);skip();}
   talkTo(N_HAC2);skip();see(0);skip();see(1);skip();talkTo(N_HAC);assert(S.seen>>F_HAC&1);skip();assert(nseen()==NFIND);talkTo(N_BAY);skip();
+  /* chưa xong chương 1 thì ông Bảy chưa chở xuống chợ */
+  at(Z_BEN,11,14,0);F(K_DOWN,24);assert(mode==DLG&&dlgName==npcName[N_BAY]&&zone==Z_BEN);skip();assert(mode==PLAY&&zone==Z_BEN);
   talkTo(N_TUNG);assert(S.quest==Q_REST&&S.pts==10);skip();
   /* hang chưa vào được khi chưa biết thắp đèn */
   at(Z_RUNG,20,5,1);F(0,3);shot("18_rung_truc");F(K_UP,40);assert(mode==DLG&&zone==Z_RUNG&&!strcmp(dlgName,"Hang Đom Đóm"));skip();
@@ -102,7 +122,7 @@ int main(void){
   spell(1);assert(!(S.flags&FL_DOM));
   {int e=S.energy;F(K_UP,60);assert(S.energy<e&&(py>>4)>=11);}   /* chạm vào Đốm thì nóng, mất sức */
   /* hết sức thì ngủ gục, sáng hôm sau tỉnh dậy ở nhà sàn */
-  S.energy=10;{int n=0;while(mode==PLAY&&n++<200)F(K_UP,1);}assert(mode==NIGHT&&nightKind==2);F(0,70);assert(mode==DLG&&zone==Z_PHONG&&S.day==3&&S.energy==60);F(0,30);shot("36_ngu_guc");skip();
+  S.energy=10;{int n=0;while(mode==PLAY&&n++<200)F(K_UP,1);}assert(mode==NIGHT&&nightKind==2);F(0,70);assert(mode==DLG&&zone==Z_THUOC&&dlgName==npcName[N_MO]&&S.day==3&&S.energy==60);F(0,30);shot("36_ngu_guc");skip();
   /* ---- ngày 4 (Rằm tháng Giêng): hái cỏ sao, dỗ Đốm, đẩy đá, rùa đá */
   assert(ngay()==15&&S.p[4].age==3);
   for(int x=G0X;x<G0X+GW;x++){at(Z_NHA,x,G0Y+GH,1);if(x==G0X){F(0,3);shot("37_co_sao_chin");}P(K_A);F(0,12);}assert(S.leaf==4&&S.seeds==8&&S.quest==Q_CAVE);
@@ -129,16 +149,57 @@ int main(void){
   /* dòng "Việc cần làm" nào cũng vừa 4 dòng ở màn dưới */
   {int q=S.quest,d1=S.d1;for(int k=Q_ARRIVE;k<=Q_DONE;k++)for(int v=0;v<2;v++){S.quest=k;S.d1=v?S.day:0;fb=fbBot;if(wrap(0,0,114,todo(),0,13,0)>4){printf("viec can lam qua dai: %s\n",todo());assert(0);}}S.quest=q;S.d1=d1;}
   printf("chuong 1 xong: ngay %d, nha %s %d diem, luu %d lan\n",S.day+1,houseName[S.house],S.pts,hostSaves);
-  talkTo(N_KHAI);skip();talkTo(N_SIM);skip();talkTo(N_VAN);skip();talkTo(N_SAM);skip();talkTo(N_TUNG);skip();
+  /* ---- đời sống ở trường: hôm nay (ngày thứ 4) là lớp Linh thú */
+  assert(S.money==30&&toastT&&sjToday()==SJ_THU&&lessonOpen());
+  {const char*t=todo();fb=fbBot;assert(wrap(0,0,114,t,0,13,0)<=4);}
+  doLesson(1);assert(S.pet&&npc[N_NGHE].z==Z_NHA&&S.les[SJ_THU]==1);
+  assert(near(N_NGHE));F(0,3);shot("50_nghe_con");P(K_A);assert(mode==DLG&&dlgName==npcName[N_NGHE]&&S.bond==1);skip();
+  P(K_A);assert(mode==DLG&&S.bond==3&&S.leaf==0);skip();P(K_A);skip();assert(S.bond==3);
+  talkTo(N_LOC);skip();assert(mode==PLAY);   /* học rồi: chỉ chào */
+  {const char*t=todo();fb=fbBot;assert(wrap(0,0,114,t,0,13,0)<=4);for(int k=0;k<NSP;k++){if(textw(spHint[k])>160)printf("hint %d: %d\n",k,textw(spHint[k]));assert(textw(spHint[k])<=160);}}
+  P(K_START);assert(mode==BOOK);F(0,2);shot("51_tui_do");P(K_R);F(0,2);shot("52_ban_be");P(K_R);F(0,2);shot("53_mon_hoc");P(K_R);F(0,2);shot("54_bon_nha");P(K_R);assert(bookPage==0);P(K_B);F(0,8);assert(mode==PLAY);
+  /* chợ chân núi: mua bánh cốm, bán lá */
+  S.leaf=5;travel(Z_CHO,12,11);assert(zone==Z_CHO);F(0,3);shot("55_cho_chan_nui");
+  talkTo(N_MAN);skip();assert(mode==SHOP&&shopN==2);F(0,2);P(K_DOWN);P(K_A);assert(S.money==10&&S.it[I_COM-2]==1);P(K_A);assert(S.money==10);F(0,2);shot("56_mua");
+  P(K_RIGHT);assert(shopTab==1&&shopN==1);P(K_A);assert(S.money==22&&S.leaf==4);F(0,2);shot("57_ban");touch(160,16);F(0,8);assert(mode==PLAY);
+  /* tặng quà: bánh cốm là món bạn Sim thích nhất; đủ một tim thì bạn kể chuyện chú Cuội */
+  {int h=S.heart[2];talkTo(N_SIM);for(int i=0;i<900&&mode==DLG;i++)P(K_A);assert(mode==GIFT&&giftN==1);F(0,8);shot("58_tang_qua");P(K_A);assert(mode==DLG&&S.heart[2]>=h+6&&!S.it[I_COM-2]);skip();
+   assert(hearts(2)>=1&&!S.told[2]);talkTo(N_SIM);F(0,30);shot("59_chuyen_chu_cuoi");skip();assert(S.told[2]==1);talkTo(N_SIM);skip();assert(mode==PLAY&&S.told[2]==1);}
+  /* 14 ngày đi học: đủ 5 môn, phép Gọi gió, trồng hoa đèn, nấu cao, nghê con tha ngọc về */
+  {int ngoc=0;
+   for(int d=0;d<14;d++){sleep_();assert(!S.talked&&!S.gifted);
+     int sj=sjToday(),first=S.les[sj]<sjN[sj];
+     if(sj==SJ_BUA&&first){assert(near(N_VAN));P(K_A);F(0,30);shot("60_lop_goi_gio");skip();assert(mode==RUNE&&runeK==2&&runeMode==1);F(0,3);shot("61_bua_goi_gio");drawRune();drawRune();assert(mode==DLG&&S.spells==7);skip();assert(!lessonOpen());}
+     else if(sj==SJ_SU&&S.les[sj]==0){assert(near(N_THU));P(K_A);F(0,30);shot("62_su_tich");for(int i=0;i<900&&mode==DLG;i++)P(K_A);assert(mode==QUIZ);F(0,8);shot("63_cau_hoi");
+       P(K_DOWN);P(K_A);assert(mode==DLG&&S.les[SJ_SU]==1);F(0,30);shot("64_tra_loi_sai");skip();}   /* trả lời sai vẫn xong bài, ít điểm hơn */
+     else if(sj==SJ_BAO&&S.les[sj]==0){assert(near(N_MO));P(K_A);skip();assert(mode==STIR);F(0,20);shot("65_khuay_noi");
+       {int n=0;while(mode==STIR&&n++<4000){int x=stirX();if(stirHit<3&&x>=stirZone+4&&x<stirZone+stirW()-4)P(K_A);else F(0,1);}}assert(mode==DLG&&S.recipes==1&&S.it[I_TRA-2]==1);skip();}
+     else doLesson(1);
+     /* vườn: gieo hoa đèn khi có hạt, tưới mỗi sáng, có gió thì hái cả luống */
+     if(S.it[I_HATDEN-2]&&!nplanted()){at(Z_NHA,G0X,G0Y+GH,1);P(K_Y);assert(seedSel==1);for(int x=G0X;x<G0X+3;x++){at(Z_NHA,x,G0Y+GH,1);P(K_A);F(0,12);}assert(nplanted()==3&&S.p[4].st==2);}
+     if(nplanted()){at(Z_NHA,G0X+1,G0Y+GH,1);if(nripe()){assert(S.spells&4);F(0,3);shot("66_hoa_den_chin");spell(2);assert(!nripe()&&S.it[I_HOADEN-2]>=3);}else spell(0);}
+     if(S.pet){assert(near(N_NGHE));if(S.petf&PF_GIFT){P(K_A);skip();ngoc++;}P(K_A);skip();}
+     if((S.recipes&2)&&S.it[I_HOADEN-2]>=2&&S.leaf){at(Z_PHONG,3,8,2);P(K_A);assert(mode==BREW);F(0,2);shot("67_noi_dat");P(K_DOWN);P(K_A);assert(mode==STIR&&stirHome);
+       {int n=0;while(mode==STIR&&n++<4000){int x=stirX();if(stirHit<3&&x>=stirZone+4&&x<stirZone+stirW()-4)P(K_A);else F(0,1);}}assert(mode==PLAY&&S.it[I_CAO-2]>=1);
+       S.energy=20;P(K_START);assert(mode==BOOK);{int k=0;while(bookL[bookSel]!=I_CAO&&k++<12)P(K_DOWN);}P(K_A);assert(S.energy==90);P(K_B);F(0,8);}}
+   assert(S.spells==7&&S.recipes==7&&S.les[SJ_THAO]==3&&S.les[SJ_SU]==3&&S.les[SJ_THU]==3&&ngoc>=1&&S.it[I_NGOC-2]>=1);
+   printf("doi song: ngay %d, %d diem, %d dong, tim Sim %d, ngoc %d\n",S.day+1,S.pts,S.money,hearts(2),ngoc);}
+  at(Z_RUNG,12,12,0);{tint();int a=tintAmt;spell(2);assert(fogOff);tint();assert(tintAmt<a||!a);}
+  travel(Z_TVIEN,8,6);F(0,3);shot("68_thu_vien");travel(Z_THUOC,8,7);F(0,3);shot("69_phong_thuoc");
   at(Z_HANG,12,3,1);P(K_A);skip();
   /* thức khuya quá thì được đưa về nhà */
   travel(Z_SAN,20,20);tmin=1250;ttick=TICK-2;F(0,5);assert(toastT);shot("45_dem_ram");tmin=1370;ttick=TICK-2;F(0,5);assert(mode==NIGHT&&nightKind==1);F(0,70);assert(mode==DLG&&zone==Z_PHONG);skip();
   /* ---- tắt máy, mở lại: Chơi tiếp */
-  {int d=S.day,p=S.pts,l=S.leaf;game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("46_choi_tiep");P(K_A);assert(mode==PLAY&&zone==Z_PHONG&&S.day==d&&S.pts==p&&S.leaf==l&&S.quest==Q_DONE&&S.house==3&&bridged());
+  {int d=S.day,p=S.pts,l=S.leaf,m=S.money,h=S.heart[2];game_init(99);assert(hasSave&&mode==TITLE);F(0,2);shot("46_choi_tiep");P(K_A);assert(mode==PLAY&&zone==Z_PHONG&&S.day==d&&S.pts==p&&S.leaf==l&&S.quest==Q_DONE&&S.house==3&&bridged()&&S.money==m&&S.heart[2]==h&&S.pet&&npc[N_NGHE].z==Z_NHA);
    hostSav[10]^=1;game_init(99);assert(!hasSave);hostSav[10]^=1;game_init(99);assert(hasSave);P(K_A);assert(mode==PLAY);}
+  /* mã lưu TM1 của bản chương 1 vẫn nạp được: phần mới để trống */
+  {static const char H[]="0123456789ABCDEF";char keep[400];int kn=hostSavN;memcpy(keep,hostSav,400);u8 ck=0x5a;const u8*q=(const u8*)&S;int n=0;hostSav[n++]='T';hostSav[n++]='M';hostSav[n++]='1';
+   for(int i=0;i<OLDSZ;i++){hostSav[n++]=H[q[i]>>4];hostSav[n++]=H[q[i]&15];ck=ck*31+q[i];}hostSav[n++]=H[ck>>4];hostSav[n++]=H[ck&15];hostSavN=n;
+   int p=S.pts;game_init(5);assert(hasSave);P(K_A);assert(mode==PLAY&&S.pts==p&&S.quest==Q_DONE&&!S.money&&!S.pet&&!S.les[0]&&npc[N_NGHE].z==255);
+   memcpy(hostSav,keep,400);hostSavN=kn;game_init(99);P(K_A);assert(mode==PLAY&&S.pet);}
   /* đi lung tung 30.000 khung: không kẹt trong tường, không văng khỏi bản đồ, qua lại được các khu */
-  {int seen[NZONE]={0},k=0;u32 r=7;for(int i=0;i<30000;i++){if(i%37==0){r=r*1103515245u+12345u;static const u32 ks[8]={K_UP,K_DOWN,K_LEFT,K_RIGHT,K_UP|K_B,K_LEFT|K_UP,K_A,K_X};k=ks[r>>16&7];}
+  {int seen[NZONE]={0},k=0;u32 r=7;for(int i=0;i<30000;i++){if(i%37==0){r=r*1103515245u+12345u;static const u32 ks[10]={K_UP,K_DOWN,K_LEFT,K_RIGHT,K_UP|K_B,K_LEFT|K_UP,K_A,K_X,K_START,K_Y};k=ks[(r>>16)%10];}
       if(i%900==0&&mode==PLAY){int x,y;r=r*1103515245u+12345u;if(i%1800==0){const Warp*w=&Z->warp[(r>>9)%Z->nwarp];mmxy(w->x0,w->y0,&x,&y);}else mmxy((r>>8)%MAPW,(r>>20)%MAPH,&x,&y);touch(x,y);while(autoN&&mode==PLAY)F(0,1);}
-      F(mode==PLAY?k:(i&1?K_A:0),1);seen[zone]=1;if(mode==PLAY)assert(!wallAt(px,py)&&px>=0&&py>=0&&px<MAPW*16&&py<MAPH*16);}
-    int n=0;for(int z=0;z<NZONE;z++)n+=seen[z];printf("di lung tung: qua %d/%d khu, ngay %d\n",n,NZONE,S.day+1);assert(n>=5);}
+      F(mode==PLAY?k:i%7==6?K_B:(i&1?K_A:0),1);seen[zone]=1;if(mode==PLAY)assert(!wallAt(px,py)&&px>=0&&py>=0&&px<MAPW*16&&py<MAPH*16);}
+    int n=0;for(int z=0;z<NZONE;z++)n+=seen[z];printf("di lung tung: qua %d/%d khu, ngay %d\n",n,NZONE,S.day+1);assert(n>=6);}
   printf("truong may ok\n");return 0;}
