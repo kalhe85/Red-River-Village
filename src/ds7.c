@@ -23,7 +23,7 @@ static void hw_noise(int ch,int f,int vol){
 #include "music.h"
 static volatile int musOn=1,song=0,newSfx=0,mute=1;
 /* ARM9 gửi: bit 0-7 tiếng động, bit 8 nhạc bật, bit 9 = đang chơi (0 là đóng nắp), bit 10-11 bài nhạc */
-static void onFifo(u32 v,void*u){(void)u;mute=!(v>>9&1);musOn=v>>8&1;song=v>>10&3;if(song>2)song=0;if(v&255)newSfx=v&255;}
+static void onFifo(u32 v,void*u){(void)u;mute=!(v>>9&1);musOn=v>>8&1;song=v>>10&3;if(song>=NSONG)song=0;if(v&255)newSfx=v&255;}
 static void onWaves(u32 v,void*u){(void)u;waveBase=v;}
 static void onVbl(void){
   inputGetAndSend();

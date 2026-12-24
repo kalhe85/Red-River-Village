@@ -34,7 +34,14 @@ static const u8 melFest[][2]={
  {84,3},{81,1},{79,2},{81,2}, {79,1},{77,1},{74,2},{77,4}, {74,1},{77,1},{79,2},{77,1},{74,1},{72,2}, {69,1},{72,1},{67,1},{69,1},{65,4}, {0,8}};
 static const u8 rootFest[]={53,50,48,53, 53,50,55,53, 53,53,50,48, 53,50,55,53,53};
 #define SONG(m,r,st,ld,lv,ac) {m,(int)(sizeof m/2),r,(int)sizeof r,st,ld,lv,ac}
-static const Song songs[3]={SONG(melDay,rootDay,24,W_BAU,52,1),SONG(melNight,rootNight,32,W_SAO,44,0),SONG(melFest,rootFest,16,W_TRANH,46,2)};
+#ifdef TAN      /* Trường Mây có bốn bài riêng; kiểu đệm 3 chỉ rải nốt gốc và quãng năm nên hợp mọi nốt gốc */
+#include "tan/music_tan.h"
+enum{NSONG=4};
+static const Song songs[NSONG]={SONG(melNui,rootNui,22,W_SAO,48,3),SONG(melMay,rootMay,32,W_BAU,46,0),SONG(melHoi,rootHoi,15,W_TRANH,46,2),SONG(melHang,rootHang,34,W_SAO,38,0)};
+#else
+enum{NSONG=3};
+static const Song songs[NSONG]={SONG(melDay,rootDay,24,W_BAU,52,1),SONG(melNight,rootNight,32,W_SAO,44,0),SONG(melFest,rootFest,16,W_TRANH,46,2)};
+#endif
 enum{SONG_DAY,SONG_NIGHT,SONG_FEST};
 
 static int mi,mt,mn,mage,mstep,mbeat,msong=-1;
@@ -61,6 +68,9 @@ static void music_tick(int song,int on){
   if(mstep==0){int r=S_->root[(mbeat>>2)%S_->nr],b=mbeat&3,n=0;
     if(S_->acc==1){static const s8 ar[4]={12,19,24,26};n=r+ar[b];if((mbeat>>2)&1&&b==3)n=r+28;}
     else if(S_->acc==2){static const s8 ar[4]={12,24,19,24};n=r+ar[b];}
+#ifdef TAN
+    else if(S_->acc==3){static const s8 ar[4]={12,19,24,19};n=r+ar[b];}
+#endif
     else{if(b==0&&!((mbeat>>2)&1))n=r+24;}
     if(n){accN=n;accA=0;}
     if(b==0){bassN=r;bassA=0;} else if(b==2&&S_->acc){bassN=r+7;bassA=0;}}

@@ -165,6 +165,9 @@ static int plotAct(int i){Plot*q=&S.p[i];
 enum{NSP=6};   /* 3 Gọi mầm (Mộc), 4 Rung chuông (Kim), 5 Đắp đất (Thổ): học ở chương 2, 3, 4 */
 static const char*const spName[NSP]={"Gọi mưa","Gọi nắng","Gọi gió","Gọi mầm","Rung chuông","Đắp đất"};
 static const char*const spHint[NSP]={"Mưa: tưới vườn, dịu lửa","Nắng: sưởi cây, thắp đèn","Gió: hái vườn, tan sương","Mầm: gieo vườn, mọc cầu","Chuông: vỡ pha lê, gọi nghê","Đất: giữ ẩm, lấp bãi cạn"};
+/* ghi trong sổ tay: phép làm gì ở vườn và khi khám phá */
+static const char*const spNote[NSP]={"Tưới cả luống, dịu tinh linh lửa.","Sưởi cây, thắp đèn, dịu chuông.","Hái cả luống, thổi tan sương.",
+  "Gieo kín luống, mọc cầu, dịu đất.","Gọi nghê, vỡ pha lê, dịu cây.","Giữ ẩm, lấp bãi cạn, dịu nước."};
 static const s16 spIcon[NSP]={SP_I_MUA,SP_I_NANG,SP_I_GIO,SP_I_MAM,SP_I_CHUONG,SP_I_DAT};
 static int nspell(void){int n=0;for(int k=0;k<NSP;k++)n+=S.spells>>k&1;return n;}
 static void faint(void){mode=NIGHT;nightT=0;nightKind=2;autoN=0;}
@@ -648,7 +651,7 @@ void game_frame(u32 h,int x,int y){
   case BREW:{int r=menuIn(4);if(r>=0)brewPick(r);else if(down&K_B)brewPick(3);}break;
   }
   if(started&&mode==PLAY&&(S.quest!=savedQ||S.cq!=savedC)){savedQ=S.quest;savedC=S.cq;if(S.quest>Q_ARRIVE)save();}   /* xong một việc chính (hay một bước của chương) thì lưu luôn, không chờ tới sáng */
-  musicSong=mode==END?(cardFest?2:0):started&&(zone==Z_HANG||cvi>=0||isNight())?1:0;
+  musicSong=mode==END?(cardFest?2:0):started&&(zone==Z_HANG||cvi>=0)?3:started&&isNight()?1:0;   /* 0 sáng núi Tản, 1 đêm trên mây, 2 vui hội, 3 trong hang */
   if(mode!=m0){botDirty=1;msize();}
   int title=mode==TITLE||mode==NEWC||(mode==HELP&&!started);
   if(title){tintAmt=0;for(int i=0;i<256;i++)palTop[i]=palNow[i];cpy(fbTop,gfx_bin+sprs[SP_TITLE].off,256*192);
