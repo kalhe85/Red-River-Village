@@ -1,6 +1,8 @@
 /* Trường Mây - đời sống ở trường (giai đoạn 3): đồ trong túi, bạn bè và thầy cô (tim, truyện kể), 5 môn học,
    bào chế, nghê con, chợ chân núi. Mở ra sau khi xong chương 1 (S.quest==Q_DONE). Phần vẽ ở lifeui.h */
-static void runeStart(int k);static void save(void);static int caveOpen(int c);static int erHold;   /* bộ tự chơi thử bật lên để tạm chưa có việc nhờ và bài Bùa chú mới */
+static void runeStart(int k);static void save(void);static int caveOpen(int c);static int festOn;static const char*quizName;   /* câu hỏi ngày hội: tên hiện trên khung thay cho tên thầy cô */
+static void festQuizDone(int ok);static void festStirDone(void);
+static int erHold;   /* bộ tự chơi thử bật lên để tạm chưa có việc nhờ và bài Bùa chú mới */
 static int errandTalk(int i);static int errandTell(int i);static const char*const buaIntro[6];static const char*const buaDone[6];static int runeMode;   /* 0 chương 1, 1 học phép mới, 2 ôn nét cũ (một lượt, không có nét mờ), 3 phép của chương 2-4 */
 /* ------------------------------------------------------------ đồ trong túi */
 enum{I_HATSAO,I_LASAO,I_HATDEN,I_HATSAM,I_HOADEN,I_SAM,I_TRA,I_CAO,I_NUOC,I_COM,I_NGOC,NIT};
@@ -28,7 +30,7 @@ static int ripe(const Plot*q){return q->st&&q->age>=cropNeed[q->st-1];}
 /* ------------------------------------------------------------ bạn bè, thầy cô: 10 người, mỗi tim HP điểm. Chào mỗi ngày +1, quà +3, quà thích nhất +6.
    Tim thứ nhất, thứ hai: mỗi tim kể một truyện xưa */
 enum{NPP=10,HP=6,NTALE=2};
-static const s8 pid[NNPC]={0,1,2,-1,-1,3,4,5,6,7,8,9,-1};
+static const s8 pid[NNPC]={0,1,2,-1,-1,3,4,5,6,7,8,9,-1,-1,-1,-1,-1,-1};
 static const u8 pnpc[NPP]={N_BAY,N_TUNG,N_SIM,N_VAN,N_SAM,N_KHAI,N_MO,N_THU,N_LOC,N_MAN};
 typedef struct{const char*Me,*you;u8 fav;const char*day[2];const char*tale[NTALE];}Person;
 static const Person person[NPP]={
@@ -132,6 +134,7 @@ static void lessonRune(void){runeStart(lesRev?(S.day/NSJ)%3:lesK?5+lesK:2);runeM
 static void lessonRuneDone(void){const char*nm=npcName[N_VAN];
   if(!lesRev){int k=lesK?5+lesK:2;learnSp(k);cur=k;lessonDone(SJ_BUA,10);dialog(nm,lesK?buaDone[lesK-1]:T_GIO_DONE,A_NONE);}else{lessonDone(SJ_BUA,3);dialog(nm,T_BUA_REVDONE,A_NONE);}}
 static void quizAnswer(int a){int ok=a==quizCur->ok,sj=sjToday();const char*gift=0;sfx(ok?SFX_WIN:SFX_BAD);
+  if(festOn){festQuizDone(ok);return;}   /* câu hỏi ngày hội, ngày Tết */
   if(!lesRev){if(sj==SJ_THAO){gift=thaoGift[lesK];give(thaoGiftK[lesK],thaoGiftN[lesK]);}
     if(sj==SJ_THU&&lesK==0){S.pet=1;gift=T_NGHE_GIFT;placeNpcs();}}
   lessonDone(sj,lesRev?(ok?3:1):(ok?10:5));
@@ -145,6 +148,7 @@ static int stirW(void){return 46-stirHit*7;}
 static void stirStart(int home,int k){mode=STIR;stirT=0;stirHit=0;stirZone=110;stirHome=home;stirK=k;stirMiss=0;stirEnd=0;botDirty=1;}
 static void stirStep(void){stirT++;botDirty=1;if(stirMiss)stirMiss--;
   if(stirHit>=3){if(++stirEnd<28)return;mode=PLAY;aGuard=6;const char*nm=npcName[N_MO];
+    if(stirHome>=2){festStirDone();return;}   /* nồi bánh trôi ngày hội, nồi bánh chưng ngày Tết */
     if(stirHome){give(I_TRA+stirK,1);S.energy=S.energy>5?S.energy-5:0;sfx(SFX_WIN);sbeg();sadd("Nấu được một phần ");sadd(item[I_TRA+stirK].name);sadd("!");say_(sb);}
     else if(!lesRev){S.recipes|=1<<lesK;give(I_TRA+lesK,1);lessonDone(SJ_BAO,10);sfx(SFX_WIN);dialog(nm,baoDone[lesK],A_NONE);}
     else{lessonDone(SJ_BAO,3);dialog(nm,T_BAO_REVDONE,A_NONE);}
@@ -185,7 +189,8 @@ static void petTalk(void){const char*nm=npcName[N_NGHE];
     (*itp(k))--;S.petf|=PF_FED;S.bond=S.bond+2>5*HP?5*HP:S.bond+2;sfx(SFX_PICK);botDirty=1;
     dialog(nm,k==I_COM?"Nghê con ăn bánh cốm, liếm mép mãi. Nó dụi đầu vào tay cháu.":"Nghê con nhai lá cỏ sao ngon lành. Nó dụi đầu vào tay cháu.",A_NONE);return;}
   dialog(nm,"Nghê con no rồi, nằm sưởi nắng trước chuồng.",A_NONE);}
-static void lifeMorning(void){S.talked=0;S.gifted=0;S.dayf=0;S.erToday=0;S.petf=S.pet&&S.bond>=8&&S.day%2==0?PF_GIFT:0;}
+static void lifeMorning(void){S.talked=0;S.gifted=0;S.dayf=0;S.erToday=0;if((S.day+2)/10%12+1==6)S.tet=0;   /* giữa năm: xóa sổ việc Tết để Tết sau làm lại */
+  S.petf=S.pet&&S.bond>=8&&S.day%2==0?PF_GIFT:0;}
 /* ------------------------------------------------------------ chợ chân núi: cô Mận bán hạt giống, bánh cốm; mua lá, hoa, củ, trà, cao, ngọc */
 static int shopTab,shopSel,shopN;static u8 shopL[NIT];
 static void shopBuild(void){shopN=0;

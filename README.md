@@ -59,7 +59,12 @@ Thêm nội dung (giai đoạn 6, mở sau khi xong chương 1):
 - 30 việc nhờ: mỗi bạn bè, thầy cô có ba việc nhỏ (mang đồ, tìm đồ, dùng phép giúp, hỏi hộ). Xong việc thì thân thêm một tim và được nghe truyện xưa kế tiếp.
 - Bot đo: hết truyện rồi làm hết phần này là khoảng 3 giờ 20 phút với người chơi biết sẵn mọi thứ.
 
-Chưa có: khu Làng Ven Đê ngày Tết (hiện chỉ là lời kể ở màn kết), trang trí phòng, lễ hội. Chưa thử trên máy DSi thật.
+Lễ hội và Tết (giai đoạn 7):
+
+- 7 lễ hội theo lịch âm ở bệ đá giữa sân trường: Tết Nguyên tiêu, Tết Hàn thực, Giỗ Tổ Hùng Vương, Tết Đoan Ngọ, lễ Vu Lan, Tết Trung thu, tiễn ông Táo. Mỗi hội có lời kể về phong tục và một trò nhỏ (vẽ đèn, luộc bánh trôi, câu hỏi, thả đèn hoa đăng).
+- Làng Ven Đê ngày Tết: từ 23 tháng Chạp tới mồng 5 tháng Giêng, ông Bảy chở về làng. Thắp hương ở nhà bà, dựng cây nêu, canh nồi bánh chưng, xin chữ cụ Đồ, nhận mừng tuổi, hái lộc đầu năm.
+
+Chưa có: trang trí phòng, chỗ tiêu tiền (cuối game còn thừa nhiều). Chưa thử trên máy DSi thật.
 
 ![Trường Mây](docs/truong-may.png)
 

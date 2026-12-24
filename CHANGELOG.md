@@ -2,6 +2,13 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 7 (lễ hội theo lịch và Làng Ven Đê ngày Tết; mở sau khi xong chương 1):
+  - 7 lễ hội ở bệ đá bày cỗ giữa sân trường, mỗi năm mỗi hội một ngày: Tết Nguyên tiêu (Rằm tháng Giêng, vẽ đèn lồng), Tết Hàn thực (mồng 3 tháng Ba, luộc bánh trôi), Giỗ Tổ Hùng Vương (mồng 10 tháng Ba, câu hỏi), Tết Đoan Ngọ (mồng 5 tháng Năm, câu hỏi), lễ Vu Lan (Rằm tháng Bảy, thả đèn hoa đăng nhớ bà), Tết Trung thu (Rằm tháng Tám, vẽ đèn ông sao), tiễn ông Táo (23 tháng Chạp, câu hỏi). Dự hội được quà và 10 điểm cho nhà. Ngày thường bấm A ở bệ đá thì biết hội sắp tới còn mấy ngày
+  - Khu mới Làng Ven Đê (khu thứ 17): từ 23 tháng Chạp tới mồng 5 tháng Giêng, nói chuyện với ông Bảy ở Bến mây để về làng ăn Tết. 7 việc ngày Tết: thắp hương ở nhà bà, giúp bác Trưởng thôn dựng cây nêu, canh nồi bánh chưng với bà Cả, xin chữ cụ Đồ (tô chữ Nhân), cô Lụa mừng tuổi, bé Tí đố vui, hái lộc ở cây đa. Làm đủ thì được thêm 20 điểm cho nhà. Ngày hết truyện là mồng 5 tháng Giêng nên về làng được ngay
+  - Sổ tay trang Môn học ghi số hội đã dự. Ô "Việc cần làm" nhắc ngày hội, ngày Tết
+  - Bộ tự chơi thử nay kiểm mọi trang lời thoại hiện ra khi chơi đều vừa khung 4 dòng
+  - Mã lưu vẫn là `TM4` (dùng hai byte trước đây để trống)
+  - Bot đo: dự đủ 7 hội và ăn Tết trọn vẹn mất thêm khoảng 19 phút, nhưng trải trên cả một năm lịch (120 ngày chơi)
 - Trường Mây, giai đoạn 6 (thêm nội dung cho game dài hơn; mở sau khi xong chương 1):
   - Sáu phép mới, tổng 12: Thắp đom đóm, Gọi hạc, Nghe đất, Gọi ong, Gọi sấm, Hát ru. Cô Vân dạy ở lớp Bùa chú, mỗi buổi Bùa chú một phép (môn này nay có 7 bài). Thanh phép hiện 6 ô một lần, L/R đi hết 12 phép, hai chấm bên phải cho biết đang ở nửa nào
   - Mỗi phép mới có việc ở vườn và ngoài trời: đom đóm chiều tối cho cây lớn thêm; hạc mỗi ngày thả một hạt giống và chở về xóm nhà sàn từ bất cứ khu ngoài trời nào; nghe đất báo cây nào khát, cây nào chín, quanh đây còn mấy dấu phép (và hiện chúng trên bản đồ nhỏ hôm ấy); ong cho hái được gấp đôi hôm ấy; sấm làm hạt mới gieo bật mầm; hát ru mỗi ngày một lần lấy lại 20 sức

@@ -1,9 +1,9 @@
 /* Trường Mây - vẽ màn hình cho đời sống ở trường: câu hỏi, khuấy nồi, cửa hàng, sổ tay */
 static int housePts(int h){if(h==S.house&&S.quest>=Q_CLASS1)return S.pts;return 12+S.played*(12+(h&1))+hash(h*977+S.played)%9;}   /* ba nhà kia mỗi ngày thêm 12-13 điểm */
-static void topQuiz(void){fb=fbTop;panel(6,110,244,78);const char*n=npcName[sjNpc[sjToday()]];int w=textw(n);fill(14,102,w+12,16,C_K1);fill(15,103,w+10,14,C_H0);text(20,103,n,C_Q0);
+static void topQuiz(void){fb=fbTop;panel(6,110,244,78);const char*n=festOn&&quizName?quizName:npcName[sjNpc[sjToday()]];int w=textw(n);fill(14,102,w+12,16,C_K1);fill(15,103,w+10,14,C_H0);text(20,103,n,C_Q0);
   wrap(16,120,224,quizCur->q,C_K0,14,999);}
 static void topStir(void){fb=fbTop;panel(8,140,240,46);wrap(16,146,224,stirHit>=3?"Xong rồi! Thơm quá.":"Khuấy đều tay! Que khuấy vào vạch xanh thì bấm A hoặc chạm màn hình.",C_K0,14,999);}
-static void botStir(void){paper();textc(128,12,stirHome?"Nấu ở nhà":"Lớp Bào chế",C_H0);fb=fbBot;big(SP_NOI,98,30,3);
+static void botStir(void){paper();textc(128,12,stirHome==3?"Canh nồi bánh chưng":stirHome==2?"Luộc bánh trôi":stirHome?"Nấu ở nhà":"Lớp Bào chế",C_H0);fb=fbBot;big(SP_NOI,98,30,3);
   fill(27,110,202,14,C_K1);fill(28,111,200,12,C_L0);if(stirHit<3)fill(28+stirZone,111,stirW(),12,C_V1);
   {int x=28+stirX();fill(x-2,105,5,24,C_K0);fill(x-1,106,3,22,stirMiss?C_E2:C_Z1);}
   for(int k=0;k<3;k++){fill(104+k*20,138,12,12,C_K1);fill(105+k*20,139,10,10,k<stirHit?C_V2:C_L0);}
@@ -37,7 +37,7 @@ static void botBook(void){paper();bookBuild();
       sbeg();if(S.quest<Q_DONE)sadd("chưa mở");else{sadd("bài ");snum(S.les[j]);sadd("/");snum(sjN[j]);}text(104,y,sb,C_K1);
       if(td)text(170,y,lessonOpen()?"hôm nay":"học rồi",lessonOpen()?C_E0:C_H0);}
     sbeg();sadd("Truyện đã nghe: ");snum(ntold());sadd("/");snum(NPP*NTALE);text(14,141,sb,C_K1);
-    if(S.quest==Q_DONE){sbeg();sadd("Bí mật: ");snum(nsec());sadd("/");snum(NSEC);textr(244,141,sb,C_H0);sbeg();sadd("Việc nhờ: ");snum(nerr());sadd("/");snum(NPP*3);textr(244,154,sb,C_H0);}
+    if(S.quest==Q_DONE){sbeg();sadd("Bí mật: ");snum(nsec());sadd("/");snum(NSEC);textr(244,141,sb,C_H0);sbeg();sadd("Việc nhờ: ");snum(nerr());sadd("/");snum(NPP*3);textr(244,154,sb,C_H0);sbeg();sadd("Hội: ");snum(nfest());sadd("/8");textr(244,127,sb,C_H0);}
     sbeg();sadd("Ngày thứ ");snum(S.played+1);sadd(" ở trường");text(14,154,sb,C_K1);
     if(S.quest==Q_DONE){sbeg();sadd("Dấu ấn: ");if(!nseal())sadd("chưa có");for(int c=0,n=0;c<4;c++)if(S.cv[c]>>15){if(n++)sadd(", ");sadd(sealName[c]);}text(14,127,sb,C_E0);}hint("L/R: lật trang · B: đóng");}
   else if(bookPage==3){
