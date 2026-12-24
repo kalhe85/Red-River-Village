@@ -497,6 +497,37 @@ add('I_RU',outline(im,'K0'))
 # phiến đá dấu phép: nằm sát đất ở chỗ có bí mật, khắc một vòng xoáy như hoa văn trống đồng
 im=new(14,9);d=dr(im);d.ellipse([0,1,13,8],fill=ci('J1'));d.ellipse([1,1,12,6],fill=ci('J2'));d.arc([3,2,10,6],0,300,fill=ci('U1'));d.point([7,4],fill=ci('Q2'));d.point([5,3],fill=ci('J3'))
 add('DAUPHEP',outline(im,'J0'),7,8)
+# ---- giai đoạn 7: lễ hội ở sân trường và Làng Ven Đê ngày Tết
+# bệ đá bày cỗ (luôn có ở sân trường) và mâm cỗ ngày hội đặt lên trên
+im=new(26,16);d=dr(im);d.rectangle([3,6,22,15],fill=ci('J1'));d.rectangle([0,2,25,7],fill=ci('J2'));d.line([0,2,25,2],fill=ci('J3'));d.line([4,9,4,15],fill=ci('J0'));d.line([21,9,21,15],fill=ci('J0'));d.arc([9,8,16,14],0,360,fill=ci('J0'))
+add('BEDA',outline(im,'J0'),13,15)
+im=new(24,16);d=dr(im);d.ellipse([2,9,21,15],fill=ci('S2'));d.ellipse([3,9,20,13],fill=ci('Q2'))
+d.ellipse([4,5,10,11],fill=ci('E2'));d.ellipse([9,3,15,10],fill=ci('V1'));d.ellipse([14,5,20,11],fill=ci('Q2'));d.point([6,7],fill=ci('Z0'));d.point([11,5],fill=ci('V2'));d.point([16,7],fill=ci('Z0'))
+d.line([12,3,12,0],fill=ci('F2'));d.rectangle([7,11,10,13],fill=ci('F2'));d.rectangle([13,11,16,13],fill=ci('Z0'))
+add('MAMCO',outline(im,'K0'),12,15)
+# cây nêu: cây tre cao, ngọn còn lá, treo dải vải đỏ và khánh đất
+im=new(22,62);d=dr(im);d.line([10,61,10,6],fill=ci('F1'),width=2)
+for y in range(12,60,9): d.line([10,y,11,y],fill=ci('F0'))
+for a,b in(((10,6),(3,1)),((10,6),(16,0)),((10,8),(1,6)),((10,8),(19,5)),((10,5),(10,0))): d.line([a,b],fill=ci('F2'))
+d.polygon([(12,12),(20,13),(19,22),(21,30),(15,27),(12,29)],fill=ci('E2'));d.line([13,14,18,15],fill=ci('Q2'));d.line([13,20,17,22],fill=ci('Q2'))
+d.ellipse([4,13,8,17],fill=ci('S2'));d.line([6,10,6,13],fill=ci('K1'))
+add('CAYNEU',outline(im,'K0'),10,61)
+# cây đào ngày Tết
+im=new(36,42);d=dr(im);d.line([18,41,18,24],fill=ci('K1'),width=3);d.line([18,28,8,16],fill=ci('K1'),width=2);d.line([18,26,29,14],fill=ci('K1'),width=2);d.line([18,24,18,8],fill=ci('K1'),width=2)
+for k,(x,y) in enumerate(((8,14),(4,20),(13,9),(18,5),(24,9),(29,13),(32,19),(12,18),(24,17),(18,13),(8,8),(28,6))):
+    d.ellipse([x-3,y-3,x+3,y+3],fill=ci('P1' if k%3 else 'P2'));d.point([x,y],fill=ci('Q2'));d.point([x-2,y-1],fill=ci('Z0'))
+for x,y in((14,22),(22,22),(6,25),(30,24)): d.point([x,y],fill=ci('F2'))
+add('DAOTET',outline(im,'K0'),18,41)
+# nồi bánh chưng trên bếp củi
+im=new(22,24);d=dr(im);d.polygon([(2,23),(6,16),(10,21),(14,15),(19,23)],fill=ci('E2'));d.polygon([(6,23),(10,19),(14,23)],fill=ci('Q2'))
+d.line([0,23,8,20],fill=ci('K1'),width=2);d.line([21,23,13,20],fill=ci('K1'),width=2)
+d.ellipse([2,4,19,18],fill=ci('J0'));d.ellipse([3,3,18,8],fill=ci('J1'));d.ellipse([5,4,16,7],fill=ci('F2'));d.rectangle([8,4,10,6],fill=ci('F1'));d.rectangle([12,4,14,6],fill=ci('F1'))
+d.point([6,1],fill=ci('Z0'));d.point([11,0],fill=ci('Z0'));d.point([15,1],fill=ci('Z0'))
+add('NOIBANH',outline(im,'K0'),11,23)
+# giá treo câu đối đỏ của cụ Đồ
+im=new(20,26);d=dr(im);d.line([1,25,1,2],fill=ci('K1'));d.line([18,25,18,2],fill=ci('K1'));d.line([0,2,19,2],fill=ci('K1'));d.rectangle([4,3,8,20],fill=ci('E2'));d.rectangle([11,3,15,20],fill=ci('E2'))
+for y in(6,10,14,17): d.point([6,y],fill=ci('Q2'));d.point([13,y],fill=ci('Q2'));d.point([5,y+1],fill=ci('K0'));d.point([14,y+1],fill=ci('K0'))
+add('LIENDO',outline(im,'K0'),10,25)
 # ------------------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8)
 for y in range(192):
@@ -545,7 +576,7 @@ for base,amp,c,ph in((23,2,'X1',0),(26,2,'X2',5),(29,1,'Z0',2)):
 add('ICON',Image.fromarray(a))
 _new={s_[0] for s_ in SPR[_n0:]}
 assert not _new&{s_[0] for s_ in SPR[:_n0]},('trùng tên hình với Làng Ven Đê',_new&{s_[0] for s_ in SPR[:_n0]})
-def KEEP(n): return n in _new or n.startswith(('HERO_','HEROF_','BAY_','MOON')) or n in('CURSOR','BANG','PAPER','SOIL0','SOIL1','BED','CHEST','JAR','ROCK','BAMBOO0','BAMBOO1','STALL1','STALL2')
+def KEEP(n): return n in _new or n.startswith(('HERO_','HEROF_','BAY_','MOON')) or n in('CURSOR','BANG','PAPER','SOIL0','SOIL1','BED','CHEST','JAR','ROCK','BAMBOO0','BAMBOO1','STALL1','STALL2','HOUSE') or n.startswith(('CHIEF_','BACA_','LUA_','CUDO_','TI_'))
 # ------------------------------------------------------------ các khu
 # Bến mây: đò của ông Bảy cập bến giữa biển mây, lối đá đi lên sân trường
 B=Zone('BEN','Bến mây',24,18,'y')
@@ -569,6 +600,7 @@ for k,x in enumerate((13,15,25,27)): S_.ot('BANNER%d'%k,x,11,(x,11,x,11))
 for x,y in((12,13),(28,13),(12,18),(28,18),(18,20),(21,20)): S_.ot('LANTERN',x,y,(x,y,x,y))
 S_.o('BANYAN',7*16+8,12*16+8,(7,11,8,12)); S_.o('WELL',32*16+8,12*16+8,(32,11,32,12))
 S_.ot('STELE',23,21,(23,21,23,21))
+S_.o('BEDA',24*16+8,15*16+14,(24,15,24,15)); S_.spot('BEDA',24,15)   # bệ đá bày cỗ ngày hội
 for x,y in((3,6),(6,5),(10,6),(30,6),(34,5),(36,7),(3,20),(5,24),(10,25),(15,24),(25,24),(30,25),(35,23),(36,19),(3,11),(36,11)): S_.tree('PINE',x,y)
 for x,y in((10,20),(29,20),(33,18),(6,18)): S_.ot('HOADAI',x,y,(x,y,x,y))
 S_.warp(19,29,20,29,'BEN',11,1,0); S_.warp(0,15,0,15,'NHA',27,11,2); S_.warp(39,15,39,15,'RUNG',2,10,3); S_.warp(19,9,20,9,'LOP',7,10,1)
@@ -834,6 +866,23 @@ hhhhhhhhhhhehhhhhhhhhhhh
 hhhhhhhhhhhehhhhhhhhhhhh
 """,11,'SAN',32,13,'TUONGLONG')
 zl.o('BENGOC',8*16+8,2*16+14,(8,2,8,2)); zl.spot('NGOC',8*16+8,2*16+14); zl.spot('KHAI5',14*16+8,3*16+10)
+
+# Làng Ven Đê ngày Tết: ông Bảy chở về từ Bến mây trong mấy ngày Tết (23 tháng Chạp tới mồng 5 tháng Giêng)
+G_=Zone('LANG','Làng Ven Đê',24,18)
+G_.rect('w',0,15,23,17); G_.rect('k',12,14,12,16); G_.o('BOAT',14*16+4,16*16+6)
+for x in range(0,24,2): G_.o('BAMBOO%d'%(x//2%2),x*16+8,1*16+14)
+for y in range(3,14,3): G_.o('BAMBOO%d'%(y%2),8,y*16+14); G_.o('BAMBOO%d'%((y+1)%2),23*16+8,y*16+14)
+G_.solid+=[(0,0,23,1),(0,0,0,14),(23,0,23,14)]
+G_.rect('p',12,8,12,13); G_.rect('p',3,9,20,9); G_.rect('p',6,8,7,8)
+G_.o('HOUSE',6*16+12,7*16+14,(4,4,9,7))
+G_.o('BANYAN',19*16+8,6*16+8,(19,5,20,6))
+G_.o('DAOTET',11*16+8,6*16+14,(11,6,11,6)); G_.o('CAYNEU',15*16+8,6*16+14,(15,6,15,6))
+G_.o('NOIBANH',17*16+8,12*16+14,(17,12,17,12)); G_.o('LIENDO',4*16+8,12*16+14,(4,12,4,12)); G_.deco.append(('mat',6*16,12*16+8))
+G_.ot('JAR',3,8,(3,8,3,8)); G_.ot('LANTERN',11,13,(11,13,11,13)); G_.ot('LANTERN',13,13,(13,13,13,13))
+for x,y in((2,3),(21,10)): G_.ot('HOADAI',x,y,(x,y,x,y))
+G_.spot('LANGIN',12*16+8,12*16+10); G_.spot('BAYLANG',13*16+8,14*16+2); G_.spot('CHIEF',14*16+8,7*16+10); G_.spot('BACA',16*16+8,12*16+10)
+G_.spot('CUDO',6*16+8,12*16+6); G_.spot('LUA',9*16+8,10*16+10); G_.spot('TI',15*16+8,10*16+10)
+G_.spot('NHABA',6,7); G_.spot('NEU',15,6); G_.spot('DAO',11,6); G_.spot('DALANG',19,6)
 
 # ------------------------------------------------------------ dấu phép: 30 bí mật (loại 0..29, đúng thứ tự bảng secret trong src/tan/more.h)
 # và 17 chỗ của việc nhờ (loại 100 + người*3 + việc, bảng errand). tools/zones.py tự xếp chỗ
