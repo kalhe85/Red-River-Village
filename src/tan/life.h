@@ -1,6 +1,7 @@
 /* Trường Mây - đời sống ở trường (giai đoạn 3): đồ trong túi, bạn bè và thầy cô (tim, truyện kể), 5 môn học,
    bào chế, nghê con, chợ chân núi. Mở ra sau khi xong chương 1 (S.quest==Q_DONE). Phần vẽ ở lifeui.h */
-static void runeStart(int k);static void save(void);static int caveOpen(int c);static int runeMode;   /* 0 chương 1, 1 học phép mới, 2 ôn nét cũ (một lượt, không có nét mờ), 3 phép của chương 2-4 */
+static void runeStart(int k);static void save(void);static int caveOpen(int c);static int erHold;   /* bộ tự chơi thử bật lên để tạm chưa có việc nhờ và bài Bùa chú mới */
+static int errandTalk(int i);static int errandTell(int i);static const char*const buaIntro[6];static const char*const buaDone[6];static int runeMode;   /* 0 chương 1, 1 học phép mới, 2 ôn nét cũ (một lượt, không có nét mờ), 3 phép của chương 2-4 */
 /* ------------------------------------------------------------ đồ trong túi */
 enum{I_HATSAO,I_LASAO,I_HATDEN,I_HATSAM,I_HOADEN,I_SAM,I_TRA,I_CAO,I_NUOC,I_COM,I_NGOC,NIT};
 typedef struct{const char*name;s16 icon;u8 buy,sell;const char*desc;}Item;
@@ -75,7 +76,7 @@ static int ntold(void){int n=0;for(int p=0;p<NPP;p++)n+=S.told[p];return n;}
 enum{SJ_BUA,SJ_THAO,SJ_BAO,SJ_THU,SJ_SU,NSJ};
 static const char*const sjName[NSJ]={"Bùa chú","Thảo dược","Bào chế","Linh thú","Sử tích"};
 static const char*const sjWhere[NSJ]={"cô Vân ở giảng đường","thầy Sâm ở vườn thuốc","bà Mơ ở phòng thuốc","chú Lộc ở xóm nhà sàn","cụ Thư ở thư viện"};
-static const u8 sjNpc[NSJ]={N_VAN,N_SAM,N_MO,N_LOC,N_THU},sjN[NSJ]={1,4,3,3,5};
+static const u8 sjNpc[NSJ]={N_VAN,N_SAM,N_MO,N_LOC,N_THU},sjN[NSJ]={7,4,3,3,5};   /* Bùa chú: bài 1 Gọi gió, bài 2..7 sáu phép học thêm (more.h) */
 static int sjToday(void){return S.day%NSJ;}
 static int lessonOpen(void){return S.quest==Q_DONE&&S.lesDay!=(u8)(S.day+1);}
 typedef struct{const char*q,*a[3];u8 ok;const char*why;}Quiz;
@@ -120,16 +121,16 @@ static const Quiz suQ[5]={
  {"Trong truyện Hồ Gươm, vua Lê trả gươm cho ai?",{"Cho Rồng","Cho Rùa Vàng","Cho Sơn Tinh"},1,"Rùa Vàng nhận gươm rồi lặn mất. Hết giặc thì trả gươm: của mượn phải trả, sức mạnh chỉ dùng khi cần."}};
 static const Quiz*quizCur;static int lesK,lesRev;
 static void lessonDone(int sj,int p){if(!lesRev&&S.les[sj]<sjN[sj])S.les[sj]++;S.lesDay=S.day+1;pts(p);S.energy=S.energy>10?S.energy-10:0;addHeart(pid[sjNpc[sj]],1);botDirty=1;save();}
-static void startLesson(int sj){lesRev=S.les[sj]>=sjN[sj];lesK=lesRev?(S.day/NSJ)%sjN[sj]:S.les[sj];const char*nm=npcName[sjNpc[sj]];
+static void startLesson(int sj){lesRev=S.les[sj]>=sjN[sj]||(erHold&&sj==SJ_BUA&&S.les[sj]);lesK=lesRev?(S.day/NSJ)%sjN[sj]:S.les[sj];const char*nm=npcName[sjNpc[sj]];
   switch(sj){
-  case SJ_BUA:dialog(nm,lesRev?T_BUA_REV:T_GIO_INTRO,A_LRUNE);break;
+  case SJ_BUA:dialog(nm,lesRev?T_BUA_REV:lesK?buaIntro[lesK-1]:T_GIO_INTRO,A_LRUNE);break;
   case SJ_THAO:quizCur=&thaoQ[lesK];dialog(nm,lesRev?T_THAO_REV:T_THAO_INTRO,A_QUIZ);break;
   case SJ_BAO:dialog(nm,lesRev?T_BAO_REV:baoIntro[lesK],A_STIR);break;
   case SJ_THU:quizCur=&thuQ[lesK];dialog(nm,lesRev?T_THU_REV:thuIntro[lesK],A_QUIZ);break;
   default:quizCur=&suQ[lesK];dialog(nm,suTale[lesK],A_QUIZ);}}
-static void lessonRune(void){runeStart(lesRev?(S.day/NSJ)%3:2);runeMode=lesRev?2:1;}
+static void lessonRune(void){runeStart(lesRev?(S.day/NSJ)%3:lesK?5+lesK:2);runeMode=lesRev?2:1;}
 static void lessonRuneDone(void){const char*nm=npcName[N_VAN];
-  if(!lesRev){S.spells|=4;cur=2;lessonDone(SJ_BUA,10);dialog(nm,T_GIO_DONE,A_NONE);}else{lessonDone(SJ_BUA,3);dialog(nm,T_BUA_REVDONE,A_NONE);}}
+  if(!lesRev){int k=lesK?5+lesK:2;learnSp(k);cur=k;lessonDone(SJ_BUA,10);dialog(nm,lesK?buaDone[lesK-1]:T_GIO_DONE,A_NONE);}else{lessonDone(SJ_BUA,3);dialog(nm,T_BUA_REVDONE,A_NONE);}}
 static void quizAnswer(int a){int ok=a==quizCur->ok,sj=sjToday();const char*gift=0;sfx(ok?SFX_WIN:SFX_BAD);
   if(!lesRev){if(sj==SJ_THAO){gift=thaoGift[lesK];give(thaoGiftK[lesK],thaoGiftN[lesK]);}
     if(sj==SJ_THU&&lesK==0){S.pet=1;gift=T_NGHE_GIFT;placeNpcs();}}
@@ -166,8 +167,10 @@ static void giftPick(int r){mode=PLAY;aGuard=6;if(r>=giftN)return;int k=giftK[r]
   addHeart(p,fav?6:3);dialog(npcName[pnpc[p]],sb,A_NONE);}
 /* ------------------------------------------------------------ nói chuyện khi đã xong chương 1: lớp hôm nay, truyện theo tim, câu chào, quà, cửa hàng */
 static void lifeTalk(int i){int p=pid[i];const char*nm=npcName[i];
+  if(errandTell(i)){greet(p);return;}
   if(lessonOpen()&&sjNpc[sjToday()]==i){greet(p);startLesson(sjToday());return;}
   greet(p);
+  if(errandTalk(i))return;
   if(S.told[p]<NTALE&&hearts(p)>S.told[p]){dialog(nm,person[p].tale[S.told[p]],A_NONE);S.told[p]++;pts(2);return;}
   const char*t=person[p].day[(S.day+p)&1];
   if(i==N_MAN){dialog(nm,t,A_SHOP);return;}
@@ -182,7 +185,7 @@ static void petTalk(void){const char*nm=npcName[N_NGHE];
     (*itp(k))--;S.petf|=PF_FED;S.bond=S.bond+2>5*HP?5*HP:S.bond+2;sfx(SFX_PICK);botDirty=1;
     dialog(nm,k==I_COM?"Nghê con ăn bánh cốm, liếm mép mãi. Nó dụi đầu vào tay cháu.":"Nghê con nhai lá cỏ sao ngon lành. Nó dụi đầu vào tay cháu.",A_NONE);return;}
   dialog(nm,"Nghê con no rồi, nằm sưởi nắng trước chuồng.",A_NONE);}
-static void lifeMorning(void){S.talked=0;S.gifted=0;S.petf=S.pet&&S.bond>=8&&S.day%2==0?PF_GIFT:0;}
+static void lifeMorning(void){S.talked=0;S.gifted=0;S.dayf=0;S.erToday=0;S.petf=S.pet&&S.bond>=8&&S.day%2==0?PF_GIFT:0;}
 /* ------------------------------------------------------------ chợ chân núi: cô Mận bán hạt giống, bánh cốm; mua lá, hoa, củ, trà, cao, ngọc */
 static int shopTab,shopSel,shopN;static u8 shopL[NIT];
 static void shopBuild(void){shopN=0;
@@ -204,7 +207,7 @@ static void shopStep(void){shopBuild();
   if(down|rep)botDirty=1;}
 /* ------------------------------------------------------------ sổ tay (START): túi đồ, bạn bè, môn học, bốn nhà */
 enum{NBOOK=5};   /* trang sổ tay: túi đồ, bạn bè, môn học, phép, bốn nhà */
-static int bookPage,bookSel,bookN,bookP,bookTale;static u8 bookL[NIT];
+static int bookPage,bookSel,bookN,bookP,bookTale,bookSp;static u8 bookL[NIT];
 static void bookBuild(void){bookN=0;for(int k=0;k<NIT;k++)if(*itp(k))bookL[bookN++]=k;if(bookSel>=bookN)bookSel=bookN?bookN-1:0;}
 static void bookUse(void){if(bookPage||bookSel>=bookN)return;int k=bookL[bookSel],e=k==I_TRA?40:k==I_CAO?70:k==I_NUOC?EMAX:0;
   if(!e){sfx(SFX_MOVE);return;}
@@ -218,6 +221,7 @@ static void bookStep(void){bookBuild();
   if(!bookPage&&bookN){if(rep&K_DOWN)bookSel=(bookSel+1)%bookN;if(rep&K_UP)bookSel=(bookSel+bookN-1)%bookN;
     if(rep&K_RIGHT&&bookSel+6<bookN)bookSel+=6;if(rep&K_LEFT&&bookSel>=6)bookSel-=6;if(down&K_A)bookUse();}
   else{if(down&K_RIGHT)bookPage=(bookPage+1)%NBOOK;if(down&K_LEFT)bookPage=(bookPage+NBOOK-1)%NBOOK;}
+  if(bookPage==3&&S.sp2&&(down&(K_UP|K_DOWN|K_A))){bookSp^=1;sfx(SFX_MOVE);}
   if(bookPage==1){if(rep&K_DOWN)bookP=(bookP+1)%NPP;if(rep&K_UP)bookP=(bookP+NPP-1)%NPP;if(down&K_A){bookRetell();return;}}
   if(down&K_TOUCH){if(ty<26){bookPage=tx/51;if(bookPage>=NBOOK)bookPage=NBOOK-1;sfx(SFX_MOVE);}
     else if(bookPage==1&&ty>=28&&ty<28+NPP*13){int p=(ty-28)/13;if(p==bookP){bookRetell();return;}bookP=p;sfx(SFX_MOVE);}

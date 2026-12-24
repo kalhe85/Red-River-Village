@@ -41,7 +41,7 @@ Chương 2-5 (bốn hang thử thách, mỗi mùa một hang):
 
 - Mỗi chương: thầy Tùng gọi (thời gian trôi tới đầu mùa), cô Vân dạy một phép mới, chuẩn bị quà cho linh vật, vào hang giải đố, nhận dấu ấn, về kể thầy nghe. Xong một chương thì nghỉ hai hôm thầy mới gọi tiếp.
 - Mùa hạ, hang Phượng trên Đỉnh núi (lối lên ở phía bắc Xóm nhà sàn): học Gọi mầm, quà là 2 bông hoa đèn. Mùa thu, hang Lân trong Rừng trúc sương (phải gọi gió thổi tan sương mới thấy lối): học Rung chuông, quà là 2 bánh cốm. Mùa đông, hang Quy sau Thác Bạc (phía đông Chợ chân núi): học Đắp đất, quà là 1 củ sâm mây. Tháng Chạp, hang Long dưới Giếng mây ở Sân trường.
-- 6 phép, dùng được cả ở vườn và trong hang: Gọi mầm gieo kín luống và mọc cầu dây leo qua khe; Rung chuông làm vỡ đá pha lê và gọi nghê con; Đắp đất giữ ẩm cho luống và lấp bãi cạn.
+- 6 phép học theo truyện, dùng được cả ở vườn và trong hang: Gọi mầm gieo kín luống và mọc cầu dây leo qua khe; Rung chuông làm vỡ đá pha lê và gọi nghê con; Đắp đất giữ ẩm cho luống và lấp bãi cạn.
 - Trong hang: thắp đèn đá, đẩy tảng đá lên bệ đá hoặc xuống chỗ nước nông, mọc cầu, phá pha lê, và dỗ tinh linh nghịch bằng phép đúng hành: nước dập lửa, lửa nung kim, kim chặt cây, rễ cây giữ đất, đất ngăn nước. Dùng sai phép thì chỉ được nhắc. Đẩy đá sai thì chạm bia đá, đá về chỗ cũ.
 - Anh Khải lớp trên, nhà ở bãi sông hay bị lũ, đi tìm viên ngọc nước để bắt sông đứng yên. Đoạn kết ở hang Long: bạn nhỏ thổi cây sáo trúc của bà, Rồng thức dậy giảng cho hai anh em vì sao sông dữ; không ai bị đánh bại. Hết truyện thì về làng ăn Tết, rồi sang năm mới vẫn chơi tiếp được.
 - Mùa đổi theo lịch (màu cỏ, lá đổi theo mùa). Sổ tay ghi các dấu ấn đã nhận.
@@ -52,7 +52,14 @@ Hoàn thiện (giai đoạn 5):
 - Sổ tay 5 trang: Túi đồ, Bạn bè (chọn một người rồi bấm A để nghe lại truyện đã kể), Môn học, Phép (mỗi phép làm gì), Bốn nhà.
 - Độ dài do bot đo: chơi thẳng một mạch, biết sẵn mọi lời giải, thì hết truyện sau khoảng 1 giờ rưỡi (30 phút đi lại, 60 phút đọc lời thoại với tốc độ đọc của bé 9 tuổi). Trẻ chơi thật sẽ lâu hơn vì phải tìm đường, nghĩ câu đố, chăm vườn, kết bạn; nhưng mục tiêu 8-10 giờ chưa đạt.
 
-Chưa có: các phép còn lại (mô tả ban đầu là khoảng 12, hiện có 6), khu Làng Ven Đê ngày Tết (hiện chỉ là lời kể ở màn kết), trang trí phòng, lễ hội, việc nhờ của bạn bè thầy cô. Chưa thử trên máy DSi thật.
+Thêm nội dung (giai đoạn 6, mở sau khi xong chương 1):
+
+- Sáu phép học thêm ở lớp Bùa chú, tổng 12 phép: Thắp đom đóm, Gọi hạc (chở về xóm nhà sàn, mỗi ngày thả một hạt giống), Nghe đất (tìm đồ chôn, đếm dấu phép quanh đây), Gọi ong (hôm ấy hái được gấp đôi), Gọi sấm (hạt mới gieo bật mầm), Hát ru (mỗi ngày nghỉ lấy lại sức).
+- 30 bí mật núi Tản: những phiến đá dấu phép lấp lánh ở các khu. Dùng đúng phép thì mở ra một mẩu chuyện về phong tục, đồ vật xưa và một món quà.
+- 30 việc nhờ: mỗi bạn bè, thầy cô có ba việc nhỏ (mang đồ, tìm đồ, dùng phép giúp, hỏi hộ). Xong việc thì thân thêm một tim và được nghe truyện xưa kế tiếp.
+- Bot đo: hết truyện rồi làm hết phần này là khoảng 3 giờ 20 phút với người chơi biết sẵn mọi thứ.
+
+Chưa có: khu Làng Ven Đê ngày Tết (hiện chỉ là lời kể ở màn kết), trang trí phòng, lễ hội. Chưa thử trên máy DSi thật.
 
 ![Trường Mây](docs/truong-may.png)
 

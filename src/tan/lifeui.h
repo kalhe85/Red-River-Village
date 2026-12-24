@@ -28,22 +28,24 @@ static void botBook(void){paper();bookBuild();
     if(bookN)text(10,153,item[bookL[bookSel]].desc,C_K1);
     sbeg();snum(S.money);sadd("đ");textr(246,170,sb,C_H0);text(10,170,"L/R: lật trang · B: đóng",C_K2);}
   else if(bookPage==1){
-    for(int p=0;p<NPP;p++){int y=28+p*13,on=p==bookP;if(on){fill(8,y+1,240,13,C_K1);fill(9,y+2,238,11,C_S3);}text(14,y,npcName[pnpc[p]],on?C_E0:C_K0);for(int h=0;h<5;h++)spr(h<hearts(p)?SP_I_TIM:SP_I_TIM0,110+h*12,y+4,0);
+    for(int p=0;p<NPP;p++){int y=28+p*13,on=p==bookP;if(on){fill(8,y+1,240,13,C_K1);fill(9,y+2,238,11,C_S3);}text(14,y,npcName[pnpc[p]],on?C_E0:C_K0);if(erCur(p))text(84,y,"!",C_E2);   /* dấu ! : đang nhận việc của người này */for(int h=0;h<5;h++)spr(h<hearts(p)?SP_I_TIM:SP_I_TIM0,110+h*12,y+4,0);
       sbeg();sadd("truyện ");snum(S.told[p]);sadd("/");snum(NTALE);textr(244,y,sb,C_K2);}
     if(S.pet){int y=28+NPP*13;text(14,y,npcName[N_NGHE],C_H0);for(int h=0;h<5;h++)spr(h<S.bond/HP?SP_I_TIM:SP_I_TIM0,110+h*12,y+4,0);}
-    hint(S.told[bookP]?"A: nghe lại truyện · B: đóng":"Thân thêm tim để nghe truyện");}
+    hint(erCur(bookP)?erCur(bookP)->brief:S.told[bookP]?"A: nghe lại truyện · B: đóng":"Thân thêm tim để nghe truyện");}
   else if(bookPage==2){
     for(int j=0;j<NSJ;j++){int y=32+j*20,td=j==sjToday()&&S.quest==Q_DONE;text(14,y,sjName[j],td?C_E0:C_K0);
       sbeg();if(S.quest<Q_DONE)sadd("chưa mở");else{sadd("bài ");snum(S.les[j]);sadd("/");snum(sjN[j]);}text(104,y,sb,C_K1);
       if(td)text(170,y,lessonOpen()?"hôm nay":"học rồi",lessonOpen()?C_E0:C_H0);}
     sbeg();sadd("Truyện đã nghe: ");snum(ntold());sadd("/");snum(NPP*NTALE);text(14,141,sb,C_K1);
+    if(S.quest==Q_DONE){sbeg();sadd("Bí mật: ");snum(nsec());sadd("/");snum(NSEC);textr(244,141,sb,C_H0);sbeg();sadd("Việc nhờ: ");snum(nerr());sadd("/");snum(NPP*3);textr(244,154,sb,C_H0);}
     sbeg();sadd("Ngày thứ ");snum(S.played+1);sadd(" ở trường");text(14,154,sb,C_K1);
     if(S.quest==Q_DONE){sbeg();sadd("Dấu ấn: ");if(!nseal())sadd("chưa có");for(int c=0,n=0;c<4;c++)if(S.cv[c]>>15){if(n++)sadd(", ");sadd(sealName[c]);}text(14,127,sb,C_E0);}hint("L/R: lật trang · B: đóng");}
   else if(bookPage==3){
-    if(!S.spells)textc(128,80,"Chưa học phép nào.",C_K2);
-    for(int k=0;k<NSP;k++){int y=27+k*23;if(!(S.spells>>k&1)){if(S.spells)text(32,y+5,"Chưa học",C_K2);continue;}
+    if(!nspell())textc(128,80,"Chưa học phép nào.",C_K2);
+    if(!S.sp2)bookSp=0;
+    for(int j=0;j<6;j++){int k=bookSp*6+j,y=27+j*23;if(!hasSp(k)){if(nspell())text(32,y+5,"Chưa học",C_K2);continue;}
       spr(spIcon[k],10,y+3,0);text(32,y,spName[k],C_E0);text(32,y+11,spNote[k],C_K1);}
-    hint("L/R: lật trang · B: đóng");}
+    hint(S.sp2?(bookSp?"A: xem 6 phép đầu · B: đóng":"A: xem 6 phép sau · B: đóng"):"L/R: lật trang · B: đóng");}
   else{int mx=1;for(int h=0;h<4;h++)if(housePts(h)>mx)mx=housePts(h);
     for(int h=0;h<4;h++){int y=34+h*32,v=housePts(h),me=h==S.house&&S.quest>=Q_CLASS1;fill(12,y,14,14,C_K1);fill(13,y+1,12,12,hc[h]);
       sbeg();sadd("Nhà ");sadd(houseName[h]);if(me)sadd(" (nhà mình)");text(32,y-2,sb,me?C_E0:C_K0);
