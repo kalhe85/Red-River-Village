@@ -7,7 +7,7 @@
 #include "core.h"
 #include "story.h"
 
-enum{TITLE,NEWC,PLAY,DLG,TRANS,HELP,HOUSE,RUNE,ASK,NIGHT,END,QUIZ,STIR,SHOP,GIFT,BOOK,BREW};
+enum{TITLE,NEWC,PLAY,DLG,TRANS,HELP,HOUSE,RUNE,ASK,NIGHT,END,QUIZ,STIR,SHOP,GIFT,BOOK,BREW,DONATE};
 /* việc chính của chương 1, theo thứ tự */
 enum{Q_ARRIVE=1,Q_FIND,Q_REST,Q_ENROLL,Q_CLASS1,Q_SEED,Q_PLANT,Q_CLASS2,Q_GROW,Q_CAVE,Q_REPORT,Q_DONE};
 enum{NP=8,GW=4,GH=2,EMAX=100,CASTCOST=4,TICK=240};   /* TICK: số khung cho 10 phút trong game; một ngày 6:00-23:00 dài gần 14 phút */
@@ -21,9 +21,11 @@ static struct{u16 seen,pts,br;u8 girl,quest,house,day,spells,seeds,leaf,lamps,fl
   /* thêm từ mã lưu TM3 (giai đoạn 4): cv = trạng thái bốn hang, played = số ngày đã chơi, ch/cq = chương và bước, d2 = ngày xong chương trước */
   u16 cv[4],played;u8 ch,cq,d2,fl2,pad3[2];
   /* thêm từ mã lưu TM4 (giai đoạn 6): sec = 30 bí mật đã mở, erToday = hôm nay đã xong việc với ai, sp2 = phép 6..11, dayf = việc mỗi ngày một lần, er = việc nhờ của 10 người */
-  u16 sec[3],erToday;u8 sp2,dayf,er[10],fest,tet;}S;   /* fest, tet (giai đoạn 7) nằm ở hai byte trước đây để trống nên mã lưu vẫn là TM4 */
+  u16 sec[3],erToday;u8 sp2,dayf,er[10],fest,tet;
+  u16 deco;u8 gdn,pad5;}S;   /* thêm từ mã lưu TM5 (giai đoạn 8): deco = đồ trang trí đã mua, gdn = số lần góp 50đ đắp đê */
+  /* fest, tet (giai đoạn 7) nằm ở hai byte trước đây để trống nên mã lưu vẫn là TM4 */
   /* cỡ S phải chia hết cho 4: cpy chép từng 4 byte */
-enum{OLDSZ=50,OLDSZ2=98,OLDSZ3=114};typedef char chkS[sizeof S==136?1:-1];
+enum{OLDSZ=50,OLDSZ2=98,OLDSZ3=114,OLDSZ4=136};typedef char chkS[sizeof S==140?1:-1];
 static int hasSp(int k){return k<6?S.spells>>k&1:S.sp2>>(k-6)&1;}
 static void learnSp(int k){if(k<6)S.spells|=1<<k;else S.sp2|=1<<(k-6);}
 static int manySp(void){return S.spells>7||S.sp2;}   /* có phép thứ tư trở đi: thanh phép chia ô nhỏ, mỗi lần hiện 6 ô */
@@ -124,9 +126,11 @@ static int endT;
 static void setzone(int z){zone=z;Z=&zones[z];fogOff=0;if(z==Z_HANG)daReset();cvi=z>=Z_HPHUONG&&z<=Z_HLONG?z-Z_HPHUONG:-1;if(cvi>=0)caveEnter();}
 
 /* ------------------------------------------------------------ va chạm, tìm đường */
+static int decoSolid(int cx,int cy);
 static int solidAt(int x,int y){int cx=x>>4,cy=y>>4;if(x<0||y<0||cx>=MAPW||cy>=MAPH)return 1;
   if(cvi>=0){u8 v=cov[cy*MAPW+cx];if(v)return v==1;}
   if(zone==Z_HANG){int b=brBit(cx,cy);if(daAt(cx,cy)>=0)return 1;if(b)return !(S.br&b);if(cx==DOORX&&cy==DOORY&&S.lamps!=7)return 1;if(daAt(cx,cy)>=0)return 1;if(domBlocks()&&cx==DOMX&&cy==DOMY)return 1;}
+  if(zone==Z_PHONG&&S.deco&&decoSolid(cx,cy))return 1;
   return Z->sol[cy*MAPW+cx];}
 static int wallAt(int x,int y){return solidAt(x-5,y-5)||solidAt(x+4,y-5)||solidAt(x-5,y)||solidAt(x+4,y);}
 static int blocked(int x,int y){
@@ -184,6 +188,7 @@ static const s16 spIcon[NSP]={SP_I_MUA,SP_I_NANG,SP_I_GIO,SP_I_MAM,SP_I_CHUONG,S
 static int nspell(void){int n=0;for(int k=0;k<NSP;k++)n+=hasSp(k);return n;}
 #include "more.h"
 #include "fest.h"
+#include "home.h"
 static void faint(void){mode=NIGHT;nightT=0;nightKind=2;autoN=0;}
 static void cast(void){
   if(!nspell())return;
@@ -290,7 +295,8 @@ static void action(void){
   int cx=(px+DX[dir]*14)>>4,cy=(py-2+DY[dir]*12)>>4,k=findAt(cx,cy);
   if(markAct(cx,cy)||markAct(px>>4,(py-2)>>4))return;
   if(tetAct(cx,cy))return;
-  if(zone==Z_SAN&&cx==SPOT_BEDA_X&&cy==SPOT_BEDA_Y){tableAct();return;}   /* dấu phép ở ô trước mặt hoặc ngay dưới chân */
+  if(zone==Z_SAN&&cx==SPOT_BEDA_X&&cy==SPOT_BEDA_Y){tableAct();return;}
+  if(zone==Z_SAN&&cx==SPOT_HOMQUY_X&&cy==SPOT_HOMQUY_Y){donOpen();return;}   /* dấu phép ở ô trước mặt hoặc ngay dưới chân */
   if(k<0&&dir>=2)k=findAt(cx+DX[dir],cy);   /* con đò đậu cách cầu một quãng */
   if(k==8&&caveOpen(3)){dialog("Giếng mây",T_WELL_GO,A_WELL);return;}   /* chương 5: xuống hang Long qua giếng mây */
   if(k==8&&nseal()==3){dialog("Giếng mây",T_WELL_WAIT,A_NONE);return;}
@@ -302,6 +308,7 @@ static void action(void){
     if(in(cx,cy,3,3,4,4)){dialog("Bàn học",T_DESK,A_NONE);return;}
     if(in(cx,cy,8,3,9,3)){dialog("Hòm gỗ",T_CHEST,A_NONE);return;}
     if(dir==1&&cy<=2&&cx>=3&&cx<=4){dialog("Cửa sổ",T_WINDOW,A_NONE);return;}
+    if(decoAct(cx,cy))return;
     if(cx==SPOT_POT_X&&cy==SPOT_POT_Y){if(!S.recipes)dialog("Nồi đất","Nồi đất nhỏ trên bếp. Học lớp Bào chế của bà Mơ rồi mới biết nấu trà, nấu cao.",A_NONE);else{mode=BREW;sel=0;botDirty=1;sfx(SFX_MOVE);}return;}}
   if(zone==Z_TVIEN&&(cy==3||cy==9)&&Z->sol[cy*MAPW+cx]&&cx!=10&&cx!=11){dialog("Giá sách","Sách xếp kín giá: truyện vua Hùng, sách thuốc, sách vẽ bùa. Thơm mùi giấy dó.",A_NONE);return;}
   if(zone==Z_THUOC&&in(cx,cy,3,3,9,4)){dialog("Giường bệnh","Chăn gối thơm mùi lá sả. Ai mệt thì bà Mơ cho nằm nghỉ ở đây.",A_NONE);return;}
@@ -325,12 +332,12 @@ static void action(void){
 }
 /* ------------------------------------------------------------ ngủ, sang ngày mới, lưu game */
 static int saved,savedQ,savedC;
-static void save(void){static const char H[]="0123456789ABCDEF";static char b[3+sizeof S*2+3];int n=0;b[n++]='T';b[n++]='M';b[n++]='4';u8 ck=0x5a;const u8*p=(const u8*)&S;
+static void save(void){static const char H[]="0123456789ABCDEF";static char b[3+sizeof S*2+3];int n=0;b[n++]='T';b[n++]='M';b[n++]='5';u8 ck=0x5a;const u8*p=(const u8*)&S;
   for(unsigned i=0;i<sizeof S;i++){b[n++]=H[p[i]>>4];b[n++]=H[p[i]&15];ck=ck*31+p[i];}b[n++]=H[ck>>4];b[n++]=H[ck&15];b[n]=0;saved=plat_save(b,n);}
 static int hexv(int c){return c>='0'&&c<='9'?c-'0':c>='A'&&c<='F'?c-'A'+10:-1;}
 /* mã TM4: cả S. Mã TM3 (hết truyện): OLDSZ3 byte đầu. Mã TM2 (đời sống ở trường): OLDSZ2 byte đầu. Mã TM1 (chương 1): OLDSZ byte đầu. Phần mới để 0 */
 static int load(void){static char b[3+sizeof S*2+8];int n=plat_load(b,sizeof b-1);if(n<5||b[0]!='T'||b[1]!='M')return 0;
-  int sz=b[2]=='4'?(int)sizeof S:b[2]=='3'?OLDSZ3:b[2]=='2'?OLDSZ2:b[2]=='1'?OLDSZ:0;if(!sz||n<3+sz*2+2)return 0;
+  int sz=b[2]=='5'?(int)sizeof S:b[2]=='4'?OLDSZ4:b[2]=='3'?OLDSZ3:b[2]=='2'?OLDSZ2:b[2]=='1'?OLDSZ:0;if(!sz||n<3+sz*2+2)return 0;
   u8 t[sizeof S],ck=0x5a;for(unsigned i=0;i<sizeof S;i++)t[i]=0;
   for(int i=0;i<sz;i++){int h=hexv(b[3+i*2]),l=hexv(b[4+i*2]);if(h<0||l<0)return 0;t[i]=h<<4|l;ck=ck*31+t[i];}
   if(hexv(b[3+sz*2])!=ck>>4||hexv(b[4+sz*2])!=(ck&15))return 0;
@@ -498,6 +505,7 @@ static void drawWorld(void){
   if(cvi>=0)caveDraw();
   for(int i=0;i<Z->nobj;i++)push(Z->obj[i].s,Z->obj[i].x,Z->obj[i].y,0,Z->obj[i].y);
   markDraw();
+  if(zone==Z_PHONG)decoDraw();
   if(zone==Z_SAN&&festToday()>=0)push(SP_MAMCO,SPOT_BEDA_X*16+8,SPOT_BEDA_Y*16+6,0,SPOT_BEDA_Y*16+15);   /* ngày hội: mâm cỗ trên bệ đá */
   for(int i=0;i<NNPC;i++)if(npc[i].z==zone){Npc*n=&npc[i];int bang=0;
     if(n->kind==2)push(n->sp+((frame+i*23)%70<8),n->x,n->y,n->dir==3,n->y);else push(psp(n->sp,n->dir,0),n->x,n->y,n->dir==3,n->y);
@@ -593,7 +601,7 @@ static void botPlay(void){
   hint(S.quest>=Q_DONE?"START: túi đồ, sổ tay · Y: đổi hạt giống":saved&&S.quest<Q_CLASS1?"Game tự lưu khi xong việc và mỗi sáng":"A: nói chuyện, xem, gieo, hái · B: chạy");
 }
 static int mX=48,mW=160;   /* bảng chọn: lề trái và bề rộng; câu hỏi, quà, nấu thì rộng hơn */
-static void msize(void){int wide=mode==QUIZ||mode==GIFT||mode==BREW;mX=wide?18:48;mW=wide?220:160;}
+static void msize(void){int wide=mode==QUIZ||mode==GIFT||mode==BREW||mode==DONATE;mX=wide?18:48;mW=wide?220:160;}
 static void menu(const char*const*it,int n,const char*head){paper();textc(128,16,head,C_H0);
   for(int i=0;i<n;i++){int y=(n>3?36:44)+i*(n>3?26:28);fill(mX,y,mW,22,C_K1);fill(mX+1,y+1,mW-2,20,i==sel?C_S3:C_L3);textc(mX+mW/2,y+4,it[i],i==sel?C_E0:C_K1);}hint("Chọn bằng phím hoặc chạm màn hình");}
 static int menuIn(int n){int r=-1,y0=n>3?36:44,st=n>3?26:28;if(rep&K_DOWN)sel=(sel+1)%n,sfx(SFX_MOVE);if(rep&K_UP)sel=(sel+n-1)%n,sfx(SFX_MOVE);if(down&K_A)r=sel;
@@ -692,6 +700,7 @@ void game_frame(u32 h,int x,int y){
   case QUIZ:{int r=menuIn(3);if(r>=0)quizAnswer(r);}break;
   case STIR:stirStep();break;
   case SHOP:shopStep();break;
+  case DONATE:{int r=menuIn(3);if(r>=0)donPick(r);else if(down&K_B)donPick(2);}break;
   case GIFT:{int r=menuIn(giftN+1);if(r>=0)giftPick(r);else if(down&K_B)giftPick(giftN);}break;
   case BOOK:bookStep();break;
   case BREW:{int r=menuIn(4);if(r>=0)brewPick(r);else if(down&K_B)brewPick(3);}break;
@@ -711,7 +720,7 @@ void game_frame(u32 h,int x,int y){
     if(mode==TITLE)menu(titleIt+!hasSave,hasSave?3:2,askNew?"Bấm lần nữa: chơi mới, xóa bài cũ":"Học trò núi Tản");else if(mode==NEWC)menu(newIt,2,"Bạn là ai?");
     else if(mode==HELP)botHelp();else if(mode==HOUSE)menu(houseIt,4,"Chọn nhà của bạn");else if(mode==RUNE)botRune();
     else if(mode==ASK)menu(askIt,2,"Ngủ một giấc tới sáng mai?");else if(mode==QUIZ)menu(quizCur->a,3,"Chọn câu trả lời");else if(mode==STIR)botStir();
-    else if(mode==SHOP)botShop();else if(mode==GIFT)menu(giftIt,giftN+1,giftHead);else if(mode==BOOK)botBook();else if(mode==BREW)menu(brewIt,4,"Nấu món gì?");else if(mode==END){paper();textc(128,80,"Bấm A để chơi tiếp",C_K1);}
+    else if(mode==SHOP)botShop();else if(mode==GIFT)menu(giftIt,giftN+1,giftHead);else if(mode==BOOK)botBook();else if(mode==BREW)menu(brewIt,4,"Nấu món gì?");else if(mode==DONATE)menu(donIt,3,"Góp tiền giúp làng đắp đê?");else if(mode==END){paper();textc(128,80,"Bấm A để chơi tiếp",C_K1);}
     else botPlay();}
 }
 #ifdef HOST

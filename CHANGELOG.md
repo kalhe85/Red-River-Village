@@ -2,6 +2,14 @@
 
 ## Chưa phát hành
 
+### Trường Mây giai đoạn 8: trang trí gian nhà sàn và hòm góp đắp đê
+
+- Chợ chân núi có thêm quầy "Đồ nhà": 12 món trang trí (chiếu hoa, đèn lồng, rèm trúc, tranh Đông Hồ, chậu quất, diều sáo, câu đối, giá sách tre, bình gốm Bát Tràng, đàn bầu, tượng nghê gỗ, đèn kéo quân), giá 40-250đ, cả bộ 1.450đ. Mua xong món nào thì món ấy bày sẵn trong gian nhà sàn; bấm A để nghe kể về món đồ. Đủ 12 món thì nhà thêm 20 điểm.
+- Hòm góp đắp đê ở Sân trường: góp 50đ hoặc 200đ, mỗi 50đ nhà thêm 3 điểm. Góp tới 200đ, 500đ, 1.000đ, 2.000đ thì có thư cảm ơn từ Làng Ven Đê.
+- Ba nhà kia cộng điểm chậm lại sau ngày chơi thứ 40, để nhà mình không bị bỏ xa khi truyện đã xong.
+- Sổ tay trang Bốn nhà ghi số đồ nhà và tiền đã góp.
+- Mã lưu đổi thành `TM5` (thêm 4 byte cuối `S`); mã `TM4`, `TM3`, `TM2`, `TM1` vẫn nạp được.
+
 - Trường Mây, giai đoạn 7 (lễ hội theo lịch và Làng Ven Đê ngày Tết; mở sau khi xong chương 1):
   - 7 lễ hội ở bệ đá bày cỗ giữa sân trường, mỗi năm mỗi hội một ngày: Tết Nguyên tiêu (Rằm tháng Giêng, vẽ đèn lồng), Tết Hàn thực (mồng 3 tháng Ba, luộc bánh trôi), Giỗ Tổ Hùng Vương (mồng 10 tháng Ba, câu hỏi), Tết Đoan Ngọ (mồng 5 tháng Năm, câu hỏi), lễ Vu Lan (Rằm tháng Bảy, thả đèn hoa đăng nhớ bà), Tết Trung thu (Rằm tháng Tám, vẽ đèn ông sao), tiễn ông Táo (23 tháng Chạp, câu hỏi). Dự hội được quà và 10 điểm cho nhà. Ngày thường bấm A ở bệ đá thì biết hội sắp tới còn mấy ngày
   - Khu mới Làng Ven Đê (khu thứ 17): từ 23 tháng Chạp tới mồng 5 tháng Giêng, nói chuyện với ông Bảy ở Bến mây để về làng ăn Tết. 7 việc ngày Tết: thắp hương ở nhà bà, giúp bác Trưởng thôn dựng cây nêu, canh nồi bánh chưng với bà Cả, xin chữ cụ Đồ (tô chữ Nhân), cô Lụa mừng tuổi, bé Tí đố vui, hái lộc ở cây đa. Làm đủ thì được thêm 20 điểm cho nhà. Ngày hết truyện là mồng 5 tháng Giêng nên về làng được ngay

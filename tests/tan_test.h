@@ -464,6 +464,50 @@ int main(void){
    /* sang tháng Sáu thì sổ việc Tết xóa, Tết sau làm lại được */
    {int n=0;while(month()!=6&&n++<70)sleep_();assert(!S.tet&&(S.fest&128));}
    printf("le hoi va Tet: du 7 hoi, an Tet o lang 2 buoi, +%d diem; rieng phan nay %.0f phut (khong tinh nhung ngay cho)\n",S.pts-p0,act);}
+  /* ================= đồ trang trí gian nhà sàn và hòm góp đắp đê ================= */
+  {int total=0;for(int k=0;k<NDECO;k++){const Deco*d=&deco[k];fits(d->desc,224,4);assert(textw(d->name)<=150&&d->price>=40);total+=d->price;
+     static char b[200];sprintf(b,"Đã mang %s về gian nhà sàn (12/12).",d->name);fb=fbTop;assert(wrap(0,0,226,b,0,14,0)<=2);
+     for(int j=0;j<k;j++)assert(deco[j].wall!=1||d->wall!=1||deco[j].x!=d->x);
+     if(d->wall!=1)for(int x=d->x-d->w+1;x<=d->x;x++)assert(!zones[Z_PHONG].sol[d->y*16+x]);}
+   for(int m=0;m<4;m++)fits(donMail[m],224,4);
+   /* chưa mua gì: phòng như cũ, tab "Đồ nhà" có đủ 12 món */
+   int m0=S.money,p0=S.pts;double t0=paceMin();assert(!S.deco&&!S.gdn);
+   travel(Z_CHO,12,11);for(int t=0;t<5&&mode!=SHOP;t++){near(N_MAN);P(K_A);for(int i=0;i<900&&mode==DLG;i++)P(K_A);if(mode==GIFT){P(K_B);F(0,8);}}assert(mode==SHOP);
+   P(K_RIGHT);P(K_RIGHT);assert(shopTab==2&&shopN==NDECO);F(0,2);shot("160_do_nha");
+   {int n=0;while(shopN&&S.money>=deco[shopL[shopSel]].price&&n<NDECO){int m=S.money,k=shopL[shopSel];P(K_A);assert(S.money==m-deco[k].price&&decoHas(k)&&toastT);n++;}
+    assert(n>=4&&ndeco()==n);{int m=S.money;while(shopSel<shopN-1)P(K_DOWN);P(K_A);assert(S.money==m);}   /* không đủ tiền thì không mua được */
+    printf("do nha: co %d dong, mua duoc %d/%d mon (ca bo %d dong)\n",m0,n,NDECO,total);}
+   P(K_RIGHT);assert(shopTab==0);P(K_B);F(0,8);assert(mode==PLAY);
+   /* về phòng: đồ đã bày, bấm A để xem, đồ đặt dưới sàn thì chắn lối */
+   travel(Z_PHONG,7,6);F(0,3);shot("161_phong_co_do");
+   for(int k=0;k<NDECO;k++)if(decoHas(k)){const Deco*d=&deco[k];
+     if(d->wall==1){at(Z_PHONG,d->x,3,1);P(K_A);}else if(d->wall==2){at(Z_PHONG,d->x,d->y,0);P(K_A);}
+     else{int ok=0;static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};assert(solidAt(d->x*16+8,d->y*16+8));
+       for(int t=0;t<4&&!ok;t++){int x=d->x+ox[t],y=d->y+oy[t];if(solidAt(x*16+8,y*16+8))continue;travel(Z_PHONG,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);P(K_A);ok=1;}assert(ok);}
+     if(!(mode==DLG&&dlgName==d->name)){printf("khong xem duoc mon do %d (%s), mode %d\n",k,d->name,mode);assert(0);}skip();}
+   sleep_();   /* giường, cửa vẫn tới được khi có đồ */
+   double tdeco=paceMin()-t0;
+   /* hòm góp đắp đê: góp 50đ, góp 200đ, tới mốc thì có thư từ làng; hết tiền thì được nhắc */
+   t0=paceMin();at(Z_SAN,16,20,1);F(0,3);shot("162_hom_gop_de");P(K_A);assert(mode==DONATE);F(0,2);shot("163_gop_tien");P(K_B);F(0,8);assert(mode==PLAY&&!S.gdn);
+   {int n=0;while(S.money>=50&&n++<60){int m=S.money,p=S.pts,g=S.gdn;P(K_A);assert(mode==DONATE);P(K_A);assert(S.money==m-50&&S.gdn==g+1&&S.pts>=p+3);if(mode==DLG){assert(!strcmp(dlgName,"Thư từ làng"));if(S.gdn==4){F(0,30);shot("164_thu_tu_lang");}skip();}F(0,8);}
+    P(K_A);P(K_A);assert(mode==PLAY&&toastT&&S.money<50);}
+   double tdon=paceMin()-t0;
+   printf("gop de: %d lan (%d dong), +%d diem; do nha %.0f phut, gop de %.0f phut\n",S.gdn,S.gdn*50,S.pts-p0,tdeco,tdon);
+   /* đủ cả 12 món (bộ thử tự cấp tiền cho phần còn lại) và góp tới mốc cuối: mọi món đều xem được, phòng vẫn đi lại được */
+   {int g=S.gdn;S.money=3000;travel(Z_CHO,12,11);for(int t=0;t<5&&mode!=SHOP;t++){near(N_MAN);P(K_A);for(int i=0;i<900&&mode==DLG;i++)P(K_A);if(mode==GIFT){P(K_B);F(0,8);}}P(K_LEFT);assert(shopTab==2);
+    {int p=S.pts;while(shopN)P(K_A);assert(ndeco()==NDECO&&S.pts==p+20);}F(0,2);shot("165_mua_het");P(K_B);F(0,8);
+    travel(Z_PHONG,7,6);F(0,3);shot("166_phong_du_do");
+    for(int k=0;k<NDECO;k++){const Deco*d=&deco[k];if(d->wall==1){at(Z_PHONG,d->x,3,1);P(K_A);}else if(d->wall==2){at(Z_PHONG,d->x,d->y,0);P(K_A);}
+      else{int ok=0;static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1},fd[4]={1,3,2,0};for(int t=0;t<4&&!ok;t++){int x=d->x+ox[t],y=d->y+oy[t];if(solidAt(x*16+8,y*16+8))continue;travel(Z_PHONG,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);P(K_A);ok=1;}assert(ok);}
+      if(!(mode==DLG&&dlgName==d->name)){printf("khong xem duoc mon do %d (%s)\n",k,d->name);assert(0);}skip();}
+    at(Z_PHONG,4,5,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Bàn học"));skip();at(Z_PHONG,3,8,2);P(K_A);assert(mode==BREW);P(K_B);F(0,8);sleep_();
+    at(Z_SAN,16,20,1);while(S.gdn<40){P(K_A);assert(mode==DONATE);P(K_DOWN);P(K_A);if(mode==DLG){if(g>=0){F(0,30);shot("164_thu_tu_lang");g=-1;}skip();}F(0,8);}assert(S.gdn>=40);
+    P(K_START);P(K_L);assert(bookPage==4);F(0,2);shot("167_so_tay_do_nha");P(K_B);F(0,8);}}
+  /* mã lưu TM4 của bản lễ hội vẫn nạp được: đồ nhà, tiền góp để trống */
+  {static const char H[]="0123456789ABCDEF";char keep[400];int kn=hostSavN;memcpy(keep,hostSav,400);u8 ck=0x5a;const u8*q=(const u8*)&S;int n=0;hostSav[n++]='T';hostSav[n++]='M';hostSav[n++]='4';
+   for(int i=0;i<OLDSZ4;i++){hostSav[n++]=H[q[i]>>4];hostSav[n++]=H[q[i]&15];ck=ck*31+q[i];}hostSav[n++]=H[ck>>4];hostSav[n++]=H[ck&15];hostSavN=n;
+   game_init(5);assert(hasSave);P(K_A);assert(mode==PLAY&&S.sp2==63&&nsec()==NSEC&&nfest()==8&&!S.deco&&!S.gdn);
+   memcpy(hostSav,keep,400);hostSavN=kn;game_init(99);P(K_A);assert(mode==PLAY&&ndeco()==NDECO&&S.gdn>=40);}
   /* mã lưu TM3 của bản hết truyện vẫn nạp được: phần thêm để trống */
   {static const char H[]="0123456789ABCDEF";char keep[400];int kn=hostSavN;memcpy(keep,hostSav,400);u8 ck=0x5a;const u8*q=(const u8*)&S;int n=0;hostSav[n++]='T';hostSav[n++]='M';hostSav[n++]='3';
    for(int i=0;i<OLDSZ3;i++){hostSav[n++]=H[q[i]>>4];hostSav[n++]=H[q[i]&15];ck=ck*31+q[i];}hostSav[n++]=H[ck>>4];hostSav[n++]=H[ck&15];hostSavN=n;
