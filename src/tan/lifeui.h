@@ -1,5 +1,5 @@
 /* Trường Mây - vẽ màn hình cho đời sống ở trường: câu hỏi, khuấy nồi, cửa hàng, sổ tay */
-static int housePts(int h){if(h==S.house&&S.quest>=Q_CLASS1)return S.pts;return 12+S.day*(7+(h&1))+hash(h*977+S.day)%9;}   /* ba nhà kia mỗi ngày thêm 7-8 điểm */
+static int housePts(int h){if(h==S.house&&S.quest>=Q_CLASS1)return S.pts;return 12+S.played*(12+(h&1))+hash(h*977+S.played)%9;}   /* ba nhà kia mỗi ngày thêm 12-13 điểm */
 static void topQuiz(void){fb=fbTop;panel(6,110,244,78);const char*n=npcName[sjNpc[sjToday()]];int w=textw(n);fill(14,102,w+12,16,C_K1);fill(15,103,w+10,14,C_H0);text(20,103,n,C_Q0);
   wrap(16,120,224,quizCur->q,C_K0,14,999);}
 static void topStir(void){fb=fbTop;panel(8,140,240,46);wrap(16,146,224,stirHit>=3?"Xong rồi! Thơm quá.":"Khuấy đều tay! Que khuấy vào vạch xanh thì bấm A hoặc chạm màn hình.",C_K0,14,999);}
@@ -35,8 +35,9 @@ static void botBook(void){paper();bookBuild();
     for(int j=0;j<NSJ;j++){int y=32+j*20,td=j==sjToday()&&S.quest==Q_DONE;text(14,y,sjName[j],td?C_E0:C_K0);
       sbeg();if(S.quest<Q_DONE)sadd("chưa mở");else{sadd("bài ");snum(S.les[j]);sadd("/");snum(sjN[j]);}text(104,y,sb,C_K1);
       if(td)text(170,y,lessonOpen()?"hôm nay":"học rồi",lessonOpen()?C_E0:C_H0);}
-    sbeg();sadd("Truyện đã nghe: ");snum(ntold());sadd("/");snum(NPP*NTALE);text(14,136,sb,C_K1);
-    sbeg();sadd("Ngày thứ ");snum(S.day+1);sadd(" ở trường");text(14,151,sb,C_K1);hint("L/R: lật trang · B: đóng");}
+    sbeg();sadd("Truyện đã nghe: ");snum(ntold());sadd("/");snum(NPP*NTALE);text(14,141,sb,C_K1);
+    sbeg();sadd("Ngày thứ ");snum(S.played+1);sadd(" ở trường");text(14,154,sb,C_K1);
+    if(S.quest==Q_DONE){sbeg();sadd("Dấu ấn: ");if(!nseal())sadd("chưa có");for(int c=0,n=0;c<4;c++)if(S.cv[c]>>15){if(n++)sadd(", ");sadd(sealName[c]);}text(14,127,sb,C_E0);}hint("L/R: lật trang · B: đóng");}
   else{int mx=1;for(int h=0;h<4;h++)if(housePts(h)>mx)mx=housePts(h);
     for(int h=0;h<4;h++){int y=34+h*32,v=housePts(h),me=h==S.house&&S.quest>=Q_CLASS1;fill(12,y,14,14,C_K1);fill(13,y+1,12,12,hc[h]);
       sbeg();sadd("Nhà ");sadd(houseName[h]);if(me)sadd(" (nhà mình)");text(32,y-2,sb,me?C_E0:C_K0);

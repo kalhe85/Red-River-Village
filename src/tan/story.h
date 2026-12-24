@@ -19,7 +19,7 @@ static const char*const houseDesc[4]={
 #define T_TUNG_HOUSE "Nhà @ chào đón con! Đây là áo học trò của nhà @, con mặc vào đi.|Học tốt, giúp bạn thì nhà con được thêm điểm. Cuối năm, nhà nhiều điểm nhất được giữ cờ của trường.|Giờ con vào giảng đường nhé. Cô Vân đang đợi ở lớp Bùa chú."
 #define T_TUNG_STUDY "Con chăm học, chăm vườn là thầy vui rồi. Có gì lạ trên núi thì về kể thầy nghe."
 #define T_TUNG_END "Rùa Con chịu mở mắt nói chuyện với con ư? Mấy chục năm rồi nó chỉ ngủ.|Con biết chuyện Sơn Tinh, Thủy Tinh chứ? Nước dâng cao bao nhiêu, núi lại cao lên bấy nhiêu.|Người kể chuyện chỉ nói tới thắng thua. Còn thầy nghĩ: núi với sông phải hòa thuận thì dân mới yên.|Bốn hang của Long, Lân, Quy, Phượng sẽ lần lượt mở theo bốn mùa. Con cứ học cho giỏi đã.|Nhà @ được thêm 20 điểm. Hôm nay con làm thầy rất vui."
-#define T_TUNG_DONE "Sang mùa hạ, hang đầu tiên sẽ mở. Từ giờ tới đó, con cứ chăm vườn, chăm học."
+#define T_TUNG_DONE "Con cứ chăm vườn, chăm học. Tới lúc hang mở, thầy sẽ gọi."
 
 #define T_SIM0 "Bạn là học trò mới à? Tớ là Sim, ở bản dưới chân núi. Tớ lên trước bạn có một hôm thôi.|Tớ thích nhà Quy, vì nhà Quy có nhiều sách. Còn bạn thích nhà nào?"
 #define T_SIM_REST "Mai nhập học rồi, hồi hộp quá! Tối nay bạn nhớ ngủ sớm nhé."
@@ -36,7 +36,7 @@ static const char*const houseDesc[4]={
 #define T_VAN_BUSY "Con sang xóm nhà sàn giúp thầy Sâm tưới vườn đã nhé. Học phải đi đôi với làm."
 #define T_VAN_INTRO2 "Hôm nay cô dạy bùa Gọi nắng. Một đốm nắng nhỏ thôi, đủ thắp một ngọn đèn, sưởi một luống cây.|Người xưa chia muôn vật làm năm hành: Kim, Mộc, Thủy, Hỏa, Thổ. Mưa thuộc Thủy, nắng thuộc Hỏa.|Con vẽ theo nét mờ nhé."
 #define T_VAN_NANG "Con học được phép Gọi nắng rồi! Nhà @ thêm 10 điểm. Bấm L hoặc R để đổi phép.|Cây đã tưới mà được sưởi nắng thì lớn nhanh hơn. Mỗi ngày sưởi một lần thôi.|Con nhớ nhé: Thủy làm dịu Hỏa. Gặp lửa nghịch thì gọi mưa, đừng gọi nắng."
-#define T_VAN_DONE "Con siêng tập vẽ bùa nhé. Sang mùa hạ cô dạy phép mới."
+#define T_VAN_DONE "Con siêng tập vẽ bùa nhé. Mỗi mùa cô sẽ dạy con một phép mới."
 
 #define T_SAM_HI "Thầy là Sâm, dạy môn Thảo dược. Vườn thuốc này là của cả trường.|Con học xong bùa Gọi mưa thì sang đây, thầy có việc nhờ."
 #define T_SAM_SEED "A, học trò mới! Thầy là Sâm, dạy môn Thảo dược. Vườn thuốc này là của cả trường.|Thầy cho con 8 hạt cỏ sao. Cỏ sao chỉ mọc trên núi cao, lá sáng như sao đêm.|Trước nhà sàn của con có mảnh vườn nhỏ. Con gieo hạt rồi gọi mưa tưới cho cây nhé."
@@ -69,4 +69,4 @@ static const char*const houseDesc[4]={
 #define T_SHELF "Giá sách toàn sách cũ, giấy đã ngả vàng: Sử tích, Thảo dược, Bùa chú, Linh thú, Bào chế.|Năm môn học của Trường Mây đấy."
 #define T_END1 "Hết chương 1"
 #define T_END2 "Mùa xuân lên núi"
-#define T_END3 "Bốn hang của Long, Lân, Quy, Phượng đang đợi ở chương 2. Bạn vẫn chơi tiếp được: chăm vườn, thăm thầy cô."
+#define T_END3 "Bốn hang của Phượng, Lân, Quy, Long sẽ mở theo bốn mùa. Vài hôm nữa thầy Tùng sẽ gọi. Bạn cứ đi học, chăm vườn nhé."

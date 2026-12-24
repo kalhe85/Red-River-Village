@@ -1,4 +1,4 @@
-/* Trường Mây: tự chơi thử trên PC hết chương 1. Ảnh chụp ở build/tan/shots */
+/* Trường Mây: tự chơi thử trên PC từ đầu tới hết truyện (chương 1, đời sống ở trường, chương 2-5). Ảnh chụp ở build/tan/shots */
 #pragma once
 /* thẻ nhớ giả */
 static char hostSav[400];static int hostSavN,hostSaves;
@@ -45,7 +45,30 @@ static void see(int k){const Find*f=&finds[k];static const s8 ox[4]={0,-1,1,0},o
     travel(f->z,x,y);if((px>>4)!=x||((py-2)>>4)!=y)continue;face(fd[t]);if(facing()>=0)continue;P(K_A);if(mode==DLG&&dlgName==f->name){assert(S.seen>>k&1);return;}if(mode==DLG)skip();}
   printf("khong xem duoc cho la %d (%s)\n",k,f->name);assert(0);}
 static void sleep_(void){at(Z_PHONG,13,5,1);P(K_A);assert(mode==ASK);P(K_A);assert(mode==NIGHT);F(0,70);if(mode==DLG)skip();assert(mode==PLAY&&zone==Z_PHONG);}
-static void spell(int k){for(int t=0;t<3&&cur!=k;t++)P(K_R);assert(cur==k);P(K_X);F(0,30);}
+static void spell(int k){for(int t=0;t<NSP&&cur!=k;t++)P(K_R);assert(cur==k);P(K_X);F(0,30);}
+/* ---- chương 2-5 */
+static const u32 dkey[4]={K_DOWN,K_UP,K_LEFT,K_RIGHT};
+static void card_(const char*name){assert(mode==END);F(0,50);if(name)shot(name);P(K_A);F(0,8);assert(mode==PLAY&&toastT);}
+/* đẩy tảng đá ở ô (x,y) đi n ô theo hướng d */
+static void shove(int x,int y,int d,int n){int i=cstone(x,y);if(i<0){printf("khong co da o %d,%d\n",x,y);assert(0);}at(zone,x-DX[d],y-DY[d],d);int gx=x+DX[d]*n,gy=y+DY[d]*n,t=0;
+  while(cs[i].on&&(cs[i].x!=gx||cs[i].y!=gy)&&t++<2500)F(dkey[d],1);if(t>=2500){printf("khong day duoc da %d,%d huong %d\n",x,y,d);assert(0);}F(0,3);}
+static CObj*nodeAt(int x,int y){CObj*o=cnode(x,y);if(!o){printf("khong co do vat o %d,%d khu %d\n",x,y,zone);assert(0);}return o;}
+/* đứng ở (sx,sy) quay hướng d, dùng phép k lên đồ vật ở (x,y): phải có tác dụng */
+static void zap(int sx,int sy,int d,int k,int x,int y){CObj*o=nodeAt(x,y);assert(!cbit(o));at(zone,sx,sy,d);spell(k);if(!cbit(o)){printf("phep %d khong co tac dung o %d,%d\n",k,x,y);assert(0);}if(mode==DLG)skip();}
+/* phép sai thì chỉ được nhắc, không có tác dụng */
+static void zapWrong(int sx,int sy,int d,int k,int x,int y){CObj*o=nodeAt(x,y);at(zone,sx,sy,d);spell(k);assert(!cbit(o)&&mode==PLAY&&toastT);}
+/* ra khỏi hang qua ô (wx,wy): anh Khải đợi sẵn ở cửa */
+static void leaveCave(int wx,int wy,int toZ){int z0=zone,x,y,n=0;mmxy(wx,wy,&x,&y);touch(x,y);while(zone==z0&&n++<1500)F(0,1);while(mode==TRANS)F(0,1);assert(zone==toZ);}
+static void learn(int k){talkTo(N_VAN);skip();assert(mode==RUNE&&runeK==k&&runeMode==3);F(0,3);drawRune();assert(mode==RUNE&&runeRound==1);drawRune();assert(mode==DLG&&(S.spells>>k&1)&&S.cq==CQ_CAVE&&cur==k);skip();}
+static void callChapter(int c,const char*name){assert(chReady());talkTo(N_TUNG);assert(mode==DLG&&S.ch==c);skip();
+  assert(mode==END&&S.cq==(c==5?CQ_CAVE:CQ_RUNE)&&S.day%120==chDay[c-2]&&zone==Z_PHONG&&tmin==360&&S.energy==EMAX);card_(name);}
+/* trồng cho tới khi có n món k: gọi mầm gieo cả luống, mỗi ngày tưới, sưởi nắng, đắp gốc; chín thì gọi gió hái */
+static void grow(int crop,int k,int n){int d=0;
+  while(*itp(k)<n){assert(d++<12);at(Z_NHA,G0X+1,G0Y+GH,1);
+    if(nripe()){spell(2);continue;}
+    if(!nplanted()){while(pickSeed()!=crop){int s0=seedSel;P(K_Y);assert(seedSel!=s0);}spell(3);assert(nplanted()>=1&&S.p[0].st==crop+1);}
+    if(nwet()<nplanted())spell(0);assert(nwet()==nplanted());spell(1);
+    if(S.spells&32){spell(5);assert(S.fl2&F2_MULCH);sleep_();assert(!(S.fl2&F2_MULCH));if(!nripe())assert(nwet()==nplanted());}else sleep_();}}
 /* vẽ một lượt bùa bằng bút: đi dọc nét mẫu */
 static void drawRune(void){int len=runeLen(runeK);for(int d=0;d<=len;d+=3){int x,y;runePt(runeK,d,&x,&y);game_frame(K_TOUCH,x+(d%7)-3,y+(d%5)-2);}F(0,45);}
 int main(void){
@@ -64,6 +87,14 @@ int main(void){
      for(int a=0;a<3;a++)if(textw(q->a[a])>208){printf("cau tra loi qua dai: %s\n",q->a[a]);assert(0);}}
    for(int k=0;k<4;k++){fits(thaoGift[k],224,4);assert(textw(brewIt[k])<=208);}
    for(int k=0;k<NIT;k++){assert(textw(item[k].name)<=84&&textw(item[k].desc)<=238);}
+   for(int c=0;c<4;c++){fits(T_CALL[c],224,4);fits(T_CARD3[c],196,5);fits(T_TUNG_CHWAIT[c],224,4);fits(altAgain[c],224,4);for(int k=0;k<2;k++)if(*T_SIGN[c][k])fits(T_SIGN[c][k],224,4);
+     assert(textw(T_CARD2[c])<=200);for(int k=0;k<4;k++){fb=fbBot;if(wrap(0,0,114,T_TODO[c][k],0,13,0)>4){printf("viec can lam qua dai: %s\n",T_TODO[c][k]);assert(0);}}}
+   for(int c=0;c<3;c++){fits(T_VAN_CH[c],224,4);fits(T_VAN_CHDONE[c],224,4);fits(altWant[c],224,4);fits(altTalk[c],224,4);fits(T_KHAI_CH[c],224,4);fits(T_KHAI_CHWAIT[c],224,4);fits(T_TUNG_CHEND[c],224,4);fits(T_ENDTXT[c],196,4);}
+   for(int e=0;e<5;e++){fits(elSee[e],224,4);fits(elCalm[e],224,4);fits(elFriend[e],224,4);fb=fbTop;assert(wrap(0,0,226,elWrong[e],0,14,0)<=2&&wrap(0,0,226,elBump[e],0,14,0)<=2);}
+   {static const char*const m4[]={T_VAN_GIO,T_VAN_CHWAIT,T_SHUT_PHUONG,T_SHUT_LAN,T_SHUT_QUY,T_FOG_LAN,T_BIADINH,T_WELL_GO,T_WELL_WAIT,T_C_LAMP,T_C_DOORL,T_C_DOORP,T_C_PLATE,T_C_SEED,T_C_CRYSTAL,T_C_SLOT,T_C_SHOAL,T_C_STONE,T_C_RESET,
+      T_TUNG_REST2,T_FIN_KHAI,T_FIN_SAO,T_FIN_LONG,T_FIN_KHAI2,T_FIN_LONG2,T_KHAI_FIN,T_KHAI_AFTER,T_TUNG_FIN,T_TUNG_AFTER};
+    for(unsigned i=0;i<sizeof m4/sizeof m4[0];i++)fits(m4[i],224,4);fits(T_CARD_NOJUMP,196,5);fits(T_FINAL3,196,4);}
+   for(int k=0;k<NSP;k++){assert(textw(spName[k])<=112);fb=fbTop;assert(wrap(0,0,226,spHint[k],0,14,0)<=1);}
    for(int k=0;k<4;k++)fits(houseDesc[k],116,8);fits(T_END3,196,4);printf("loi thoai: %d trang, deu vua khung\n",pages);}
   game_init(1234);F(0,2);shot("01_tieu_de");assert(mode==TITLE&&!hasSave);
   P(K_DOWN);P(K_A);assert(mode==HELP);F(0,2);shot("02_cach_choi");P(K_A);F(0,8);assert(mode==TITLE);
@@ -156,7 +187,7 @@ int main(void){
   assert(near(N_NGHE));F(0,3);shot("50_nghe_con");P(K_A);assert(mode==DLG&&dlgName==npcName[N_NGHE]&&S.bond==1);skip();
   P(K_A);assert(mode==DLG&&S.bond==3&&S.leaf==0);skip();P(K_A);skip();assert(S.bond==3);
   talkTo(N_LOC);skip();assert(mode==PLAY);   /* học rồi: chỉ chào */
-  {const char*t=todo();fb=fbBot;assert(wrap(0,0,114,t,0,13,0)<=4);for(int k=0;k<NSP;k++){if(textw(spHint[k])>160)printf("hint %d: %d\n",k,textw(spHint[k]));assert(textw(spHint[k])<=160);}}
+  {const char*t=todo();fb=fbBot;assert(wrap(0,0,114,t,0,13,0)<=4);for(int k=0;k<NSP;k++){if(k<3&&textw(spHint[k])>160)printf("hint %d: %d\n",k,textw(spHint[k]));assert(k>=3||textw(spHint[k])<=160);}}
   P(K_START);assert(mode==BOOK);F(0,2);shot("51_tui_do");P(K_R);F(0,2);shot("52_ban_be");P(K_R);F(0,2);shot("53_mon_hoc");P(K_R);F(0,2);shot("54_bon_nha");P(K_R);assert(bookPage==0);P(K_B);F(0,8);assert(mode==PLAY);
   /* chợ chân núi: mua bánh cốm, bán lá */
   S.leaf=5;travel(Z_CHO,12,11);assert(zone==Z_CHO);F(0,3);shot("55_cho_chan_nui");
@@ -197,9 +228,122 @@ int main(void){
    for(int i=0;i<OLDSZ;i++){hostSav[n++]=H[q[i]>>4];hostSav[n++]=H[q[i]&15];ck=ck*31+q[i];}hostSav[n++]=H[ck>>4];hostSav[n++]=H[ck&15];hostSavN=n;
    int p=S.pts;game_init(5);assert(hasSave);P(K_A);assert(mode==PLAY&&S.pts==p&&S.quest==Q_DONE&&!S.money&&!S.pet&&!S.les[0]&&npc[N_NGHE].z==255);
    memcpy(hostSav,keep,400);hostSavN=kn;game_init(99);P(K_A);assert(mode==PLAY&&S.pet);}
+  /* ================= chương 2: mùa hạ, hang Phượng trên đỉnh núi ================= */
+  {int pl=S.played;
+  /* chưa xong chương trước thì các hang còn đóng; đỉnh núi thì lên được */
+  at(Z_DINH,12,5,1);F(0,3);shot("70_dinh_nui");F(K_UP,40);assert(mode==DLG&&zone==Z_DINH&&!strcmp(dlgName,"Hang Phượng"));skip();
+  at(Z_DINH,10,10,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Bia đá đỉnh núi"));skip();
+  at(Z_SAN,32,13,1);P(K_A);assert(mode==DLG&&zone==Z_SAN);skip();assert(mode==PLAY&&zone==Z_SAN);   /* giếng mây: chưa xuống được */
+  {const char*t=todo();assert(t==T_TODO[0][0]);}
+  callChapter(2,"71_chuong_2");assert(month()==4&&ngay()==1&&season()==1&&S.played==pl&&palNow[C_G2]==pals[1][C_G2]&&!strcmp(seasonName[season()],"Mùa hạ"));
+  at(Z_DINH,12,5,1);F(K_UP,40);assert(mode==DLG&&zone==Z_DINH);skip();   /* chưa học phép của chương: hang vẫn đóng */
+  talkTo(N_VAN);F(0,30);shot("72_co_van_ngu_hanh");skip();assert(mode==RUNE&&runeK==3&&runeMode==3);F(0,3);shot("73_bua_goi_mam");drawRune();drawRune();assert(mode==DLG&&(S.spells&8)&&S.cq==CQ_CAVE&&S.it[I_HATDEN-2]>=3);skip();
+  F(0,3);shot("74_sau_o_phep");
+  S.it[I_HOADEN-2]=0;grow(1,I_HOADEN,2);
+  travel(Z_HPHUONG,11,17);assert(zone==Z_HPHUONG&&cvi==0&&nco==12);F(0,3);shot("75_hang_phuong");S.energy=EMAX;
+  at(zone,12,16,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Biển gỗ"));skip();
+  at(zone,7,15,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Cửa đá"));skip();
+  zapWrong(7,16,2,0,6,16);zap(7,16,2,1,6,16);zap(16,16,3,1,17,16);assert(cbit(nodeAt(7,14)));   /* hai đèn sáng: cửa mở */
+  at(zone,7,14,1);P(K_A);assert(mode==DLG&&dlgName==elName[1]);F(0,30);shot("76_tinh_linh_lua");skip();
+  zapWrong(7,14,1,1,7,13);{int e=S.energy;F(K_UP,30);assert(S.energy==e-15&&toastT);}   /* chạm tinh linh đang nghịch thì mất sức */
+  zap(7,14,1,0,7,13);
+  at(zone,10,11,3);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Hạt mầm"));skip();
+  {int x,y;mmxy(15,11,&x,&y);touch(x,y);int n=0;while(autoN&&n++<400)F(0,1);assert(!((px>>4)>=13&&((py-2)>>4)>=10&&((py-2)>>4)<=12));}   /* chưa có cầu: không qua khe được */
+  zapWrong(10,11,3,2,11,11);zap(10,11,3,3,11,11);at(zone,12,11,3);F(0,3);shot("77_cau_day_leo");
+  zap(16,10,1,1,16,9);
+  /* đẩy đá: đẩy lệch thì chạm bia cho đá về chỗ cũ; đè lên bệ đá thì cửa mở */
+  shove(14,7,1,1);assert(cstone(14,6)>=0);at(zone,17,7,3);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Bia đá"));skip();assert(cstone(14,7)>=0&&cstone(14,6)<0);
+  at(zone,11,6,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Cửa đá"));skip();
+  shove(14,7,2,8);shove(6,7,1,1);assert(cbit(nodeAt(11,5))&&cstone(6,6)>=0);F(0,3);shot("78_be_da");
+  /* chưa có lễ vật thì tượng chỉ nhắc; có 2 hoa đèn thì nhận dấu ấn Lửa */
+  {int h=S.it[I_HOADEN-2];S.it[I_HOADEN-2]=1;at(zone,11,3,1);P(K_A);assert(mode==DLG&&dlgName==altName[0]&&S.cq==CQ_CAVE);skip();S.it[I_HOADEN-2]=h;
+   {int sv=hostSaves;P(K_A);assert(mode==DLG&&S.cq==CQ_REPORT&&S.it[I_HOADEN-2]==h-2&&nseal()==1);F(0,30);shot("79_tuong_phuong");skip();F(0,2);assert(hostSaves==sv+1);}   /* nhận dấu ấn xong là lưu ngay */P(K_A);assert(mode==DLG);skip();assert(S.it[I_HOADEN-2]==h-2);}
+  leaveCave(11,19,Z_DINH);assert(mode==DLG&&dlgName==npcName[N_KHAI]&&(S.fl2&1));F(0,30);shot("80_anh_khai_dinh_nui");skip();
+  talkTo(N_KHAI);skip();assert(mode==PLAY);
+  {int m=S.money,p=S.pts;talkTo(N_TUNG);skip();assert(mode==END&&S.ch==3&&S.cq==CQ_CALL&&S.money==m+30&&S.pts==p+20);card_("81_het_chuong_2");}
+  assert(!chReady()&&npc[N_KHAI].z==Z_SAN);
+  /* tắt máy giữa chừng: hang đã qua vẫn nhớ */
+  {int cv=S.cv[0];game_init(7);assert(hasSave);P(K_A);assert(mode==PLAY&&S.cv[0]==cv&&S.ch==3&&(S.spells&8)&&season()==1&&palNow[C_G2]==pals[1][C_G2]);}
+  travel(Z_HPHUONG,11,17);assert(cbit(nodeAt(11,5))&&cbit(nodeAt(7,13))&&cstone(14,7)>=0);at(zone,11,3,1);P(K_A);assert(mode==DLG);skip();
+  /* gọi mầm ở vườn hết hạt thì nhắc; rung chuông chưa học */
+  sleep_();assert(!chReady());sleep_();assert(chReady());}
+  /* ================= chương 3: mùa thu, hang Lân trong rừng trúc ================= */
+  {callChapter(3,"82_chuong_3");assert(month()==7&&season()==2);
+  learn(4);
+  /* rung chuông ở xóm nhà sàn: nghê con chạy lại */
+  {int b=S.bond;travel(Z_NHA,20,12);spell(4);assert(S.bond==b+1&&(S.petf&PF_PET));spell(4);assert(S.bond==b+1);}
+  S.it[I_COM-2]=0;if(S.money<40)S.money=40;travel(Z_CHO,12,11);talkTo(N_MAN);skip();assert(mode==SHOP&&shopN==4);P(K_DOWN);P(K_DOWN);P(K_DOWN);P(K_A);P(K_A);assert(S.it[I_COM-2]==2);P(K_B);F(0,8);
+  /* sương che lối: phải gọi gió */
+  at(Z_RUNG,12,5,1);F(K_UP,40);assert(mode==DLG&&zone==Z_RUNG&&!strcmp(dlgName,"Hang Lân"));F(0,30);shot("83_suong_che_hang_lan");skip();
+  at(Z_RUNG,12,6,1);spell(2);assert(fogOff);travel(Z_HLAN,11,16);assert(zone==Z_HLAN&&cvi==1);S.energy=EMAX;F(0,3);shot("84_hang_lan");
+  at(zone,5,14,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Đá pha lê"));skip();zapWrong(5,14,1,1,5,13);zap(5,14,1,4,5,13);
+  /* đẩy lệch lên trên rồi chạm bia; sau đó đẩy xuống chỗ nước nông làm đá kê */
+  at(zone,8,11,3);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Chỗ nước nông"));skip();
+  shove(6,11,1,1);at(zone,5,12,2);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Bia đá"));skip();assert(cstone(6,11)>=0);
+  {int x,y;mmxy(12,11,&x,&y);touch(x,y);int n=0;while(autoN&&n++<400)F(0,1);assert(!((px>>4)>=10&&((py-2)>>4)>=10&&((py-2)>>4)<=12));}
+  shove(6,11,3,3);assert(cbit(nodeAt(9,11))&&cstone(9,11)<0);at(zone,10,11,3);F(0,3);shot("85_da_ke");
+  zapWrong(18,10,1,0,18,9);zap(18,10,1,3,18,9);
+  shove(9,6,2,4);shove(5,6,1,1);assert(!cbit(nodeAt(11,4))&&toastT);shove(14,6,3,4);shove(18,6,1,1);assert(cbit(nodeAt(11,4)));F(0,3);shot("86_hai_be_da");
+  at(zone,11,3,1);P(K_A);assert(mode==DLG&&S.cq==CQ_REPORT&&!S.it[I_COM-2]&&nseal()==2);F(0,30);shot("87_tuong_lan");skip();
+  /* vào lại hang: tảng đá dành cho chỗ nước nông không hiện lại, đá kê vẫn còn */
+  leaveCave(11,19,Z_RUNG);assert(mode==DLG&&dlgName==npcName[N_KHAI]);skip();
+  spell(2);travel(Z_HLAN,11,16);assert(cstone(6,11)<0&&cstone(9,6)>=0&&cov[11*MAPW+9]==2);leaveCave(11,19,Z_RUNG);assert(mode==PLAY);
+  talkTo(N_TUNG);skip();card_("88_het_chuong_3");sleep_();sleep_();}
+  /* ================= chương 4: mùa đông, hang Quy sau thác Bạc ================= */
+  {callChapter(4,"89_chuong_4");assert(month()==10&&season()==3);
+  learn(5);assert(S.it[I_HATSAM-2]>=2);
+  S.it[I_SAM-2]=0;grow(2,I_SAM,1);
+  travel(Z_THAC,12,11);F(0,3);shot("90_thac_bac");
+  travel(Z_HQUY,6,17);assert(zone==Z_HQUY&&cvi==2);S.energy=EMAX;F(0,3);shot("91_hang_quy");
+  at(zone,9,16,3);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Bãi cạn"));skip();
+  zapWrong(9,16,3,0,10,16);zap(9,16,3,5,10,16);assert(cbit(nodeAt(11,16)));at(zone,12,16,3);F(0,3);shot("92_dap_dat");
+  zapWrong(16,14,1,0,16,13);zap(16,14,1,5,16,13);
+  zap(6,10,2,1,5,10);zap(17,10,3,1,18,10);assert(!cbit(nodeAt(11,8)));zap(9,12,3,1,11,12);assert(cbit(nodeAt(11,8)));F(0,3);shot("93_den_giua_nuoc");   /* đèn giữa nước: phép bay xa hai ô */
+  zap(11,10,1,4,11,9);
+  shove(9,6,3,3);shove(12,6,1,2);assert(cbit(nodeAt(12,4)));
+  {int n=S.it[I_SAM-2];at(zone,11,3,1);P(K_A);assert(mode==DLG&&S.cq==CQ_REPORT&&S.it[I_SAM-2]==n-1&&nseal()==3);}F(0,30);shot("94_tuong_quy");skip();
+  leaveCave(6,19,Z_THAC);assert(mode==DLG&&dlgName==npcName[N_KHAI]);skip();
+  talkTo(N_TUNG);skip();card_("95_het_chuong_4");
+  at(Z_SAN,32,13,1);P(K_A);assert(mode==DLG&&zone==Z_SAN&&!strcmp(dlgName,"Giếng mây"));skip();assert(mode==PLAY&&zone==Z_SAN);   /* đủ ba dấu ấn nhưng thầy chưa gọi */
+  sleep_();sleep_();}
+  /* ================= chương 5: tháng Chạp, hang Long dưới giếng mây ================= */
+  {callChapter(5,"96_chuong_5");assert(month()==12&&ngay()==1&&npc[N_KHAI].z==Z_HLONG);
+  at(Z_SAN,32,13,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Giếng mây"));F(0,30);shot("97_gieng_may");skip();while(mode==TRANS)F(0,1);assert(zone==Z_HLONG&&cvi==3);S.energy=EMAX;F(0,3);shot("98_hang_long");
+  {int e=S.energy;
+  zap(5,22,1,0,5,21);zap(18,18,1,1,18,17);zap(13,15,2,3,12,15);zap(5,14,1,4,5,13);zap(8,11,3,4,9,11);zap(13,11,3,5,14,11);zap(18,10,1,3,18,9);
+  zap(6,7,2,1,5,7);zap(17,7,3,1,18,7);assert(cbit(nodeAt(11,5)));zap(11,7,1,5,11,6);assert(e-S.energy==10*CASTCOST);}   /* cả hang cần 10 lần dùng phép: đủ sức */
+  at(zone,11,4,1);F(0,3);shot("99_ngoc_nuoc");
+  at(zone,11,3,1);P(K_A);assert(mode==DLG&&dlgName==npcName[N_KHAI]);F(0,30);shot("100_anh_khai_va_ngoc");
+  {int n=0,sao=0,rong=0;while(mode==DLG&&n++<900){if(!strcmp(dlgName,"Cây sáo trúc")&&!sao){sao=1;F(0,30);shot("101_tieng_sao");}if(!strcmp(dlgName,"Rồng")&&!rong){rong=1;F(0,30);shot("102_rong_thuc");}P(K_A);}assert(sao&&rong&&mode==PLAY);}
+  assert(S.cq==CQ_REPORT&&nseal()==4);
+  talkTo(N_KHAI);skip();at(zone,11,3,1);P(K_A);assert(mode==DLG&&dlgName==altName[3]);skip();
+  leaveCave(11,25,Z_SAN);assert(mode==PLAY);
+  {int p=S.pts;talkTo(N_TUNG);skip();assert(mode==END&&S.ch==6&&S.pts==p+50&&S.day%120==0&&month()==1&&zone==Z_PHONG&&cardFest);F(0,2);assert(musicSong==2);card_("103_het_truyen");F(0,3);shot("104_nam_moi");}
+  /* hết truyện vẫn chơi tiếp: học bài, thăm hang cũ, lịch sang năm mới */
+  assert(season()==0&&npc[N_KHAI].z==Z_SAN&&!chReady());{const char*t=todo();assert(t!=T_TODO[3][0]);}
+  talkTo(N_TUNG);skip();talkTo(N_KHAI);skip();assert(mode==PLAY);
+  at(Z_SAN,32,13,1);P(K_A);skip();while(mode==TRANS)F(0,1);assert(zone==Z_HLONG&&npc[N_KHAI].z!=Z_HLONG);leaveCave(11,25,Z_SAN);
+  sleep_();assert(S.day%120==1&&lessonOpen());P(K_START);P(K_R);P(K_R);F(0,2);shot("105_so_tay_dau_an");P(K_B);F(0,8);
+  printf("het truyen: ngay choi thu %d, %d diem (ba nha kia %d, %d, %d), %d dong\n",S.played+1,S.pts,housePts(0),housePts(1),housePts(2),S.money);}
+  /* mã lưu TM2 của bản đời sống ở trường vẫn nạp được: chưa có chương nào, phép mới chưa học */
+  {static const char H[]="0123456789ABCDEF";char keep[400];int kn=hostSavN;memcpy(keep,hostSav,400);u8 ck=0x5a;const u8*q=(const u8*)&S;int n=0;hostSav[n++]='T';hostSav[n++]='M';hostSav[n++]='2';
+   for(int i=0;i<OLDSZ2;i++){hostSav[n++]=H[q[i]>>4];hostSav[n++]=H[q[i]&15];ck=ck*31+q[i];}hostSav[n++]=H[ck>>4];hostSav[n++]=H[ck&15];hostSavN=n;
+   int d=S.day;game_init(5);assert(hasSave);P(K_A);assert(mode==PLAY&&S.quest==Q_DONE&&!S.ch&&!S.cq&&!nseal()&&S.spells==7&&S.played==d&&S.pet&&chReady());
+   memcpy(hostSav,keep,400);hostSavN=kn;game_init(99);P(K_A);assert(mode==PLAY&&S.ch==6&&nseal()==4);}
   /* đi lung tung 30.000 khung: không kẹt trong tường, không văng khỏi bản đồ, qua lại được các khu */
   {int seen[NZONE]={0},k=0;u32 r=7;for(int i=0;i<30000;i++){if(i%37==0){r=r*1103515245u+12345u;static const u32 ks[10]={K_UP,K_DOWN,K_LEFT,K_RIGHT,K_UP|K_B,K_LEFT|K_UP,K_A,K_X,K_START,K_Y};k=ks[(r>>16)%10];}
       if(i%900==0&&mode==PLAY){int x,y;r=r*1103515245u+12345u;if(i%1800==0){const Warp*w=&Z->warp[(r>>9)%Z->nwarp];mmxy(w->x0,w->y0,&x,&y);}else mmxy((r>>8)%MAPW,(r>>20)%MAPH,&x,&y);touch(x,y);while(autoN&&mode==PLAY)F(0,1);}
       F(mode==PLAY?k:i%7==6?K_B:(i&1?K_A:0),1);seen[zone]=1;if(mode==PLAY)assert(!wallAt(px,py)&&px>=0&&py>=0&&px<MAPW*16&&py<MAPH*16);}
     int n=0;for(int z=0;z<NZONE;z++)n+=seen[z];printf("di lung tung: qua %d/%d khu, ngay %d\n",n,NZONE,S.day+1);assert(n>=6);}
+  /* đi lung tung trong bốn hang, mỗi hang ba kiểu: chưa giải gì, giải một nửa, đã mở hết. Dùng đủ 6 phép, đẩy đá, chạm bia */
+  {u32 r=99;int casts=0,moved=0;static const u32 ks[12]={K_UP,K_DOWN,K_LEFT,K_RIGHT,K_UP,K_LEFT,K_A,K_X,K_R,K_L,K_RIGHT|K_B,K_UP|K_B};
+   for(int c=0;c<4;c++)for(int v=0;v<3;v++){S.quest=Q_DONE;S.ch=c+2;S.cq=CQ_CAVE;S.spells=63;S.cv[c]=v==0?0:v==1?0x2aaa&(hash(c)|0x1111):0x7fff;const Warp*w=0;
+     for(int z=0;z<NZONE;z++)for(int i=0;i<zones[z].nwarp;i++)if(zones[z].warp[i].to==Z_HPHUONG+c)w=&zones[z].warp[i];if(c==3)w=&wellW;
+     int k=0;for(int i=0;i<7000;i++){if(i%2300==0){mode=PLAY;toastT=0;S.energy=EMAX;setzone(w->to);px=w->tx*16+8;py=w->ty*16+10;autoN=0;}
+       if(i%29==0){r=r*1103515245u+12345u;k=ks[(r>>16)%12];}
+       if(i%700==350&&mode==PLAY&&cvi>=0){int x,y;r=r*1103515245u+12345u;mmxy((r>>8)%MAPW,(r>>20)%MAPH,&x,&y);touch(x,y);while(autoN&&mode==PLAY)F(0,1);}
+       int e=S.energy,sx=cs[0].x+cs[0].y*64+cs[1].x*7;F(mode==PLAY?k:i%7==6?K_B:(i&1?K_A:0),1);if(S.energy==e-CASTCOST)casts++;if(cvi>=0&&sx!=cs[0].x+cs[0].y*64+cs[1].x*7)moved++;
+       if(mode==PLAY)assert(!wallAt(px,py)&&px>=0&&py>=0&&px<MAPW*16&&py<MAPH*16);
+       if(cvi>=0)for(int j=0;j<NCS;j++)if(cs[j].on)assert(tileCh(cs[j].x,cs[j].y)=='e'&&!Z->sol[cs[j].y*MAPW+cs[j].x]);}}
+   printf("lung tung trong hang: %d lan dung phep, da lan %d lan\n",casts,moved);assert(casts>100);}
   printf("truong may ok\n");return 0;}

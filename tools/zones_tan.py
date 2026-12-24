@@ -1,11 +1,12 @@
 # Trường Mây: hình và các khu của game trường phép trên núi Tản. Được tools/zones.py chạy khi GAME=tan.
 # Dùng lại các hàm vẽ của art.py (person, roof, clumps, outline...) và lớp Zone của zones.py.
 _n0=len(SPR)
-SOLIDCH+='yjuha'
-COL_EXTRA={'y':'X2','t':'J3','j':'J1','n':'K3','u':'K1','e':'J1','h':'A0','a':'W1'}
+SOLIDCH+='yjuhao'
+COL_EXTRA={'y':'X2','t':'J3','j':'J1','n':'K3','u':'K1','e':'J1','h':'A0','a':'W1','o':'O0'}
 BIG_EXTRA={'HALL':'R3','NHASAN':'S2'}
 SHW_EXTRA={'PINE':14,'LANTERN':5,'STELE':9,'CRANE0':5,'CRANE1':5,'BANNER0':3,'BANNER1':3,'BANNER2':3,'BANNER3':3,
-  'DA':7,'LANTERN0':5,'RUA0':12,'RUA1':12,'MANGDA':5,'BIEN':5,'RAO':0,'DOM0':5,'DOM1':5,'DOMN0':4,'DOMN1':4,'NGHE0':8,'NGHE1':8,'NOI':7,'CHUONG':16}
+  'DA':7,'LANTERN0':5,'RUA0':12,'RUA1':12,'MANGDA':5,'BIEN':5,'RAO':0,'DOM0':5,'DOM1':5,'DOMN0':4,'DOMN1':4,'NGHE0':8,'NGHE1':8,'NOI':7,'CHUONG':16,
+  'PHALE':6,'TUONGPH':12,'TUONGQUY':14,'TUONGLAN':12,'TUONGLONG':14,'BENGOC':6,'TLKIM0':5,'TLKIM1':5,'TLMOC0':5,'TLMOC1':5,'TLTHO0':5,'TLTHO1':5,'TLNUOC0':5,'TLNUOC1':5}
 def PAINT_EXTRA(z,M,hard,soft,isin,shade,n1,n2,n3,xx,yy):
     H,W=M.shape
     # biển mây quanh núi: những đụn mây tròn, sáng ở trên
@@ -67,6 +68,11 @@ def PAINT_EXTRA(z,M,hard,soft,isin,shade,n1,n2,n3,xx,yy):
     if am.any():
         shade(am,['U0','W0','W1'],n1*.5+n2*.4,[.3,.62]); rip=am&(n2>.6)&((yy%7)==3)&(((xx+yy*3)%14)<4); M[rip]=ci('W2')
         M[am&~np.roll(am,3,0)]=ci('O1'); M[am&(n3>.99)]=ci('Q3')
+    # khe sâu trong hang: tối dần xuống dưới, mép trên lộ vách đá
+    om=isin(hard,'o')
+    if om.any():
+        shade(om,['O0','O1','U0'],n1*.5+n2*.5,[.55,.85])
+        M[om&~np.roll(om,7,0)]=ci('A0'); M[om&~np.roll(om,3,0)]=ci('J0'); M[om&~np.roll(om,1,0)]=ci('J1')
 # ------------------------------------------------------------ hình
 # giảng đường: nhà gỗ lớn trên nền đá, hai tầng mái cong, bậc thềm ở giữa
 im=new(184,112);d=dr(im)
@@ -356,6 +362,120 @@ im=new(40,36);d=dr(im);d.rectangle([4,16,35,34],fill=ci('K2'));d.rectangle([12,2
 for x in range(4,36,6): d.line([x,16,x,34],fill=ci('K1'))
 im=thatch(im,0,2,39,18,14)
 add('CHUONG',outline(im),20,34)
+# ---- giai đoạn 4: bốn hang thử thách (hang Phượng, Lân, Quy, Long), đỉnh núi, thác Bạc
+# bệ đá: chưa lún, đã lún (sáng lên)
+for f in(0,1):
+    im=new(16,16);d=dr(im)
+    d.rectangle([1,1+f,14,14],fill=ci('J2' if not f else 'J1'));d.rectangle([1,1+f,14,14],outline=ci('A0'))
+    d.rectangle([4,4+f,11,11],outline=ci('J0' if not f else 'H1'));d.rectangle([6,6+f,9,9],fill=ci('J0' if not f else 'Q2'))
+    if not f: d.line([2,2,13,2],fill=ci('J3'))
+    add('BEDA%d'%f,im,0,0)
+# hạt mầm bên mép khe; cầu dây leo nằm ngang, nằm dọc
+im=new(16,16);d=dr(im)
+d.ellipse([5,9,10,13],fill=ci('K2'));d.line([8,9,8,5],fill=ci('V1'));d.line([8,6,5,4],fill=ci('V2'));d.line([8,5,11,3],fill=ci('V2'));d.point([8,4],fill=ci('Q2'))
+add('MAMNON',im,0,0)
+def dayleo(v):
+    im=new(16,16);d=dr(im)
+    d.rectangle([0,3,15,12],fill=ci('F1'))
+    for y in(3,7,12): d.line([0,y,15,y],fill=ci('F0' if y!=7 else 'F2'))
+    for x in range(1,16,4): d.line([x,4,x+2,11],fill=ci('F3'))
+    for x,y in((3,2),(11,13),(7,1)): d.point([x,y],fill=ci('V2'));d.point([x+1,y],fill=ci('V1'))
+    return im.transpose(Image.ROTATE_90) if v else im
+add('DAYLEOH',dayleo(0),0,0); add('DAYLEOV',dayleo(1),0,0)
+# đá pha lê chắn lối
+im=new(16,24);d=dr(im)
+d.polygon([(4,22),(2,10),(5,4),(8,10),(8,22)],fill=ci('X2'));d.polygon([(8,22),(8,6),(11,0),(14,8),(13,22)],fill=ci('X3'));d.polygon([(5,22),(6,14),(9,12),(11,22)],fill=ci('X1'))
+d.line([5,5,5,18],fill=ci('Z0'));d.line([11,2,11,14],fill=ci('Z0'));d.point([4,9],fill=ci('Q3'));d.point([12,6],fill=ci('Q3'))
+add('PHALE',outline(im,'U0'),8,22)
+# bãi cạn: chỗ nước nông lấp lánh, đắp đất lên được
+im=new(16,16);d=dr(im)
+for x,y in((3,4),(10,3),(6,9),(12,11),(2,12)): d.point([x,y],fill=ci('Q3'));d.point([x+1,y],fill=ci('W3'))
+d.ellipse([5,5,10,8],fill=ci('W2'));d.ellipse([8,10,12,12],fill=ci('W2'));d.point([7,6],fill=ci('J2'));d.point([10,11],fill=ci('J2'))
+add('BAICAN',im,0,0)
+# tinh linh nghịch của bốn hành còn lại (hành Hỏa là Đốm): 2 khung lúc nghịch, 2 khung lúc đã dịu
+def tl_kim(d,f,calm):       # chuông đồng tí hon
+    y=3 if calm else 0
+    d.polygon([(8,1+f+y),(12,5+y),(13,12),(15,14),(1,14),(3,12),(4,5+y)],fill=ci('S2'));d.polygon([(8,2+f+y),(10,6+y),(10,12),(5,12),(5,6+y)],fill=ci('Z1'))
+    d.line([1,14,15,14],fill=ci('S1'));d.rectangle([7,15,8,16],fill=ci('S1'))
+    if calm: d.line([5,9,6,9],fill=ci('O1'));d.line([9,9,10,9],fill=ci('O1'))
+    else: d.point([6,8],fill=ci('O1'));d.point([10,8],fill=ci('O1'));d.line([7,11,9,11],fill=ci('E1'));d.point([0+f,3],fill=ci('Q0'));d.point([15-f,5],fill=ci('Q0'))
+def tl_moc(d,f,calm):       # búi dây leo
+    d.ellipse([2,5,13,16],fill=ci('F1'));d.ellipse([4,6,11,13],fill=ci('F3'))
+    if calm: d.line([5,10,6,10],fill=ci('O1'));d.line([9,10,10,10],fill=ci('O1'));d.arc([3,4,12,15],200,340,fill=ci('V2'))
+    else:
+        d.point([6,9],fill=ci('O1'));d.point([10,9],fill=ci('O1'));d.line([7,12,9,12],fill=ci('F0'))
+        for x,s_ in((2,-1),(13,1),(8,0)): d.line([x,6,x+s_*(2+f),1+f],fill=ci('V1'));d.point([x+s_*(2+f),f],fill=ci('V2'))
+def tl_tho(d,f,calm):       # cục đất tròn
+    d.ellipse([1,5+f,14,16],fill=ci('K1'));d.ellipse([3,5+f,12,13],fill=ci('K2'));d.point([4,8+f],fill=ci('J3'));d.point([11,12],fill=ci('J3'));d.point([9,7+f],fill=ci('K4'))
+    if calm: d.line([5,11,6,11],fill=ci('O1'));d.line([9,11,10,11],fill=ci('O1'));d.line([8,5,8,2],fill=ci('V1'));d.point([7,2],fill=ci('V2'));d.point([9,1],fill=ci('V2'))
+    else: d.point([6,10+f],fill=ci('O1'));d.point([10,10+f],fill=ci('O1'));d.line([7,13,9,13],fill=ci('K0'));d.point([0,4-f],fill=ci('L2'));d.point([14,3+f],fill=ci('L2'));d.point([3,2+f],fill=ci('L1'))
+def tl_nuoc(d,f,calm):      # giọt nước to
+    d.polygon([(8,1+f),(12,8),(13,12),(10,16),(5,16),(2,12),(3,8)],fill=ci('W2'));d.polygon([(8,4+f),(10,9),(10,13),(6,13),(5,9)],fill=ci('W3'));d.point([6,8],fill=ci('Z0'))
+    if calm: d.line([5,12,6,12],fill=ci('U0'));d.line([9,12,10,12],fill=ci('U0'))
+    else: d.point([6,11],fill=ci('U0'));d.point([10,11],fill=ci('U0'));d.line([7,14,9,14],fill=ci('U0'));d.point([1-f+1,3],fill=ci('W3'));d.point([14+f-1,4],fill=ci('W3'))
+for n_,fn,oc in(('TLKIM',tl_kim,'K0'),('TLMOC',tl_moc,'F0'),('TLTHO',tl_tho,'K0'),('TLNUOC',tl_nuoc,'U0')):
+    for f in(0,1):
+        im=new(16,18);d=dr(im);fn(d,f,0);add(n_+'%d'%f,outline(im,oc),8,17)
+        im=new(16,18);d=dr(im);fn(d,f,1);add(n_+'N%d'%f,outline(im,oc),8,17)
+# tượng đá ba linh vật (Quy dùng lại bia đá trên lưng rùa) và bệ ngọc nước
+im=new(32,38);d=dr(im)      # phượng: cổ cao, mào, đuôi xòe
+d.rectangle([6,32,25,37],fill=ci('J1'));d.line([6,32,25,32],fill=ci('J3'))
+d.ellipse([9,16,22,30],fill=ci('J2'));d.polygon([(20,20),(30,10),(31,22),(26,32),(20,28)],fill=ci('J1'))
+for x,y in((27,13),(29,18),(27,24)): d.line([21,24,x,y],fill=ci('J3'))
+d.line([12,18,9,7],fill=ci('J2'),width=3);d.ellipse([5,2,12,9],fill=ci('J2'));d.polygon([(5,5),(0,7),(5,8)],fill=ci('J1'))
+d.line([8,2,7,0],fill=ci('J3'));d.line([10,2,11,0],fill=ci('J3'));d.point([8,5],fill=ci('O1'))
+d.line([13,30,13,32],fill=ci('J0'));d.line([18,30,18,32],fill=ci('J0'));d.arc([10,18,20,28],20,160,fill=ci('J0'))
+add('TUONGPH',outline(im,'A0'),16,36)
+im=new(32,34);d=dr(im)      # kỳ lân: nằm khoanh chân, một sừng, bờm
+d.rectangle([4,28,27,33],fill=ci('J1'));d.line([4,28,27,28],fill=ci('J3'))
+d.ellipse([8,14,28,28],fill=ci('J2'));d.rectangle([10,24,14,28],fill=ci('J1'));d.rectangle([21,24,25,28],fill=ci('J1'))
+d.ellipse([2,4,15,18],fill=ci('J2'));d.arc([1,3,16,19],200,20,fill=ci('J3'));d.line([8,4,9,0],fill=ci('J3'));d.point([5,10],fill=ci('O1'));d.point([10,10],fill=ci('O1'));d.arc([5,10,11,15],20,160,fill=ci('J0'))
+for x in(13,17,21): d.arc([x,14,x+6,20],180,360,fill=ci('J0'))
+d.arc([24,10,31,18],270,90,fill=ci('J3'))
+add('TUONGLAN',outline(im,'A0'),16,32)
+im=new(36,40);d=dr(im)      # rồng: thân uốn ba khúc, đầu ngẩng
+d.rectangle([5,34,30,39],fill=ci('J1'));d.line([5,34,30,34],fill=ci('J3'))
+d.arc([4,18,22,34],0,360,fill=ci('J2'),width=4);d.arc([14,8,32,26],180,90,fill=ci('J2'),width=4);d.line([14,17,12,8],fill=ci('J2'),width=4)
+d.ellipse([6,0,18,10],fill=ci('J2'));d.polygon([(6,5),(0,7),(6,9)],fill=ci('J1'));d.line([12,1,15,-2+2],fill=ci('J3'));d.line([15,2,19,0],fill=ci('J3'));d.point([10,4],fill=ci('O1'))
+for x,y in((8,26),(18,30),(24,14),(28,20)): d.point([x,y],fill=ci('J0'));d.point([x+1,y+1],fill=ci('J3'))
+d.line([2,9,0,12],fill=ci('J3'));d.line([3,10,2,14],fill=ci('J3'))
+add('TUONGLONG',outline(im,'A0'),18,38)
+im=new(36,30);d=dr(im)      # rùa: mai khum có vân lục giác, đầu ngẩng
+d.rectangle([4,24,31,29],fill=ci('J1'));d.line([4,24,31,24],fill=ci('J3'))
+d.ellipse([6,6,30,25],fill=ci('J2'));d.arc([6,6,30,25],180,360,fill=ci('J3'))
+for x,y in((14,9),(21,9),(10,15),(18,15),(25,15)): d.polygon([(x,y),(x+3,y-2),(x+6,y),(x+6,y+4),(x+3,y+6),(x,y+4)],outline=ci('J0'))
+d.ellipse([0,10,9,18],fill=ci('J2'));d.point([3,13],fill=ci('O1'));d.line([1,16,5,16],fill=ci('J0'))
+d.rectangle([8,22,12,25],fill=ci('J1'));d.rectangle([24,22,28,25],fill=ci('J1'));d.line([30,18,34,20],fill=ci('J2'))
+add('TUONGQUY',outline(im,'A0'),18,28)
+im=new(16,16);d=dr(im)      # chỗ nước nông chờ đá: vòng đá mờ dưới nước; đất đã đắp
+d.ellipse([2,3,13,12],outline=ci('W3'));d.ellipse([5,6,10,9],outline=ci('W2'));d.point([3,2],fill=ci('Q3'));d.point([12,13],fill=ci('Q3'))
+add('CHODA',im,0,0)
+im=new(16,16);d=dr(im)
+d.rectangle([0,1,15,14],fill=ci('K2'));d.rectangle([1,2,14,12],fill=ci('K3'));d.line([0,14,15,14],fill=ci('K0'));d.line([0,1,15,1],fill=ci('K4'))
+for x,y in((3,4),(9,6),(12,10),(5,10)): d.point([x,y],fill=ci('K1'));d.point([x+1,y+1],fill=ci('J3'))
+d.point([7,3],fill=ci('V2'));d.point([11,5],fill=ci('V1'))
+add('DATDAP',im,0,0)
+im=new(16,22);d=dr(im)
+d.rectangle([3,12,12,21],fill=ci('J1'));d.line([3,12,12,12],fill=ci('J3'));d.rectangle([1,19,14,21],fill=ci('J1'));d.arc([4,8,11,14],0,180,fill=ci('J0'))
+add('BENGOC',outline(im,'A0'),8,20)
+im=new(12,12);d=dr(im);d.ellipse([0,0,11,11],fill=ci('W2'));d.ellipse([1,1,9,9],fill=ci('W3'));d.ellipse([3,2,6,5],fill=ci('Q3'));d.point([4,3],fill=ci('Z0'));d.arc([0,0,11,11],20,120,fill=ci('U2'))
+add('NGOCNUOC',im,6,11)
+# thác Bạc: dải nước trắng đổ từ vách đá
+im=new(44,84);d=dr(im)
+d.rectangle([8,0,35,76],fill=ci('W2'))
+for x in range(9,35,3): d.line([x,0,x+((x*7)%3)-1,76],fill=ci('X3' if x%2 else 'Z0'))
+for x in range(11,34,6): d.line([x,6+(x*5)%20,x,30+(x*3)%30],fill=ci('W3'))
+d.polygon([(0,0),(8,0),(8,76),(3,70),(0,40)],fill=ci('J1'));d.polygon([(43,0),(35,0),(35,76),(40,68),(43,36)],fill=ci('J1'))
+d.line([7,0,7,76],fill=ci('J3'));d.line([36,0,36,76],fill=ci('J0'))
+d.ellipse([2,68,41,83],fill=ci('Z0'));d.ellipse([6,70,24,80],fill=ci('X3'));d.ellipse([22,72,38,82],fill=ci('X2'))
+add('THACBAC',im,22,82)
+# biểu tượng phép Gọi mầm, Rung chuông, Đắp đất
+im=new(16,16);d=dr(im);d.line([8,15,8,6],fill=ci('F2'),width=2);d.ellipse([2,2,8,8],fill=ci('V1'));d.ellipse([8,4,14,10],fill=ci('V2'));d.point([4,4],fill=ci('Q2'));d.line([3,15,12,15],fill=ci('K2'))
+add('I_MAM',outline(im,'F0'))
+im=new(16,16);d=dr(im);d.polygon([(8,1),(12,5),(12,11),(14,13),(1,13),(3,11),(3,5)],fill=ci('S2'));d.polygon([(8,2),(10,5),(10,11),(5,11),(5,5)],fill=ci('Z1'));d.rectangle([7,14,8,15],fill=ci('S1'));d.point([6,5],fill=ci('Q0'))
+add('I_CHUONG',outline(im,'K0'))
+im=new(16,16);d=dr(im);d.polygon([(1,14),(5,6),(8,10),(11,4),(15,14)],fill=ci('K2'));d.polygon([(5,6),(8,10),(6,14),(3,14)],fill=ci('K3'));d.line([1,14,15,14],fill=ci('K0'));d.point([11,6],fill=ci('V2'));d.point([10,7],fill=ci('V1'))
+add('I_DAT',outline(im,'K0'))
 # ------------------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8)
 for y in range(192):
@@ -447,6 +567,7 @@ N.o('NHASAN',22*16+8,17*16+14,(19,13,25,17))
 for x,y in((3,4),(14,3),(26,3),(3,17),(16,18),(15,13),(26,9)): N.tree('PINE',x,y)
 for x,y in((13,13),(3,10)): N.ot('HOADAI',x,y,(x,y,x,y))
 N.warp(29,11,29,11,'SAN',2,15,3); N.warp(8,8,8,8,'PHONG',7,9,1)
+N.rect('p',13,2,13,10); N.rect('k',13,0,13,1); N.warp(13,0,13,0,'DINH',12,15,1)    # lối lên đỉnh núi
 N.spot('SAM',20*16+8,9*16+10); N.spot('GARDEN',4*16,13*16)
 N.o('CHUONG',10*16,15*16+14,(9,14,10,15)); N.spot('NGHE',11*16+10,16*16+6); N.spot('LOC',13*16+8,15*16+10)
 # Gian nhà sàn: giường, bàn học cạnh cửa sổ, hòm gỗ, chiếu
@@ -483,6 +604,7 @@ for x,y in((17,6),(22,9),(9,12),(6,9)): R_.ot('ROCK',x,y,(x,y,x,y))
 R_.ot('BIEN',21,9,(21,9,21,9))
 R_.warp(0,10,0,10,'SAN',37,15,2); R_.warp(20,3,20,3,'HANG',12,18,1)
 R_.spot('KHAI',22*16+8,6*16+10); R_.spot('BIEN',21,9)
+R_.rect('p',12,4,12,9); R_.o('CUAHANG',12*16+8,3*16+15); R_.warp(12,3,12,3,'HLAN',11,18,1); R_.spot('KHAI3',14*16+8,5*16+10)    # hang Lân: sương che, gọi gió mới thấy lối
 # Hang Đom Đóm: phòng ba đèn đá, cửa đá, Đốm chắn lối, suối ngầm phải đẩy đá kê, rùa đá và bích họa
 HANGMAP='''
 hhhhhhhhhhhhhhhhhhhhhhhhhh
@@ -540,8 +662,154 @@ M_.rect('p',4,9,19,9); M_.rect('p',12,9,12,13)
 M_.o('STALL1',8*16,7*16+14,(6,6,9,7)); M_.o('STALL2',16*16,7*16+14,(14,6,17,7))
 M_.o('BOAT',14*16+4,16*16+6)
 for x,y in((2,5),(21,5),(2,12),(21,12),(5,13),(18,13)): M_.tree('PINE',x,y)
-for x,y in((1,8),(22,9),(10,5),(19,4)): M_.o('BAMBOO%d'%((x+y)%2),x*16+8,y*16+14); M_.T[y][x]='#'
+for x,y in((1,8),(22,7),(10,5),(19,4)): M_.o('BAMBOO%d'%((x+y)%2),x*16+8,y*16+14); M_.T[y][x]='#'
 for x,y in((4,4),(13,4)): M_.ot('HOADAI',x,y,(x,y,x,y))
 M_.ot('LANTERN',11,12,(11,12,11,12)); M_.ot('LANTERN',13,12,(13,12,13,12))
 M_.warp(12,16,12,16,'BEN',11,13,1)
+M_.rect('p',19,9,23,9); M_.warp(23,9,23,9,'THAC',1,11,3)    # đường sang thác Bạc
 M_.spot('MAN',8*16,8*16+12)
+
+# ------------------------------------------------------------ giai đoạn 4: đỉnh núi, thác Bạc, bốn hang thử thách
+D_=Zone('DINH','Đỉnh núi',24,18)
+D_.rect('y',0,0,23,1); D_.rect('y',0,16,23,17); D_.rect('y',0,0,1,17); D_.rect('y',22,0,23,17); D_.rect('k',12,16,12,17)
+D_.rect('j',6,2,17,4)
+for i,x in enumerate((8,15)): D_.o('NUI%d'%i,x*16+8,4*16+2)
+D_.o('CUAHANG',12*16+8,4*16+15); D_.rect('p',12,5,12,15); D_.rect('t',9,8,15,11)
+D_.ot('STELE',10,9,(10,9,10,9)); D_.ot('LANTERN',9,7,(9,7,9,7)); D_.ot('LANTERN',15,7,(15,7,15,7))
+for x,y in((4,5),(19,5),(4,12),(19,13),(7,14),(17,10)): D_.tree('PINE',x,y)
+for x,y in((6,9),(16,13),(14,5)): D_.ot('HOADAI',x,y,(x,y,x,y))
+D_.warp(12,17,12,17,'NHA',13,2,0); D_.warp(12,4,12,4,'HPHUONG',11,18,1)
+D_.spot('KHAI2C',14*16+8,6*16+10); D_.spot('BIADINH',10,9)
+W_=Zone('THAC','Thác Bạc',24,18)
+W_.rect('j',0,0,23,4); W_.rect('w',5,5,10,8); W_.rect('w',7,9,8,17); W_.rect('p',0,11,17,11); W_.rect('k',7,11,8,11); W_.rect('p',17,5,17,11)
+for i,x in enumerate((2,13,21)): W_.o('NUI%d'%(i%2),x*16+8,(3 if i%2 else 4)*16+2)
+W_.o('THACBAC',8*16,7*16); W_.o('CUAHANG',17*16+8,4*16+15)
+for x,y in((2,7),(12,7),(21,8),(3,14),(13,15),(20,14),(11,13)): W_.tree('PINE',x,y)
+for x,y in((14,9),(4,9),(10,14),(22,11)): W_.ot('ROCK',x,y,(x,y,x,y))
+for x,y in((20,6),(15,13),(1,9)): W_.o('BAMBOO%d'%((x+y)%2),x*16+8,y*16+14); W_.T[y][x]='#'
+W_.warp(0,11,0,11,'CHO',22,9,2); W_.warp(17,4,17,4,'HQUY',6,18,1)
+W_.spot('KHAI4',19*16+8,7*16+10)
+# Hang thử thách vẽ bằng chữ: h vách, e nền, a nước, o khe sâu. Chữ khác là đồ vật trên nền (src/tan/cave.h):
+#  L/l đèn đá nhóm 0/1, P/p bệ đá nhóm 0/1, D/d cửa đá nhóm 0/1 (mở khi mọi đèn và bệ cùng nhóm đã sáng),
+#  F K M T N tinh linh Hỏa Kim Mộc Thổ Thủy, V hạt mầm trên ô khe đầu tiên, C đá pha lê, = chỗ nước nông chờ đá, ~ bãi cạn,
+#  S tảng đá đẩy được (s: tảng dành cho chỗ nước nông, kê xong thì không hiện lại), A tượng linh vật (rộng 2 ô), R bia đặt lại đá, 1 2 bia chỉ dẫn, x măng đá
+CT={'L':(1,0),'l':(1,1),'P':(2,0),'p':(2,1),'D':(3,0),'d':(3,1),'F':(4,1),'K':(4,3),'M':(4,2),'T':(4,4),'N':(4,0),'C':(6,0),'=':(7,0),'~':(8,0),'S':(9,0),'s':(9,1),'A':(10,0),'R':(11,0),'1':(12,0),'2':(12,1)}
+def cave(key,name,rows,exitx,to,tx,ty,statue):
+    rows=rows.strip().split('\n'); h=len(rows); w=len(rows[0]); z=Zone(key,name,w,h,'h')
+    for y,r in enumerate(rows):
+        assert len(r)==w,(key,y,len(r))
+        for x,c in enumerate(r):
+            z.T[y][x]='a' if c in'a=~' else 'o' if c in'oV' else 'h' if c=='h' else 'e'
+    for y,r in enumerate(rows):
+        for x,c in enumerate(r):
+            if c in CT:
+                t,q=CT[c]; NODES.append((z.id,x,y,t*16+q))
+                if t in(1,11,12): z.solid.append((x,y,x,y))
+                if t==10: z.solid.append((x,y,x+1,y)); z.o(statue,x*16+16,y*16+14)
+                if t==11: z.ot('STELE',x,y)
+                if t==12: z.ot('BIEN',x,y)
+            if c=='V':
+                for q,(dx,dy) in enumerate(((0,1),(0,-1),(-1,0),(1,0))):
+                    if rows[y-dy][x-dx] not in 'hoaV=~':
+                        n=0
+                        while rows[y+dy*n][x+dx*n] in 'oV': n+=1
+                        NODES.append((z.id,x,y,5*16+q+(n-1)*4)); break
+                else: assert 0,(key,x,y)
+            if c=='x': z.ot('MANGDA',x,y,(x,y,x,y))
+    z.warp(exitx,h-1,exitx,h-1,to,tx,ty,0)
+    return z
+cave('HPHUONG','Hang Phượng',"""
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhheeeAeeeehhhhhhhh
+hhhhhhhhxeeeeeexhhhhhhhh
+hhhhhhhheeeeeeeehhhhhhhh
+hhhhhhhhhhhdhhhhhhhhhhhh
+hhhhhepeeeeeeeeeeeehhhhh
+hhhhheeeeeeeeeSeeeRhhhhh
+hhhhheeeeeeeeeeeeeehhhhh
+hhhhhhhhhhhhhhhhKhhhhhhh
+hhhhhe2eeeeooeeeeexhhhhh
+hhhhheeeeeeVoeeeeeehhhhh
+hhhhhxeeeeeooeeeeeehhhhh
+hhhhhhhFhhhhhhhhhhhhhhhh
+hhhhhhhDhhhhhhhhhhhhhhhh
+hhhhheeeeeee1eeeeeehhhhh
+hhhhheLeeeeeeeeeeLehhhhh
+hhhhhxeeeeeeeeeeeexhhhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+""",11,'DINH',12,5,'TUONGPH')
+cave('HLAN','Hang Lân',"""
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhheeeAeeeehhhhhhhh
+hhhhhhhhxeeeeeexhhhhhhhh
+hhhhhhhhhhhdhhhhhhhhhhhh
+hhhhepeeeeeeeeeeeepehhhh
+hhhheeeeeSeeeeSeeeeehhhh
+hhhheeeeeeeeeeeeeeeehhhh
+hhhheeeeeeeReeeeeeeehhhh
+hhhhhhhhhhhhhhhhhhThhhhh
+hhhh2eeeeaeeeeeeeeexhhhh
+hhhheesee=eeeeeeeeeehhhh
+hhhhReeeeaeeeeeeeeeehhhh
+hhhhhChhhhhhhhhhhhhhhhhh
+hhhheeeeeeeeeeeeeeexhhhh
+hhhheeeeeeee1eeeeeeehhhh
+hhhhxeeeeeeeeeeeeeeehhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+""",11,'RUNG',12,4,'TUONGLAN')
+cave('HQUY','Hang Quy',"""
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhheeeAeeeehhhhhhhh
+hhhhhhhhxeeeeeexhhhhhhhh
+hhhhhhhhaaaa=aaahhhhhhhh
+hhhhhhhheeeeeeeehhhhhhhh
+hhhhhhhheseeeeRehhhhhhhh
+hhhhhhhheeeeeeeehhhhhhhh
+hhhhhhhhhhhDhhhhhhhhhhhh
+hhhheeeeeeeMeeeeeeeehhhh
+hhhheLeeeeeeeeeeeeLehhhh
+hhhheeeee2aaaeeeeeeehhhh
+hhhhxeeeeeaLaeeeeeexhhhh
+hhhhhhhhhhhhhhhhNhhhhhhh
+hhhheeeeeeaaeeeeeeexhhhh
+hhhhee1eeeaaeeeeeeeehhhh
+hhhheeeeee~~eeeeeeeehhhh
+hhhhxeeeeeaaeeeeeeeehhhh
+hhhhhhehhhhhhhhhhhhhhhhh
+hhhhhhehhhhhhhhhhhhhhhhh
+""",6,'THAC',17,5,'TUONGQUY')
+zl=cave('HLONG','Hang Long',"""
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhheeeeAeeeeehhhhhhh
+hhhhhhheeeeeeeeeehhhhhhh
+hhhhhhhxeeeeeeeexhhhhhhh
+hhhhhhhhhhhDhhhhhhhhhhhh
+hhhheeeeeeeNeeeeeeeehhhh
+hhhheLeeeeeeeeeeeeLehhhh
+hhhhxeeeeeeeeeeeeeeehhhh
+hhhhhhhhhhhhhhhhhhThhhhh
+hhhheeeeeheeeeaeeeeehhhh
+hhhheeeeeCeeee~eeeeehhhh
+hhhhxeeeeheeeeaeeeeehhhh
+hhhhhMhhhhhhhhhhhhhhhhhh
+hhhheeeeeeeooeeeeeexhhhh
+hhhheeeeeeeoVeeeeeeehhhh
+hhhheeeeeeeooeeeeeeehhhh
+hhhhhhhhhhhhhhhhhhKhhhhh
+hhhheeeeeeeeeeeeeeeehhhh
+hhhhxeeeeeeeeeeeeeeehhhh
+hhhheeeeeeeeeeeeeeexhhhh
+hhhhhFhhhhhhhhhhhhhhhhhh
+hhhheeeeeeeeeeeeeeeehhhh
+hhhhxeeeeeee1eeeeeexhhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+hhhhhhhhhhhehhhhhhhhhhhh
+""",11,'SAN',32,13,'TUONGLONG')
+zl.o('BENGOC',8*16+8,2*16+14,(8,2,8,2)); zl.spot('NGOC',8*16+8,2*16+14); zl.spot('KHAI5',14*16+8,3*16+10)

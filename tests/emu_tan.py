@@ -46,6 +46,18 @@ for _ in range(3): key(Keys.KEY_R);perf(10)
 shot();e.memory.write_long(sy['mode'],13);run(6);perf(20);key(Keys.KEY_RIGHT);perf(20);shot()
 e.memory.write_long(sy['quizCur'],sy['suQ']);e.memory.write_long(sy['mode'],11);run(6);perf(20);shot()
 e.memory.write_long(sy['stirHit'],0);e.memory.write_long(sy['mode'],12);run(4);perf(60);shot();e.memory.write_long(sy['mode'],2);run(10);perf(30)
+# chương 5: cho sẵn 6 phép, ba dấu ấn, thầy đã gọi (ch=5, cq=2); đi bộ ra giếng mây, xuống hang Long là hang nhiều đồ vật nhất
+go('hang',12,19,400);print('ra rung truc: khu',rd('zone'));assert rd('zone')==5
+go('rung',0,10,600);print('ve san truong: khu',rd('zone'));assert rd('zone')==1
+wb(S+10,63);wb(S+108,5);wb(S+109,2);wb(S+15,100)
+for c in range(3): e.memory.write_short(S+98+c*2,0x8000)
+go('san',32,13,500);key(Keys.KEY_UP,3);key(Keys.KEY_A);run(40);shot();skip();run(40);print('hang Long: khu',rd('zone'));assert rd('zone')==15;perf(60);shot()
+ZN['hlong']=(32,56,3)
+go('hlong',5,22,200);key(Keys.KEY_UP,3)
+for _ in range(6): key(Keys.KEY_R);key(Keys.KEY_X);perf(15)      # thử lần lượt các phép lên tinh linh lửa
+skip();shot();print('trang thai hang Long: %04x'%e.memory.unsigned.read_short(S+104))
+go('hlong',18,18,300);perf(60);go('hlong',12,16,300);perf(60);shot()
+e.memory.write_long(sy['mode'],10);run(4);perf(20);shot();e.memory.write_long(sy['mode'],2);run(10)    # tấm bìa chương (màn END)
 print('mode cuoi',rd('mode'))
 print('ms moi khung, lon nhat moi doan',T,'(co 33 ms moi khung)')
 print('so khung game/giay:',end=' ');a=rd('frame');run(600);print((rd('frame')-a)/10)
