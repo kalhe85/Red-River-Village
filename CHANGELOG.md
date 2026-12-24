@@ -2,6 +2,17 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 4 (chương 2-5: bốn hang thử thách và đoạn kết; chơi được từ đầu tới hết truyện):
+  - 6 khu mới (tổng 16): Đỉnh núi (lối lên ở phía bắc Xóm nhà sàn), Thác Bạc (phía đông Chợ chân núi), hang Phượng, hang Lân (cửa hang ở Rừng trúc sương, phải gọi gió tan sương), hang Quy, hang Long (xuống qua Giếng mây ở Sân trường)
+  - Các bước của chương (`src/tan/cave.h`, `S.ch`, `S.cq`): thầy Tùng gọi sau khi xong chương trước hai hôm, cô Vân dạy phép mới và cho hạt giống, mang lễ vật vào hang (2 hoa đèn, 2 bánh cốm, 1 củ sâm mây), nhận dấu ấn, về báo thầy. Khi thầy gọi, lịch trôi tới đầu mùa của chương (mồng 1 tháng Tư, tháng Bảy, tháng Mười, tháng Chạp), cây đang trồng chín luôn, bạn nhỏ thức dậy ở nhà sàn
+  - 3 phép mới, tổng 6 (`spName`): Gọi mầm (gieo kín luống; mọc cầu dây leo), Rung chuông (vỡ đá pha lê; gọi nghê con), Đắp đất (luống ướt giữ ẩm tới hôm sau; lấp bãi cạn). Thanh phép ở màn dưới đủ 6 ô, đổi phép thì công dụng hiện ở màn trên
+  - Bộ luật chung cho hang: hang vẽ bằng chữ trong `tools/zones_tan.py`, đồ vật thành bảng `nodes`. Đèn đá, bệ đá và tảng đá đẩy, cửa đá, cầu dây leo, đá pha lê, chỗ nước nông kê đá, bãi cạn, bia đặt lại đá, biển gỗ chỉ dẫn. Tinh linh năm hành dỗ bằng phép tương khắc (nước dập lửa, lửa nung kim, kim chặt cây, rễ cây giữ đất, đất ngăn nước); chạm vào tinh linh đang nghịch thì mất sức, hết sức thì tỉnh dậy ở phòng thuốc. Mỗi hang nhuộm một màu
+  - Anh Khải đợi ở cửa hang sau mỗi thử thách; đoạn kết ở hang Long (tiếng sáo trúc của bà, Rồng thức dậy, hai anh em làm hòa), màn "Hết truyện", lịch sang mồng 5 tháng Giêng năm sau và chơi tiếp được. Lời thoại ở `src/tan/story2.h`
+  - Mùa hiện theo lịch ở màn dưới, màu cỏ lá đổi theo mùa. Sổ tay mục Môn học ghi các dấu ấn. Ba nhà kia nay mỗi ngày thêm 12-13 điểm (trước là 7-8) và tính theo số ngày đã chơi, không tính những ngày lịch trôi
+  - Chợ bán hạt hoa đèn, hạt sâm mây khi tới chương cần, kể cả khi chưa học đủ lớp Thảo dược
+  - Mã lưu đổi thành `TM3` (thêm 16 byte ở cuối: bốn hang, số ngày đã chơi, chương, bước). Mã `TM2` và `TM1` của các bản trước vẫn nạp được: chơi tiếp từ chỗ cũ, thầy Tùng gọi vào chương 2
+  - `sh test-tan.sh`: bot chơi tiếp từ đời sống ở trường qua đủ 4 hang tới màn hết truyện (ngày chơi thứ 28), thử phép sai, đẩy đá sai, tắt máy giữa chừng, nạp mã `TM2` cũ, rồi đi lung tung trong 4 hang ở ba trạng thái; 457 trang lời thoại đều vừa khung. `python3 tests/emu_tan.py` đo thêm hang Long: dưới 23 ms mỗi khung, 30 khung/giây
+  - Chưa có: các phép còn lại (mô tả ban đầu khoảng 12), khu Làng Ven Đê ngày Tết (mới là lời kể ở màn kết), trang trí phòng, lễ hội, nhạc riêng, bot đo độ dài. Chưa thử trên máy thật
 - Trường Mây, giai đoạn 3 (đời sống ở trường, mở sau khi xong chương 1):
   - 3 khu mới: Thư viện và Phòng thuốc (cửa hai bên giảng đường), Chợ chân núi (cầu gỗ ở Bến mây; chưa xong chương 1 thì ông Bảy chưa chở). Xóm nhà sàn thêm chuồng linh thú, gian nhà sàn thêm nồi đất
   - 5 môn, mỗi ngày một môn xoay vòng (`sjToday`), một bài mỗi ngày, hết bài mới thì ôn: Bùa chú (bùa thứ ba, phép Gọi gió), Thảo dược (4 câu đố cây thuốc, thưởng hạt giống), Bào chế (3 công thức, trò khuấy nồi), Linh thú (3 bài, bài đầu nhận nghê con), Sử tích (5 truyện, mỗi truyện một câu hỏi). Trả lời sai vẫn xong bài, ít điểm hơn

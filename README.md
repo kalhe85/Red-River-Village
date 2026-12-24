@@ -18,7 +18,7 @@ Game chỉ học cách chơi. Toàn bộ hình, nhạc, nhân vật, bản đồ
 
 Game thứ hai trong cùng kho, dựng trên nền của Làng Ven Đê: sau một năm ở làng, bạn nhỏ theo đò ông Bảy lên ngôi trường dạy phép ẩn trong mây trên núi Tản. Ý tưởng học kiểu trải nghiệm của Hogwarts Legacy (học trò mới ở trường phép, học phép, khám phá, gỡ một bí ẩn xưa), nhưng tên, nhân vật, phép, hình và nhạc đều tự sáng tác, dựa trên truyền thuyết Việt Nam (núi Tản Viên, tứ linh Long Lân Quy Phượng). Game không lấy gì từ Harry Potter, Hogwarts Legacy hay Stardew Valley.
 
-Bản hiện có là chương 1 trọn vẹn và đời sống ở trường (giai đoạn 3): [`release/truong-may.nds`](release/truong-may.nds). Chương 1 chơi khoảng 45-60 phút; xong chương 1 thì mở lớp học hằng ngày, chợ, bào chế, nghê con.
+Bản hiện có đã chơi được từ đầu tới hết truyện (giai đoạn 4): [`release/truong-may.nds`](release/truong-may.nds). Chương 1 chơi khoảng 45-60 phút; xong chương 1 thì mở lớp học hằng ngày, chợ, bào chế, nghê con; sau đó là chương 2-5 với bốn hang thử thách và đoạn kết.
 
 - Ngày đầu: tới Bến mây, gặp thầy Tùng, tìm 10 chỗ lạ có dấu phép, về gian nhà sàn ngủ.
 - Lễ nhập học: chọn một trong bốn nhà Long, Lân, Quy, Phượng và mặc áo màu nhà; việc tốt được cộng điểm cho nhà.
@@ -37,7 +37,16 @@ Sau chương 1 (đời sống ở trường):
 - Chợ chân núi (xuống cầu gỗ ở Bến mây): cô Mận bán hạt giống, bánh cốm; mua lá, hoa, củ, trà, cao, ngọc sương.
 - Sổ tay (START): túi đồ, bạn bè, môn học, bảng điểm bốn nhà. Thêm 3 khu: Thư viện, Phòng thuốc (hai cửa bên của giảng đường), Chợ chân núi.
 
-Chưa có: chương 2-5 (bốn hang thử thách và đoạn kết), các phép còn lại, trang trí phòng, lễ hội, nhạc riêng (đang dùng tạm nhạc của Làng Ven Đê). Chưa thử trên máy DSi thật.
+Chương 2-5 (bốn hang thử thách, mỗi mùa một hang):
+
+- Mỗi chương: thầy Tùng gọi (thời gian trôi tới đầu mùa), cô Vân dạy một phép mới, chuẩn bị quà cho linh vật, vào hang giải đố, nhận dấu ấn, về kể thầy nghe. Xong một chương thì nghỉ hai hôm thầy mới gọi tiếp.
+- Mùa hạ, hang Phượng trên Đỉnh núi (lối lên ở phía bắc Xóm nhà sàn): học Gọi mầm, quà là 2 bông hoa đèn. Mùa thu, hang Lân trong Rừng trúc sương (phải gọi gió thổi tan sương mới thấy lối): học Rung chuông, quà là 2 bánh cốm. Mùa đông, hang Quy sau Thác Bạc (phía đông Chợ chân núi): học Đắp đất, quà là 1 củ sâm mây. Tháng Chạp, hang Long dưới Giếng mây ở Sân trường.
+- 6 phép, dùng được cả ở vườn và trong hang: Gọi mầm gieo kín luống và mọc cầu dây leo qua khe; Rung chuông làm vỡ đá pha lê và gọi nghê con; Đắp đất giữ ẩm cho luống và lấp bãi cạn.
+- Trong hang: thắp đèn đá, đẩy tảng đá lên bệ đá hoặc xuống chỗ nước nông, mọc cầu, phá pha lê, và dỗ tinh linh nghịch bằng phép đúng hành: nước dập lửa, lửa nung kim, kim chặt cây, rễ cây giữ đất, đất ngăn nước. Dùng sai phép thì chỉ được nhắc. Đẩy đá sai thì chạm bia đá, đá về chỗ cũ.
+- Anh Khải lớp trên, nhà ở bãi sông hay bị lũ, đi tìm viên ngọc nước để bắt sông đứng yên. Đoạn kết ở hang Long: bạn nhỏ thổi cây sáo trúc của bà, Rồng thức dậy giảng cho hai anh em vì sao sông dữ; không ai bị đánh bại. Hết truyện thì về làng ăn Tết, rồi sang năm mới vẫn chơi tiếp được.
+- Mùa đổi theo lịch (màu cỏ, lá đổi theo mùa). Sổ tay ghi các dấu ấn đã nhận.
+
+Chưa có: các phép còn lại (mô tả ban đầu là khoảng 12, hiện có 6), khu Làng Ven Đê ngày Tết (hiện chỉ là lời kể ở màn kết), trang trí phòng, lễ hội, nhạc riêng (đang dùng tạm nhạc của Làng Ven Đê), bot đo độ dài. Chưa thử trên máy DSi thật.
 
 ![Trường Mây](docs/truong-may.png)
 
@@ -137,7 +146,7 @@ Chạy thử trên giả lập: `pip install py-desmume`, rồi `python3 tests/e
 
 - `src/core.h`: phần lõi dùng chung cho cả hai game: khung hình, vẽ hình, vẽ chữ tiếng Việt, số ngẫu nhiên
 - `src/game.c`: Làng Ven Đê: lối chơi, lời thoại, giá cả, mùa vụ
-- `src/tan/game.c`: Trường Mây: lối chơi; `src/tan/story.h` lời thoại chương 1; `src/tan/life.h`, `src/tan/lifeui.h` đời sống ở trường (môn học, bạn bè, đồ, chợ, sổ tay)
+- `src/tan/game.c`: Trường Mây: lối chơi; `src/tan/story.h` lời thoại chương 1; `src/tan/life.h`, `src/tan/lifeui.h` đời sống ở trường (môn học, bạn bè, đồ, chợ, sổ tay); `src/tan/cave.h`, `src/tan/story2.h` chương 2-5 (bốn hang thử thách, đoạn kết)
 - `src/people.h`: dân làng, quà thích, 50 câu chuyện
 - `src/food.h`: đồ bếp, 29 món ăn, món cúng ngày lễ, món dân làng thích
 - `src/nature.h`: tre, sen, chè, cây thuốc nam, cỏ dại, vò rượu, chum ướp trà

@@ -1,6 +1,6 @@
 /* Trường Mây - đời sống ở trường (giai đoạn 3): đồ trong túi, bạn bè và thầy cô (tim, truyện kể), 5 môn học,
    bào chế, nghê con, chợ chân núi. Mở ra sau khi xong chương 1 (S.quest==Q_DONE). Phần vẽ ở lifeui.h */
-static void runeStart(int k);static void save(void);static int runeMode;   /* 0 chương 1, 1 học phép mới, 2 ôn nét cũ (một lượt, không có nét mờ) */
+static void runeStart(int k);static void save(void);static int caveOpen(int c);static int runeMode;   /* 0 chương 1, 1 học phép mới, 2 ôn nét cũ (một lượt, không có nét mờ), 3 phép của chương 2-4 */
 /* ------------------------------------------------------------ đồ trong túi */
 enum{I_HATSAO,I_LASAO,I_HATDEN,I_HATSAM,I_HOADEN,I_SAM,I_TRA,I_CAO,I_NUOC,I_COM,I_NGOC,NIT};
 typedef struct{const char*name;s16 icon;u8 buy,sell;const char*desc;}Item;
@@ -186,7 +186,7 @@ static void lifeMorning(void){S.talked=0;S.gifted=0;S.petf=S.pet&&S.bond>=8&&S.d
 /* ------------------------------------------------------------ chợ chân núi: cô Mận bán hạt giống, bánh cốm; mua lá, hoa, củ, trà, cao, ngọc */
 static int shopTab,shopSel,shopN;static u8 shopL[NIT];
 static void shopBuild(void){shopN=0;
-  if(!shopTab){shopL[shopN++]=I_HATSAO;if(S.les[SJ_THAO]>=1)shopL[shopN++]=I_HATDEN;if(S.les[SJ_THAO]>=3)shopL[shopN++]=I_HATSAM;shopL[shopN++]=I_COM;}
+  if(!shopTab){shopL[shopN++]=I_HATSAO;if(S.les[SJ_THAO]>=1||caveOpen(0))shopL[shopN++]=I_HATDEN;if(S.les[SJ_THAO]>=3||caveOpen(2))shopL[shopN++]=I_HATSAM;shopL[shopN++]=I_COM;}   /* tới chương cần hoa đèn, sâm mây thì chợ bán hạt */
   else for(int k=0;k<NIT;k++)if(item[k].sell&&*itp(k))shopL[shopN++]=k;
   if(shopSel>=shopN)shopSel=shopN?shopN-1:0;}
 static void shopAct(void){if(shopSel>=shopN)return;int k=shopL[shopSel];
