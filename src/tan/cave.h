@@ -123,7 +123,7 @@ static void chapStart(void){int c=chap()-2,td=S.day%120,jump=td<chDay[c];
   S.cq=c==3?CQ_CAVE:CQ_RUNE;
   if(jump){S.day+=chDay[c]-td;ripenAll();lifeMorning();S.energy=EMAX;wake();}
   placeNpcs();card(T_CARD1[c],T_CARD2[c],jump?T_CARD3[c]:T_CARD_NOJUMP,0,c==3?"Giếng mây ở góc đông bắc sân trường.":"Cô Vân đang đợi ở giảng đường.");save();}
-static void chapRuneDone(void){int c=chap()-2,gio=c==1&&!(S.spells&4);
+static void chapRuneDone(void){int c=chap()-2,gio=c==1&&!(S.spells&4);if(gio&&!S.les[SJ_BUA])S.les[SJ_BUA]=1;   /* được tặng kèm Gọi gió thì coi như xong bài Bùa chú đầu */
   S.spells|=1<<(3+c);if(gio)S.spells|=4;cur=3+c;pts(10);S.cq=CQ_CAVE;sfx(SFX_WIN);
   if(c==0)give(I_HATDEN,3);if(c==2)give(I_HATSAM,2);
   sbeg();sadd(T_VAN_CHDONE[c]);if(gio){sadd("|");sadd(T_VAN_GIO);}dialog(npcName[N_VAN],sb,A_NONE);}

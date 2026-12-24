@@ -476,6 +476,27 @@ im=new(16,16);d=dr(im);d.polygon([(8,1),(12,5),(12,11),(14,13),(1,13),(3,11),(3,
 add('I_CHUONG',outline(im,'K0'))
 im=new(16,16);d=dr(im);d.polygon([(1,14),(5,6),(8,10),(11,4),(15,14)],fill=ci('K2'));d.polygon([(5,6),(8,10),(6,14),(3,14)],fill=ci('K3'));d.line([1,14,15,14],fill=ci('K0'));d.point([11,6],fill=ci('V2'));d.point([10,7],fill=ci('V1'))
 add('I_DAT',outline(im,'K0'))
+# biểu tượng sáu phép học thêm ở lớp Bùa chú: đom đóm, hạc, nghe đất, ong, sấm, hát ru
+im=new(16,16);d=dr(im)
+for x,y,r in((4,5,2),(11,3,1),(10,10,2),(4,12,1)): d.ellipse([x-r,y-r,x+r,y+r],fill=ci('Q2'));d.point([x,y],fill=ci('Q3'))
+d.point([7,8],fill=ci('Z1'));d.point([13,7],fill=ci('Z1'))
+add('I_DOMDOM',outline(im,'K0'))
+im=new(16,16);d=dr(im);d.ellipse([4,6,12,12],fill=ci('Z0'));d.line([11,7,14,2],fill=ci('Z0'),width=2);d.point([14,1],fill=ci('E2'));d.line([14,2,15,3],fill=ci('K2'))
+d.polygon([(4,8),(0,11),(5,11)],fill=ci('K1'));d.line([7,12,6,15],fill=ci('K2'));d.line([9,12,10,15],fill=ci('K2'));d.arc([5,7,11,12],200,340,fill=ci('X2'))
+add('I_HAC',outline(im,'K0'))
+im=new(16,16);d=dr(im);d.rectangle([0,11,15,15],fill=ci('K2'));d.line([0,11,15,11],fill=ci('F1'))
+for r,c in((3,'U2'),(6,'U1'),(9,'U0')): d.arc([8-r,10-r,8+r,10+r],180,360,fill=ci(c))
+d.point([8,13],fill=ci('Q2'))
+add('I_NGHE',outline(im,'K0'))
+im=new(16,16);d=dr(im);d.ellipse([3,5,12,12],fill=ci('Z2'));d.line([6,5,6,12],fill=ci('K0'));d.line([9,5,9,12],fill=ci('K0'));d.ellipse([4,1,9,5],fill=ci('X3'));d.ellipse([8,1,13,5],fill=ci('X2'));d.point([13,9],fill=ci('K0'))
+add('I_ONG',outline(im,'K0'))
+im=new(16,16);d=dr(im);d.ellipse([1,1,14,8],fill=ci('J2'));d.ellipse([3,2,10,6],fill=ci('J3'));d.polygon([(9,7),(5,11),(8,11),(5,15),(12,9),(9,9),(11,7)],fill=ci('Q2'))
+add('I_SAM2',outline(im,'K0'))
+im=new(16,16);d=dr(im);d.ellipse([2,2,13,13],fill=ci('Q3'));d.ellipse([6,0,15,10],fill=0);d.point([12,3],fill=ci('Q2'));d.point([13,7],fill=ci('Q2'));d.point([10,5],fill=ci('Z0'))
+add('I_RU',outline(im,'K0'))
+# phiến đá dấu phép: nằm sát đất ở chỗ có bí mật, khắc một vòng xoáy như hoa văn trống đồng
+im=new(14,9);d=dr(im);d.ellipse([0,1,13,8],fill=ci('J1'));d.ellipse([1,1,12,6],fill=ci('J2'));d.arc([3,2,10,6],0,300,fill=ci('U1'));d.point([7,4],fill=ci('Q2'));d.point([5,3],fill=ci('J3'))
+add('DAUPHEP',outline(im,'J0'),7,8)
 # ------------------------------------------------------------ màn tiêu đề
 a=np.zeros((192,256),np.uint8)
 for y in range(192):
@@ -813,3 +834,10 @@ hhhhhhhhhhhehhhhhhhhhhhh
 hhhhhhhhhhhehhhhhhhhhhhh
 """,11,'SAN',32,13,'TUONGLONG')
 zl.o('BENGOC',8*16+8,2*16+14,(8,2,8,2)); zl.spot('NGOC',8*16+8,2*16+14); zl.spot('KHAI5',14*16+8,3*16+10)
+
+# ------------------------------------------------------------ dấu phép: 30 bí mật (loại 0..29, đúng thứ tự bảng secret trong src/tan/more.h)
+# và 17 chỗ của việc nhờ (loại 100 + người*3 + việc, bảng errand). tools/zones.py tự xếp chỗ
+SECZ=['SAN','THAC','NHA','DINH','RUNG','BEN','NHA','CHO','SAN','HANG','THAC','RUNG',
+      'SAN','DINH','BEN','SAN','THAC','CHO','NHA','RUNG','DINH','NHA','RUNG','CHO','DINH','BEN','THAC','SAN','CHO','RUNG']
+ERRZ={0:'CHO',2:'BEN',4:'SAN',5:'DINH',7:'RUNG',8:'NHA',11:'SAN',12:'NHA',14:'NHA',15:'BEN',17:'THAC',19:'SAN',21:'SAN',23:'TVIEN',25:'NHA',26:'THAC',29:'CHO'}
+PLACE=[(z,i,(5,12,20,16) if z=='HANG' else None) for i,z in enumerate(SECZ)]+[(z,100+k,None) for k,z in sorted(ERRZ.items())]

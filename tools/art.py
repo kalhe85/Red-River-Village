@@ -1192,6 +1192,7 @@ with open(OUT+'/gfx.h','w') as o:
         o.write('static const Warp zwarp_%s[]={%s};\n'%(z.key,','.join('{%d,%d,%d,%d,Z_%s,%d,%d,%d}'%(w[:4]+(w[4],)+w[5:]) for w in z.warps)))
     o.write('static const ZoneDef zones[NZONE]={%s};\n'%','.join('{"%s",%d,%d,%d,zmap_%s,zsol_%s,zch_%s,zobj_%s,%d,zwarp_%s,%d,SP_MINI_%s}'%(z.name,z.w,z.h,z.ms,z.key,z.key,z.key,z.key,len(z.obj),z.key,len(z.warps),z.key) for z in ZONES))
     o.write('typedef struct{unsigned char z,x,y,k;}Node;\nstatic const Node nodes[]={%s};\n#define NNODE %d\n'%(','.join('{%d,%d,%d,%d}'%n for n in NODES),len(NODES)))
+    if MARKS: o.write('static const Node marks[]={%s};\n#define NMARK %d\n'%(','.join('{%d,%d,%d,%d}'%n for n in MARKS),len(MARKS)))
     for n,(zi,x,y) in SPOTS.items(): o.write('#define SPOT_%s_Z %d\n#define SPOT_%s_X %d\n#define SPOT_%s_Y %d\n'%(n,zi,n,x,n,y))
     o.write('static const unsigned short pals[4][256]={%s};\n'%','.join('{'+','.join(str(c15(c)) for c in p)+'}' for p in SE))
     for k,v in I.items(): o.write('#define C_%s %d\n'%(k,v))

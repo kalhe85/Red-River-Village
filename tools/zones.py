@@ -311,6 +311,40 @@ for z in ZONES:
     for x0,y0,x1,y1 in z.solid: sol[y0:y1+1,x0:x1+1]=1
     for w in z.warps: sol[w[1]:w[3]+1,w[0]:w[2]+1]=0
     z.M=M; z.idx=idx; z.sol=sol
+# ------------------------------------------------------------ dấu phép tự xếp chỗ (chỉ game nào khai PLACE mới dùng)
+# PLACE: danh sách (khu, loại, vùng hoặc None). Mỗi dấu nằm trên một ô đi được, tới được từ lối vào khu, nép cạnh cây đá,
+# cách lối sang khu khác và chỗ người đứng, cách nhau ít nhất 4 ô. Xếp theo số ngẫu nhiên cố định nên lần dựng nào cũng ra một chỗ.
+MARKS=[]
+def autoplace(place):
+    import random
+    out=[];taken={}
+    for zkey,kind,reg in place:
+        z=ZONES[ZK[zkey]];rng=random.Random(kind*7919+len(zkey));sol=z.sol
+        ent=[(w[5],w[6]) for q in ZONES for w in q.warps if w[4]==zkey]
+        ban=set((sx//16,(sy-2)//16) for n,(zi,sx,sy) in SPOTS.items() if zi==z.id and sx>=z.w)|set((sx,sy) for n,(zi,sx,sy) in SPOTS.items() if zi==z.id and sx<z.w and sy<z.h)
+        wt=[(x,y) for w in z.warps for x in range(w[0],w[2]+1) for y in range(w[1],w[3]+1)]
+        block=lambda x,y: x<0 or y<0 or x>=z.w or y>=z.h or sol[y,x] or (x,y) in ban
+        seen=set(e for e in ent if not block(*e));q=list(seen)
+        while q:
+            x,y=q.pop()
+            for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
+                n=(x+dx,y+dy)
+                if n not in seen and not block(*n) and n not in wt: seen.add(n);q.append(n)
+        cand=[]
+        for (x,y) in sorted(seen):
+            if reg and not(reg[0]<=x<=reg[2] and reg[1]<=y<=reg[3]): continue
+            if z.T[y][x] in 'pd' or (x,y) in ent: continue
+            if any(max(abs(x-a),abs(y-b))<3 for a,b in wt+ent): continue
+            if any(max(abs(x-a),abs(y-b))<2 for a,b in ban): continue
+            if any(max(abs(x-a),abs(y-b))<4 for a,b in taken.get(zkey,[])): continue
+            if sum((x+dx,y+dy) in seen for dx,dy in((1,0),(-1,0),(0,1),(0,-1)))<2: continue
+            tuck=sum(bool(block(x+dx,y+dy)) for dx in(-1,0,1) for dy in(-1,0,1))
+            cand.append((tuck,x,y))
+        assert cand,('khong con cho dat dau phep',zkey,kind)
+        best=max(c[0] for c in cand);pool=[c for c in cand if c[0]>=min(best,2)] if best>=2 else cand
+        t,x,y=rng.choice(pool);taken.setdefault(zkey,[]).append((x,y));out.append((z.id,x,y,kind))
+    return out
+if globals().get('PLACE'): MARKS=autoplace(PLACE)
 print('o 16x16 khac nhau:',len(TILEB),'=',len(TILEB)*256//1024,'KB')
 # bản đồ nhỏ cho màn dưới
 COL={'K':'F1','E':'F2','U':'K1','O':'R1','G':'L3','R':'L1','I':'R2','X':'S1','Y':'S1','L':'B1','M':'K2','f':'B2','V':'K1','Z':'S3','S':'D1','A':'E1','C':'K2','J':'D1','H':'K2','~':'W1','d':'S3','g':'G2','p':'D4','b':'B2','x':'B2','m':'D3','T':'D3','v':'M2','w':'W2','k':'K3','o':'G1','r':'W3','q':'G3','s':'S3','c':'V1','#':'F1','D':'B2','W':'B2','B':'F1'}

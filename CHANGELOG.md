@@ -2,6 +2,14 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 6 (thêm nội dung cho game dài hơn; mở sau khi xong chương 1):
+  - Sáu phép mới, tổng 12: Thắp đom đóm, Gọi hạc, Nghe đất, Gọi ong, Gọi sấm, Hát ru. Cô Vân dạy ở lớp Bùa chú, mỗi buổi Bùa chú một phép (môn này nay có 7 bài). Thanh phép hiện 6 ô một lần, L/R đi hết 12 phép, hai chấm bên phải cho biết đang ở nửa nào
+  - Mỗi phép mới có việc ở vườn và ngoài trời: đom đóm chiều tối cho cây lớn thêm; hạc mỗi ngày thả một hạt giống và chở về xóm nhà sàn từ bất cứ khu ngoài trời nào; nghe đất báo cây nào khát, cây nào chín, quanh đây còn mấy dấu phép (và hiện chúng trên bản đồ nhỏ hôm ấy); ong cho hái được gấp đôi hôm ấy; sấm làm hạt mới gieo bật mầm; hát ru mỗi ngày một lần lấy lại 20 sức
+  - 30 bí mật núi Tản ở 8 khu đã có: mỗi chỗ là một phiến đá dấu phép lấp lánh. Bấm A để xem, dùng đúng phép thì mở: được một mẩu chuyện về phong tục, đồ vật xưa (trống đồng, đàn đá, đắp đê, giấy dó, tiền xu cổ...), một món quà và 3 điểm cho nhà. Phép sai thì chỉ được nhắc
+  - 30 việc nhờ: 10 bạn bè, thầy cô mỗi người ba việc (mang đồ, tìm đồ, dùng phép giúp, hỏi hộ người khác). Xong một việc được 15đ, 5 điểm cho nhà và thân thêm một tim, nên nghe được hết 20 truyện xưa. Mỗi người mỗi ngày một việc; dấu "!" trên đầu là có việc, sổ tay và ô "Việc cần làm" ghi việc đang nhận
+  - Chỗ của bí mật và việc nhờ do `tools/zones.py` tự xếp (`PLACE`, `autoplace`, bảng `marks`): ô đi được, tới được, xa lối sang khu. Làng Ven Đê không khai `PLACE` nên không đổi
+  - Mã lưu đổi sang `TM4` (thêm 22 byte ở cuối). Mã `TM3`, `TM2`, `TM1` vẫn nạp được, phần mới để trống
+  - Bot đo lại: chơi thẳng hết truyện vẫn 91 phút; làm thêm hết phần mới (30 ngày chơi nữa) là 201 phút (70 phút đi lại, 131 phút đọc). Mục tiêu 8-10 giờ vẫn chưa đạt với người chơi biết sẵn mọi thứ
 - Trường Mây, giai đoạn 5 (hoàn thiện: nhạc, sổ tay, đo độ dài):
   - Nhạc riêng, 4 bài ngũ cung tự sáng tác (`src/tan/music_tan.h`, dựng `src/ds7.c` với `-DTAN`): Sáng núi Tản (ban ngày, sáo trúc), Đêm trên mây (đàn bầu), Vui hội (tấm bìa có cờ và màn hết truyện), Trong hang (sáo trầm, thưa nốt). Nghe thử trên PC: `gcc -O2 -DTAN -Isrc tools/nhac.c -o build/tan/nhac && ./build/tan/nhac` ra `build/tan/nhac_*.wav`. Nhạc của Làng Ven Đê không đổi
   - Sổ tay thêm trang Phép (mỗi phép làm gì ở vườn, trong hang, dỗ được tinh linh nào). Trang Bạn bè chọn được từng người, bấm A để nghe lại truyện người ấy đã kể
