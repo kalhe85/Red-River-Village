@@ -192,21 +192,24 @@ static void petTalk(void){const char*nm=npcName[N_NGHE];
 static void lifeMorning(void){S.talked=0;S.gifted=0;S.dayf=0;S.erToday=0;if((S.day+2)/10%12+1==6)S.tet=0;   /* giữa năm: xóa sổ việc Tết để Tết sau làm lại */
   S.petf=S.pet&&S.bond>=8&&S.day%2==0?PF_GIFT:0;}
 /* ------------------------------------------------------------ chợ chân núi: cô Mận bán hạt giống, bánh cốm; mua lá, hoa, củ, trà, cao, ngọc */
-static int shopTab,shopSel,shopN;static u8 shopL[NIT];
+static int shopTab,shopSel,shopN;static u8 shopL[16];   /* tab 0 mua, 1 bán, 2 đồ trang trí nhà (home.h) */
+static void decoBuy(int k);static int decoHas(int k);enum{NDECO_=12};
 static void shopBuild(void){shopN=0;
-  if(!shopTab){shopL[shopN++]=I_HATSAO;if(S.les[SJ_THAO]>=1||caveOpen(0))shopL[shopN++]=I_HATDEN;if(S.les[SJ_THAO]>=3||caveOpen(2))shopL[shopN++]=I_HATSAM;shopL[shopN++]=I_COM;}   /* tới chương cần hoa đèn, sâm mây thì chợ bán hạt */
+  if(shopTab==2){for(int k=0;k<NDECO_;k++)if(!decoHas(k))shopL[shopN++]=k;}
+  else if(!shopTab){shopL[shopN++]=I_HATSAO;if(S.les[SJ_THAO]>=1||caveOpen(0))shopL[shopN++]=I_HATDEN;if(S.les[SJ_THAO]>=3||caveOpen(2))shopL[shopN++]=I_HATSAM;shopL[shopN++]=I_COM;}   /* tới chương cần hoa đèn, sâm mây thì chợ bán hạt */
   else for(int k=0;k<NIT;k++)if(item[k].sell&&*itp(k))shopL[shopN++]=k;
   if(shopSel>=shopN)shopSel=shopN?shopN-1:0;}
 static void shopAct(void){if(shopSel>=shopN)return;int k=shopL[shopSel];
+  if(shopTab==2){decoBuy(k);shopBuild();return;}
   if(!shopTab){if(S.money<item[k].buy||*itp(k)>=99){sfx(SFX_BAD);return;}S.money-=item[k].buy;give(k,1);sfx(SFX_COIN);}
   else{(*itp(k))--;S.money=S.money+item[k].sell>9999?9999:S.money+item[k].sell;sfx(SFX_COIN);}
   shopBuild();}
 static void shopStep(void){shopBuild();
   if(rep&K_DOWN&&shopN){shopSel=(shopSel+1)%shopN;sfx(SFX_MOVE);}if(rep&K_UP&&shopN){shopSel=(shopSel+shopN-1)%shopN;sfx(SFX_MOVE);}
-  if(down&(K_LEFT|K_RIGHT|K_L|K_R)){shopTab^=1;shopSel=0;sfx(SFX_MOVE);shopBuild();}
+  if(down&(K_LEFT|K_RIGHT|K_L|K_R)){shopTab=(shopTab+(down&(K_LEFT|K_L)?2:1))%3;shopSel=0;sfx(SFX_MOVE);shopBuild();}
   if(rep&K_A)shopAct();
   if(down&K_TOUCH){int top=shopSel>4?shopSel-4:0;
-    if(ty<28){if(tx<70){shopTab=0;shopSel=0;}else if(tx<136){shopTab=1;shopSel=0;}else if(tx<190){mode=PLAY;aGuard=6;}sfx(SFX_MOVE);shopBuild();}
+    if(ty<28){if(tx<55){shopTab=0;shopSel=0;}else if(tx<104){shopTab=1;shopSel=0;}else if(tx<153){shopTab=2;shopSel=0;}else if(tx<202){mode=PLAY;aGuard=6;}sfx(SFX_MOVE);shopBuild();}
     else if(ty>=34&&ty<34+5*24&&(ty-34)/24+top<shopN){shopSel=(ty-34)/24+top;shopAct();}}
   if(down&(K_B|K_START)){mode=PLAY;aGuard=6;}
   if(down|rep)botDirty=1;}

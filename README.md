@@ -59,6 +59,8 @@ Thêm nội dung (giai đoạn 6, mở sau khi xong chương 1):
 - 30 việc nhờ: mỗi bạn bè, thầy cô có ba việc nhỏ (mang đồ, tìm đồ, dùng phép giúp, hỏi hộ). Xong việc thì thân thêm một tim và được nghe truyện xưa kế tiếp.
 - Bot đo: hết truyện rồi làm hết phần này là khoảng 3 giờ 20 phút với người chơi biết sẵn mọi thứ.
 
+Trang trí và góp đê (giai đoạn 8): chợ chân núi bán 12 món đồ trang trí gian nhà sàn (tranh Đông Hồ, đèn kéo quân, đàn bầu...), mỗi món kèm một lời kể; hòm gỗ đỏ ở sân trường để góp tiền giúp Làng Ven Đê đắp đê, góp nhiều thì có thư cảm ơn từ làng.
+
 Lễ hội và Tết (giai đoạn 7):
 
 - 7 lễ hội theo lịch âm ở bệ đá giữa sân trường: Tết Nguyên tiêu, Tết Hàn thực, Giỗ Tổ Hùng Vương, Tết Đoan Ngọ, lễ Vu Lan, Tết Trung thu, tiễn ông Táo. Mỗi hội có lời kể về phong tục và một trò nhỏ (vẽ đèn, luộc bánh trôi, câu hỏi, thả đèn hoa đăng).
