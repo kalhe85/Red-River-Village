@@ -112,14 +112,14 @@ int main(void){
      T_VAN_INTRO,T_VAN_MUA,T_VAN_WAIT,T_VAN_BUSY,T_VAN_INTRO2,T_VAN_NANG,T_VAN_DONE,T_SAM_HI,T_SAM_SEED,T_SAM_PLANT,T_SAM_GOOD,T_SAM_GROW,T_SAM_DONE,T_DOOR_HALL,T_CAVE_DARK,T_BIEN,T_CUADA,T_DOM_SEE,T_DOM_CALM,T_DOM_FRIEND,
      T_BIA_HANG,T_RUA_SLEEP,T_RUA_WAKE,T_RUA_AGAIN,T_BICHHOA,T_KHAI_MEET,T_KHAI_WAIT,T_KHAI_DONE,T_FAINT,T_LATE,T_DESK,T_CHEST,T_WINDOW,T_HOANH,T_SHELF};
    for(unsigned i=0;i<sizeof all/sizeof all[0];i++)fits(all[i],224,4);for(int k=0;k<NFIND-1;k++)fits(finds[k].text,224,4);
-   for(int p=0;p<NPP;p++){for(int k=0;k<2;k++)fits(person[p].day[k],224,4);for(int k=0;k<NTALE;k++)fits(person[p].tale[k],224,4);}
+   for(int p=0;p<NPP;p++){for(int k=0;k<2;k++)fits(person[p].day[k],224,4);for(int k=0;k<NTALE;k++)fits(taleOf(p,k),224,4);}
    {static const char*const more[]={T_MO_HI,T_THU_HI,T_LOC_HI,T_BAY_CHO,T_FAINT_MO,T_GIO_INTRO,T_GIO_DONE,T_BUA_REV,T_BUA_REVDONE,T_THAO_INTRO,T_THAO_REV,T_BAO_REV,T_BAO_REVDONE,T_THU_REV,T_NGHE_GIFT};
     for(unsigned i=0;i<sizeof more/sizeof more[0];i++)fits(more[i],224,4);}
-   for(int k=0;k<3;k++){fits(baoIntro[k],224,4);fits(baoDone[k],224,4);fits(thuIntro[k],224,4);}
-   for(int k=0;k<5;k++)fits(suTale[k],224,4);
-   for(int k=0;k<12;k++){const Quiz*q=k<4?&thaoQ[k]:k<7?&thuQ[k-4]:&suQ[k-7];fits(q->q,224,4);static char b[500];sprintf(b,"Chưa đúng rồi. %s",q->why);fits(b,224,4);
+   for(int k=0;k<3;k++){fits(baoIntro[k],224,4);fits(baoDone[k],224,4);}for(int k=0;k<6;k++)fits(thuIntro[k],224,4);
+   for(int k=0;k<10;k++)fits(suTale[k],224,4);
+   for(int k=0;k<24;k++){const Quiz*q=k<8?&thaoQ[k]:k<14?&thuQ[k-8]:&suQ[k-14];fits(q->q,224,4);static char b[500];sprintf(b,"Chưa đúng rồi. %s",q->why);fits(b,224,4);
      for(int a=0;a<3;a++)if(textw(q->a[a])>208){printf("cau tra loi qua dai: %s\n",q->a[a]);assert(0);}}
-   for(int k=0;k<4;k++){fits(thaoGift[k],224,4);assert(textw(brewIt[k])<=208);}
+   for(int k=0;k<8;k++)fits(thaoGift[k],224,4);for(int k=0;k<4;k++){assert(textw(brewIt[k])<=208);}
    for(int k=0;k<NIT;k++){assert(textw(item[k].name)<=84&&textw(item[k].desc)<=238);}
    for(int c=0;c<4;c++){fits(T_CALL[c],224,4);fits(T_CARD3[c],196,5);fits(T_TUNG_CHWAIT[c],224,4);fits(altAgain[c],224,4);for(int k=0;k<2;k++)if(*T_SIGN[c][k])fits(T_SIGN[c][k],224,4);
      assert(textw(T_CARD2[c])<=200);for(int k=0;k<4;k++){fb=fbBot;if(wrap(0,0,114,T_TODO[c][k],0,13,0)>4){printf("viec can lam qua dai: %s\n",T_TODO[c][k]);assert(0);}}}
@@ -418,7 +418,7 @@ int main(void){
    travel(Z_PHONG,8,6);spell(7);F(0,20);assert(zone==Z_PHONG);
    travel(Z_RUNG,12,12);spell(8);assert(secShow==S.played+1);
    P(K_START);P(K_R);P(K_R);P(K_R);assert(bookPage==3&&!bookSp);F(0,2);shot("131_so_tay_6_phep_dau");P(K_A);assert(bookSp==1);F(0,2);shot("132_so_tay_6_phep_sau");P(K_L);assert(bookPage==2);F(0,2);shot("133_so_tay_bi_mat");P(K_B);F(0,8);
-   {int n=0;for(int p=0;p<NPP;p++)n+=S.told[p];printf("phan them: %d ngay, 12 phep, %d/30 bi mat, %d/30 viec nho, %d/20 truyen, +%d diem, %d dong\n",S.played-d0,nsec(),nerr(),n,S.pts-p0,S.money);}
+   {int n=0;for(int p=0;p<NPP;p++)n+=S.told[p];printf("phan them: %d ngay, 12 phep, %d/30 bi mat, %d/30 viec nho, %d/40 truyen, +%d diem, %d dong\n",S.played-d0,nsec(),nerr(),n,S.pts-p0,S.money);}
    printf("  rieng phan them: %.0f phut\n",paceMin()-t0);pace("het phan them");(void)m0;}
   /* ================= lễ hội theo lịch ở sân trường và Làng Ven Đê ngày Tết ================= */
   {int pg0=pages;static char b[900];

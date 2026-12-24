@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### Trường Mây giai đoạn 9: thêm 20 truyện xưa và 12 bài học
+
+- Mỗi bạn bè, thầy cô kể thêm hai truyện ở tim thứ ba và thứ tư (tổng 40 truyện): Yết Kiêu, Thần Trụ Trời, thầy Chu Văn An, vua Trần Nhân Tông, Sọ Dừa, Tấm Cám (đoạn cá bống và chiếc hài), Ngưu Lang Chức Nữ, Nàng tiên Ốc, sự tích hạt lúa, quả bầu mẹ, Đinh Bộ Lĩnh, Trần Quốc Toản, Ỷ Lan, cây vú sữa, Mạc Đĩnh Chi, Cao Bá Quát, quạ và công, vịnh Hạ Long, ba lưỡi rìu, em bé thông minh.
+- Thảo dược 8 bài (thêm nghệ, rau má, quất, bạc hà), Linh thú 6 bài, Sử tích 10 bài (thêm Hai Bà Trưng, Ngô Quyền, dời đô Thăng Long, hội nghị Diên Hồng, Quang Trung).
+- Mã lưu không đổi (`TM5`).
+
 ### Trường Mây giai đoạn 8: trang trí gian nhà sàn và hòm góp đắp đê
 
 - Chợ chân núi có thêm quầy "Đồ nhà": 12 món trang trí (chiếu hoa, đèn lồng, rèm trúc, tranh Đông Hồ, chậu quất, diều sáo, câu đối, giá sách tre, bình gốm Bát Tràng, đàn bầu, tượng nghê gỗ, đèn kéo quân), giá 40-250đ, cả bộ 1.450đ. Mua xong món nào thì món ấy bày sẵn trong gian nhà sàn; bấm A để nghe kể về món đồ. Đủ 12 món thì nhà thêm 20 điểm.
