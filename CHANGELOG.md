@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+- Trường Mây, giai đoạn 5 (hoàn thiện: nhạc, sổ tay, đo độ dài):
+  - Nhạc riêng, 4 bài ngũ cung tự sáng tác (`src/tan/music_tan.h`, dựng `src/ds7.c` với `-DTAN`): Sáng núi Tản (ban ngày, sáo trúc), Đêm trên mây (đàn bầu), Vui hội (tấm bìa có cờ và màn hết truyện), Trong hang (sáo trầm, thưa nốt). Nghe thử trên PC: `gcc -O2 -DTAN -Isrc tools/nhac.c -o build/tan/nhac && ./build/tan/nhac` ra `build/tan/nhac_*.wav`. Nhạc của Làng Ven Đê không đổi
+  - Sổ tay thêm trang Phép (mỗi phép làm gì ở vườn, trong hang, dỗ được tinh linh nào). Trang Bạn bè chọn được từng người, bấm A để nghe lại truyện người ấy đã kể
+  - Bot đo độ dài nằm ngay trong `sh test-tan.sh`: đếm thời gian đi lại, làm việc và số tiếng phải đọc (giả định bé 9 tuổi đọc 100 tiếng mỗi phút, mỗi trang thêm 1 giây). Kết quả khi chơi thẳng, không la cà, biết sẵn mọi lời giải: hết chương 1 sau 27 phút, hết truyện sau 91 phút (30 phút đi lại, 61 phút đọc 5.599 tiếng). Mục tiêu 8-10 giờ chưa đạt; cần thêm nội dung (xem mục "Chưa có")
+  - Cân bằng: bot nay vào cả bốn hang với sức còn lại thật (không được hồi sức giữa chừng) và vẫn qua, kể cả khi dùng thử phép sai
+  - Mã lưu không đổi (`TM3`)
 - Trường Mây, giai đoạn 4 (chương 2-5: bốn hang thử thách và đoạn kết; chơi được từ đầu tới hết truyện):
   - 6 khu mới (tổng 16): Đỉnh núi (lối lên ở phía bắc Xóm nhà sàn), Thác Bạc (phía đông Chợ chân núi), hang Phượng, hang Lân (cửa hang ở Rừng trúc sương, phải gọi gió tan sương), hang Quy, hang Long (xuống qua Giếng mây ở Sân trường)
   - Các bước của chương (`src/tan/cave.h`, `S.ch`, `S.cq`): thầy Tùng gọi sau khi xong chương trước hai hôm, cô Vân dạy phép mới và cho hạt giống, mang lễ vật vào hang (2 hoa đèn, 2 bánh cốm, 1 củ sâm mây), nhận dấu ấn, về báo thầy. Khi thầy gọi, lịch trôi tới đầu mùa của chương (mồng 1 tháng Tư, tháng Bảy, tháng Mười, tháng Chạp), cây đang trồng chín luôn, bạn nhỏ thức dậy ở nhà sàn

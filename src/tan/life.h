@@ -203,18 +203,24 @@ static void shopStep(void){shopBuild();
   if(down&(K_B|K_START)){mode=PLAY;aGuard=6;}
   if(down|rep)botDirty=1;}
 /* ------------------------------------------------------------ sổ tay (START): túi đồ, bạn bè, môn học, bốn nhà */
-static int bookPage,bookSel,bookN;static u8 bookL[NIT];
+enum{NBOOK=5};   /* trang sổ tay: túi đồ, bạn bè, môn học, phép, bốn nhà */
+static int bookPage,bookSel,bookN,bookP,bookTale;static u8 bookL[NIT];
 static void bookBuild(void){bookN=0;for(int k=0;k<NIT;k++)if(*itp(k))bookL[bookN++]=k;if(bookSel>=bookN)bookSel=bookN?bookN-1:0;}
 static void bookUse(void){if(bookPage||bookSel>=bookN)return;int k=bookL[bookSel],e=k==I_TRA?40:k==I_CAO?70:k==I_NUOC?EMAX:0;
   if(!e){sfx(SFX_MOVE);return;}
   if(S.energy>=EMAX){sfx(SFX_BAD);return;}
   (*itp(k))--;S.energy=S.energy+e>EMAX?EMAX:S.energy+e;sfx(SFX_WIN);bookBuild();}
+/* trang Bạn bè: chọn một người rồi bấm A để nghe lại truyện người ấy đã kể (bấm nữa thì sang truyện kia) */
+static void bookRetell(void){int n=S.told[bookP];if(!n){sfx(SFX_BAD);say_("Chưa nghe truyện nào. Thân thêm một tim nữa nhé.");mode=PLAY;return;}
+  bookTale=(bookTale+1)%n;dialog(npcName[pnpc[bookP]],person[bookP].tale[bookTale],A_NONE);}
 static void bookStep(void){bookBuild();
-  if(down&(K_R|K_L)){bookPage=(bookPage+(down&K_R?1:3))%4;sfx(SFX_MOVE);}
+  if(down&(K_R|K_L)){bookPage=(bookPage+(down&K_R?1:NBOOK-1))%NBOOK;sfx(SFX_MOVE);}
   if(!bookPage&&bookN){if(rep&K_DOWN)bookSel=(bookSel+1)%bookN;if(rep&K_UP)bookSel=(bookSel+bookN-1)%bookN;
     if(rep&K_RIGHT&&bookSel+6<bookN)bookSel+=6;if(rep&K_LEFT&&bookSel>=6)bookSel-=6;if(down&K_A)bookUse();}
-  else{if(down&K_RIGHT)bookPage=(bookPage+1)%4;if(down&K_LEFT)bookPage=(bookPage+3)%4;}
-  if(down&K_TOUCH){if(ty<26){bookPage=tx/64&3;sfx(SFX_MOVE);}
+  else{if(down&K_RIGHT)bookPage=(bookPage+1)%NBOOK;if(down&K_LEFT)bookPage=(bookPage+NBOOK-1)%NBOOK;}
+  if(bookPage==1){if(rep&K_DOWN)bookP=(bookP+1)%NPP;if(rep&K_UP)bookP=(bookP+NPP-1)%NPP;if(down&K_A){bookRetell();return;}}
+  if(down&K_TOUCH){if(ty<26){bookPage=tx/51;if(bookPage>=NBOOK)bookPage=NBOOK-1;sfx(SFX_MOVE);}
+    else if(bookPage==1&&ty>=28&&ty<28+NPP*13){int p=(ty-28)/13;if(p==bookP){bookRetell();return;}bookP=p;sfx(SFX_MOVE);}
     else if(!bookPage&&ty>=30&&ty<150){int c=(tx>=128)*6+(ty-30)/20;if(c<bookN){if(c==bookSel)bookUse();else{bookSel=c;sfx(SFX_MOVE);}}}}
   if(down&(K_B|K_START)){mode=PLAY;aGuard=6;}
   if(down|rep)botDirty=1;}

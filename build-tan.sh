@@ -11,7 +11,7 @@ $CC $A9 $I $W -marm -O2 -ffunction-sections -fdata-sections -c src/tan/game.c -o
 $CC $A9 $I $W -mthumb -O2 -ffunction-sections -fdata-sections '-DSAVE="truong-may.sav"' '-DTMP="truong-may.tmp"' -c src/ds9.c -o build/tan/9ds9.o
 $CC $A9 -c src/tan/data9.s -o build/tan/9data.o
 $CC $A9 -Wl,--gc-sections -Wl,-Map,build/tan/arm9.map build/tan/9ds9.o build/tan/9game.o build/tan/9data.o -L$B/libs/libnds/lib -Wl,--start-group -lnds9 -lc -Wl,--end-group -o build/tan/arm9.elf
-$CC $A7 $I $W -O2 -ffunction-sections -fdata-sections -c src/ds7.c -o build/tan/7ds7.o
+$CC $A7 $I $W -O2 -ffunction-sections -fdata-sections -DTAN -c src/ds7.c -o build/tan/7ds7.o
 $CC $A7 -Wl,--gc-sections build/tan/7ds7.o -L$B/libs/libnds/lib -Wl,--start-group -lnds7 -lc -Wl,--end-group -o build/tan/arm7.elf
 $B/tools/ndstool/ndstool -c release/truong-may.nds -7 build/tan/arm7.elf -9 build/tan/arm9.elf \
   -b build/tan/icon.gif "Trường Mây;Học trò núi Tản;kalhe85" >/dev/null

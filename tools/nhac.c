@@ -25,4 +25,8 @@ static void wav(const char*fn,int song,int secs,int withSfx){
       if(s>peak)peak=s;if(-s>peak)peak=-s;double o=s*64;if(o>32767)o=32767;if(o<-32768)o=-32768;buf[k]=(short)o;}}
   FILE*f=fopen(fn,"wb");int ds=n*2,hd[11]={0x46464952,36+ds,0x45564157,0x20746d66,16,0x10001,RATE,RATE*2,0x100002,0x61746164,ds};
   fwrite(hd,4,11,f);fwrite(buf,2,n,f);fclose(f);free(buf);printf("%s: dinh %.0f / 508 (4 kenh x 127)\n",fn,peak);}
+#ifdef TAN     /* gcc -O2 -DTAN -Isrc tools/nhac.c -o build/tan/nhac && ./build/tan/nhac */
+int main(void){wav("build/tan/nhac_nui.wav",0,95,0);wav("build/tan/nhac_dem.wav",1,105,0);wav("build/tan/nhac_hoi.wav",2,50,0);wav("build/tan/nhac_hang.wav",3,75,0);return 0;}
+#else
 int main(void){wav("build/nhac_ngay.wav",0,90,0);wav("build/nhac_dem.wav",1,75,0);wav("build/nhac_cho.wav",2,40,0);wav("build/tieng_dong.wav",0,10,1);return 0;}
+#endif

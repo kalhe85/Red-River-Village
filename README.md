@@ -46,7 +46,13 @@ Chương 2-5 (bốn hang thử thách, mỗi mùa một hang):
 - Anh Khải lớp trên, nhà ở bãi sông hay bị lũ, đi tìm viên ngọc nước để bắt sông đứng yên. Đoạn kết ở hang Long: bạn nhỏ thổi cây sáo trúc của bà, Rồng thức dậy giảng cho hai anh em vì sao sông dữ; không ai bị đánh bại. Hết truyện thì về làng ăn Tết, rồi sang năm mới vẫn chơi tiếp được.
 - Mùa đổi theo lịch (màu cỏ, lá đổi theo mùa). Sổ tay ghi các dấu ấn đã nhận.
 
-Chưa có: các phép còn lại (mô tả ban đầu là khoảng 12, hiện có 6), khu Làng Ven Đê ngày Tết (hiện chỉ là lời kể ở màn kết), trang trí phòng, lễ hội, nhạc riêng (đang dùng tạm nhạc của Làng Ven Đê), bot đo độ dài. Chưa thử trên máy DSi thật.
+Hoàn thiện (giai đoạn 5):
+
+- Nhạc riêng, 4 bài ngũ cung tự sáng tác: Sáng núi Tản (sáo trúc), Đêm trên mây (đàn bầu), Vui hội, Trong hang.
+- Sổ tay 5 trang: Túi đồ, Bạn bè (chọn một người rồi bấm A để nghe lại truyện đã kể), Môn học, Phép (mỗi phép làm gì), Bốn nhà.
+- Độ dài do bot đo: chơi thẳng một mạch, biết sẵn mọi lời giải, thì hết truyện sau khoảng 1 giờ rưỡi (30 phút đi lại, 60 phút đọc lời thoại với tốc độ đọc của bé 9 tuổi). Trẻ chơi thật sẽ lâu hơn vì phải tìm đường, nghĩ câu đố, chăm vườn, kết bạn; nhưng mục tiêu 8-10 giờ chưa đạt.
+
+Chưa có: các phép còn lại (mô tả ban đầu là khoảng 12, hiện có 6), khu Làng Ven Đê ngày Tết (hiện chỉ là lời kể ở màn kết), trang trí phòng, lễ hội, việc nhờ của bạn bè thầy cô. Chưa thử trên máy DSi thật.
 
 ![Trường Mây](docs/truong-may.png)
 
