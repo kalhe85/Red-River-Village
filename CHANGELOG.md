@@ -2,6 +2,17 @@
 
 ## Chưa phát hành
 
+### Trường Mây: sửa lỗi sau buổi chơi thử 29/12/2026
+
+- Nút A không còn tự gọi phép khi trước mặt không có gì (trước đây mỗi lần bấm hụt là mất Sức). Phép là nút X. Riêng ở vườn, bấm A vào ô đã gieo vẫn dùng phép đang chọn như cũ.
+- Chạm bản đồ nhỏ đúng chỗ một người: nhân vật tới đứng cạnh người đó (ưu tiên phía trước hoặc hai bên, không chui ra sau lưng) và quay mặt vào. Tự đi tới nơi mà có người đứng sát bên thì cũng quay mặt vào.
+- Đứng sát một người mà quay lưng lại, bấm A vẫn nói chuyện được: nhân vật tự quay lại.
+- Phép không trúng gì (Gọi mưa, nắng, gió, mầm, Đắp đất) thì hiện câu "Phép chưa trúng gì. Hãy đứng sát, quay mặt vào chỗ cần dùng phép." và không mất Sức.
+- Sổ tay: năm nhãn trang rộng theo chữ, nằm gọn trong khung giấy; "Môn học" không còn sát mép, "Bốn nhà" không còn bị cắt.
+- Bộ tự chơi thử có thêm bài kiểm tra cho cả bốn lỗi trên.
+- Mã lưu không đổi (`TM5`); mọi bài lưu cũ vẫn nạp được.
+- `build-tan.sh` nhận `NOART=1` để dựng trong Docker (`skylyrac/blocksds:slim-latest`) khi hình đã vẽ sẵn.
+
 ### Trường Mây giai đoạn 9: thêm 20 truyện xưa và 12 bài học
 
 - Mỗi bạn bè, thầy cô kể thêm hai truyện ở tim thứ ba và thứ tư (tổng 40 truyện): Yết Kiêu, Thần Trụ Trời, thầy Chu Văn An, vua Trần Nhân Tông, Sọ Dừa, Tấm Cám (đoạn cá bống và chiếc hài), Ngưu Lang Chức Nữ, Nàng tiên Ốc, sự tích hạt lúa, quả bầu mẹ, Đinh Bộ Lĩnh, Trần Quốc Toản, Ỷ Lan, cây vú sữa, Mạc Đĩnh Chi, Cao Bá Quát, quạ và công, vịnh Hạ Long, ba lưỡi rìu, em bé thông minh.

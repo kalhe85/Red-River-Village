@@ -258,6 +258,10 @@ static void shopStep(void){shopBuild();
 /* ------------------------------------------------------------ sổ tay (START): túi đồ, bạn bè, môn học, bốn nhà */
 enum{NBOOK=5};   /* trang sổ tay: túi đồ, bạn bè, môn học, phép, bốn nhà */
 static int bookPage,bookSel,bookN,bookP,bookTale,bookSp;static u8 bookL[NIT];
+/* nhãn trang: rộng theo chữ, chia đều phần thừa, nằm gọn trong khung giấy (x từ 6 tới 250). tabX(k) là mép trái nhãn k, tabX(NBOOK) là mép phải nhãn cuối + 1 */
+static const char*const bookTab[NBOOK]={"Túi đồ","Bạn bè","Môn học","Phép","Bốn nhà"};
+static int tabX(int k){int w=0,x=6;for(int j=0;j<NBOOK;j++)w+=textw(bookTab[j]);int pad=(245-(NBOOK-1)-w)/NBOOK;
+  for(int j=0;j<k;j++)x+=textw(bookTab[j])+pad+1;return x;}
 static void bookBuild(void){bookN=0;for(int k=0;k<NIT;k++)if(*itp(k))bookL[bookN++]=k;if(bookSel>=bookN)bookSel=bookN?bookN-1:0;}
 static void bookUse(void){if(bookPage||bookSel>=bookN)return;int k=bookL[bookSel],e=k==I_TRA?40:k==I_CAO?70:k==I_NUOC?EMAX:0;
   if(!e){sfx(SFX_MOVE);return;}
@@ -273,7 +277,7 @@ static void bookStep(void){bookBuild();
   else{if(down&K_RIGHT)bookPage=(bookPage+1)%NBOOK;if(down&K_LEFT)bookPage=(bookPage+NBOOK-1)%NBOOK;}
   if(bookPage==3&&S.sp2&&(down&(K_UP|K_DOWN|K_A))){bookSp^=1;sfx(SFX_MOVE);}
   if(bookPage==1){if(rep&K_DOWN)bookP=(bookP+1)%NPP;if(rep&K_UP)bookP=(bookP+NPP-1)%NPP;if(down&K_A){bookRetell();return;}}
-  if(down&K_TOUCH){if(ty<26){bookPage=tx/51;if(bookPage>=NBOOK)bookPage=NBOOK-1;sfx(SFX_MOVE);}
+  if(down&K_TOUCH){if(ty<26){int k=NBOOK-1;while(k&&tx<tabX(k))k--;bookPage=k;sfx(SFX_MOVE);}
     else if(bookPage==1&&ty>=28&&ty<28+NPP*13){int p=(ty-28)/13;if(p==bookP){bookRetell();return;}bookP=p;sfx(SFX_MOVE);}
     else if(!bookPage&&ty>=30&&ty<150){int c=(tx>=128)*6+(ty-30)/20;if(c<bookN){if(c==bookSel)bookUse();else{bookSel=c;sfx(SFX_MOVE);}}}}
   if(down&(K_B|K_START)){mode=PLAY;aGuard=6;}

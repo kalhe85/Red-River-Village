@@ -145,19 +145,30 @@ static int edgeHit(int x,int y,int k){
     for(int t=1;t<=16;t++){int dx=iabs(n->x-x-DX[k]*t),dy=iabs(n->y-y-DY[k]*t);if(dx<12&&dy<9&&(dx<pdx||dy<pdy))return 1;pdx=dx;pdy=dy;}}
   return 0;}
 /* tìm đường theo ô tới ô (gx,gy); không tới được thì tới ô gần nhất */
-static void route(int gx,int gy){
+static int route(int gx,int gy){
   static u8 fr[ZMAXW*ZMAXH];static s16 q[ZMAXW*ZMAXH];int a=0,b=0,sx=px>>4,sy=(py-2)>>4;autoN=0;autoStall=0;
   agx=sx*16+8;agy=sy*16+10;
 #define from(y,x) fr[(y)*MAPW+(x)]
-  if(gx<0||gy<0||gx>=MAPW||gy>=MAPH)return;
+  if(gx<0||gy<0||gx>=MAPW||gy>=MAPH)return 999;
   for(int y=0;y<MAPH;y++)for(int x=0;x<MAPW;x++)from(y,x)=9;
   from(sy,sx)=8;q[b++]=sy*MAPW+sx;int best=sy*MAPW+sx,bd=999;
   while(a<b){int c=q[a++],x=c%MAPW,y=c/MAPW,d=iabs(x-gx)+iabs(y-gy);if(d<bd){bd=d;best=c;if(!d)break;}
     for(int k=0;k<4;k++){int nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=MAPW||ny>=MAPH||from(ny,nx)!=9||solidAt(nx*16+8,ny*16+8)||edgeHit(x*16+8,y*16+10,k))continue;from(ny,nx)=k;q[b++]=ny*MAPW+nx;}}
   int c=best,n=0;static u8 t[300];while(n<300){int k=from(c/MAPW,c%MAPW);if(k>3)break;t[n++]=k;c-=DY[k]*MAPW+DX[k];}
-  for(int i=0;i<n;i++)autoP[i]=t[i];autoN=n;
+  for(int i=0;i<n;i++)autoP[i]=t[i];autoN=n;return bd;
 #undef from
 }
+/* chạm bản đồ đúng ô có người đứng: tới ô cạnh người đó, gần nhất; ưu tiên đứng phía trước hoặc hai bên, phía sau (bị che) chỉ khi đường khác xa hơn hẳn */
+static int npcTile(int gx,int gy){for(int i=0;i<NNPC;i++)if(npc[i].z==zone&&(npc[i].x>>4)==gx&&((npc[i].y-2)>>4)==gy)return i;return -1;}
+static void routeNpc(int gx,int gy){static const s8 ox[4]={0,-1,1,0},oy[4]={1,0,0,-1};int best=-1,bc=999;
+  for(int t=0;t<4;t++){int x=gx+ox[t],y=gy+oy[t];if(x<0||y<0||x>=MAPW||y>=MAPH||solidAt(x*16+8,y*16+8)||npcTile(x,y)>=0)continue;
+    if(route(x,y))continue;int c=autoN+(t==3?3:0);if(c<bc){bc=c;best=t;}}
+  if(best>=0)route(gx+ox[best],gy+oy[best]);else route(gx,gy);}
+/* người đứng sát bên (ô kề trên, dưới, trái, phải): quay mặt về phía người đó */
+static int faceNpc(void){int best=-1,bd=23;
+  for(int i=0;i<NNPC;i++)if(npc[i].z==zone){int dx=iabs(npc[i].x-px),dy=iabs(npc[i].y-py);if(dx+dy<bd){bd=dx+dy;best=i;}}
+  if(best>=0){int dx=npc[best].x-px,dy=npc[best].y-py;dir=iabs(dx)>iabs(dy)?(dx<0?2:3):(dy<0?1:0);}
+  return best;}
 /* ------------------------------------------------------------ vườn cỏ sao trước nhà sàn */
 static int plotAt(int cx,int cy){return zone==Z_NHA&&cx>=G0X&&cx<G0X+GW&&cy>=G0Y&&cy<G0Y+GH?(cy-G0Y)*GW+cx-G0X:-1;}
 static int nearGarden(int cx,int cy){return zone==Z_NHA&&cx>=G0X-1&&cx<=G0X+GW&&cy>=G0Y-1&&cy<=G0Y+GH;}
@@ -175,7 +186,7 @@ static int plotAct(int i){Plot*q=&S.p[i];
     else if(!k)say_("Hái được một lá cỏ sao, lại được thêm một hạt.");else{sbeg();sadd("Hái được: ");sadd(item[cropOut[k]].name);sadd("!");say_(sb);}
     return 1;}
   return 0;}
-/* ------------------------------------------------------------ phép: 0 Gọi mưa (Thủy), 1 Gọi nắng (Hỏa). Bấm X, hoặc A ở chỗ trống */
+/* ------------------------------------------------------------ phép: 0 Gọi mưa (Thủy), 1 Gọi nắng (Hỏa). Bấm X, hoặc A vào ô vườn đã gieo */
 enum{NSP=12};   /* 3 Gọi mầm (Mộc), 4 Rung chuông (Kim), 5 Đắp đất (Thổ): học ở chương 2, 3, 4; 6..11: học thêm ở lớp Bùa chú */
 static const char*const spName[NSP]={"Gọi mưa","Gọi nắng","Gọi gió","Gọi mầm","Rung chuông","Đắp đất","Thắp đom đóm","Gọi hạc","Nghe đất","Gọi ong","Gọi sấm","Hát ru"};
 static const char*const spHint[NSP]={"Mưa: tưới vườn, dịu lửa","Nắng: sưởi cây, thắp đèn","Gió: hái vườn, tan sương","Mầm: gieo vườn, mọc cầu","Chuông: vỡ pha lê, gọi nghê","Đất: giữ ẩm, lấp bãi cạn",
@@ -189,6 +200,7 @@ static int nspell(void){int n=0;for(int k=0;k<NSP;k++)n+=hasSp(k);return n;}
 #include "more.h"
 #include "fest.h"
 #include "home.h"
+#define T_MISS "Phép chưa trúng gì. Hãy đứng sát, quay mặt vào chỗ cần dùng phép."
 static void faint(void){mode=NIGHT;nightT=0;nightKind=2;autoN=0;}
 static void cast(void){
   if(!nspell())return;
@@ -225,6 +237,7 @@ static void cast(void){
   if(cur==2&&zone==Z_RUNG&&!fogOff){fogOff=1;say_("Gió thổi vi vu. Sương tan dần, rừng trúc sáng hẳn ra.");}
   else if(cur==4)say_("Tiếng chuông ngân xa, vọng vào vách núi.");
   else if(cur>=6)newFree();
+  else{S.energy+=CASTCOST;say_(T_MISS);}   /* phép không trúng gì: báo một câu, không mất sức */
 }
 /* đẩy tảng đá i theo hướng d: chỉ lăn trong phòng suối; rơi xuống suối thì thành đá kê chân */
 static void tryPush(int i,int d){int nx=da[i].x+DX[d],ny=da[i].y+DY[d],b=brBit(nx,ny);
@@ -327,8 +340,9 @@ static void action(void){
       return;}
     if(dir==1&&cy<=1&&cx>=10&&cx<=15){dialog("Bích họa",T_BICHHOA,A_NONE);return;}}
   {int p=plotAt(cx,cy);if(p>=0&&plotAct(p))return;
-   if(p>=0&&!nspell()){say_(S.quest<Q_PLANT?"Mảnh vườn nhỏ trước nhà sàn. Chưa có hạt để gieo.":"Hết hạt rồi.");return;}}
-  cast();
+   if(p>=0&&!nspell()){say_(S.quest<Q_PLANT?"Mảnh vườn nhỏ trước nhà sàn. Chưa có hạt để gieo.":"Hết hạt rồi.");return;}
+   if(p>=0){cast();return;}}   /* A vào ô vườn đã gieo: dùng phép đang chọn. Chỗ khác thì A không gọi phép (phép là nút X) */
+  i=faceNpc();if(i>=0)talk(i);   /* trước mặt không có gì mà có người đứng sát bên: quay lại nói chuyện */
 }
 /* ------------------------------------------------------------ ngủ, sang ngày mới, lưu game */
 static int saved,savedQ,savedC;
@@ -421,7 +435,7 @@ static void play(void){
         int nx=px+DX[dd]*s,ny=py+DY[dd]*s;if(!blocked(nx,ny)){px=nx;py=ny;dir=dd;ok=1;}}
       if(ok)autoStall=0;else if(++autoStall>30)autoN=0;
       moving=1;walk++;}
-    else{agx=gx;agy=gy;autoN--;}
+    else{agx=gx;agy=gy;autoN--;if(!autoN)faceNpc();}   /* tự đi tới nơi: có người đứng sát thì quay mặt vào */
   }else if(d>=0||v>=0){
     if(d>=0)dir=d;else dir=v;if(d>=0&&v>=0)sp=sp==3?2:(frame&1)+1;
     int ox=px,oy=py;
@@ -452,7 +466,8 @@ static void play(void){
   if(down&K_TOUCH){
     if(tx>=mmox()&&tx<mmox()+MAPW*Z->ms&&ty>=mmoy()&&ty<mmoy()+MAPH*Z->ms){int gx=(tx-mmox())/Z->ms,gy=(ty-mmoy())/Z->ms;
       for(int i=0;i<Z->nwarp;i++){const Warp*w=&Z->warp[i];if(gx>=w->x0-1&&gx<=w->x1+1&&gy>=w->y0-1&&gy<=w->y1+1){gx=gx<w->x0?w->x0:gx>w->x1?w->x1:gx;gy=gy<w->y0?w->y0:gy>w->y1?w->y1:gy;break;}}
-      route(gx,gy);sfx(SFX_MOVE);}
+      if(npcTile(gx,gy)>=0){routeNpc(gx,gy);if(!autoN)faceNpc();}else route(gx,gy);
+      sfx(SFX_MOVE);}
     else if(tx>=134&&ty>=122&&ty<142){mode=HELP;botDirty=1;sfx(SFX_MOVE);}
     else if(ty>=146&&ty<168&&tx>=8&&tx<8+spW()*6){int k=spBase()+(tx-8)/spW();if(hasSp(k)){cur=k;sfx(SFX_MOVE);botDirty=1;if(manySp())say_(spHint[cur]);}}
     else if(ty>=146&&ty<168&&tx>=128&&tx<134&&S.sp2&&(S.spells&63)){int st=cur<6?6:0;for(int k=0;k<6;k++)if(hasSp(st+k)){cur=st+k;sfx(SFX_MOVE);botDirty=1;say_(spHint[cur]);break;}}   /* chạm hai chấm: sang nửa kia của thanh phép */

@@ -22,8 +22,8 @@ static void botShop(void){paper();shopBuild();
     sbeg();snum(shopTab?item[k].sell:item[k].buy);sadd("đ");textr(190,y+4,sb,C_H0);sbeg();sadd("có ");snum(*itp(k));textr(240,y+4,sb,C_K2);}
   hint(shopTab?"A: bán một cái · B: xong":"A: mua một cái · B: xong");}
 static void botBook(void){paper();bookBuild();
-  static const char*const tab[NBOOK]={"Túi đồ","Bạn bè","Môn học","Phép","Bốn nhà"};static const u8 hc[4]={C_U2,C_E2,C_H2,C_Z1};
-  for(int k=0;k<NBOOK;k++){int x=1+k*51,on=k==bookPage;fill(x,6,50,18,C_K1);fill(x+1,7,48,16,on?C_S3:C_L3);textc(x+25,8,tab[k],on?C_E0:C_K1);}
+  static const u8 hc[4]={C_U2,C_E2,C_H2,C_Z1};
+  for(int k=0;k<NBOOK;k++){int x=tabX(k),w=tabX(k+1)-1-x,on=k==bookPage;fill(x,6,w,18,C_K1);fill(x+1,7,w-2,16,on?C_S3:C_L3);textc(x+w/2,8,bookTab[k],on?C_E0:C_K1);}
   if(bookPage==0){
     if(!bookN)textc(128,80,"Túi còn trống.",C_K2);
     for(int i=0;i<bookN;i++){int k=bookL[i],x=6+(i/6)*123,y=30+(i%6)*20,on=i==bookSel;if(on){fill(x,y,121,19,C_K1);fill(x+1,y+1,119,17,C_S3);}

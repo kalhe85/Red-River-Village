@@ -1,7 +1,8 @@
 #!/bin/sh
 # Trường Mây: tạo release/truong-may.nds. Cần các công cụ như build.sh (BlocksDS ở /opt/wonderful)
 set -e; cd "$(dirname "$0")"; mkdir -p build/tan release
-GAME=tan python3 tools/art.py; GAME=tan python3 tools/icon.py
+# NOART=1: bỏ bước vẽ hình (khi dựng trong Docker không có python; hình đã vẽ sẵn bằng test-tan.sh và tools/icon.py)
+[ -n "$NOART" ] || { GAME=tan python3 tools/art.py; GAME=tan python3 tools/icon.py; }
 WF=${WONDERFUL_TOOLCHAIN:-/opt/wonderful}; B=${BLOCKSDS:-$WF/thirdparty/blocksds/core}; export BLOCKSDS=$B WONDERFUL_TOOLCHAIN=$WF
 CC=$WF/toolchain/gcc-arm-none-eabi/bin/arm-none-eabi-gcc
 I="-I$B/libs/libnds/include -Ibuild/tan -Isrc -D__NDS__ -D__BLOCKSDS__"

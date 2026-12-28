@@ -165,11 +165,22 @@ int main(void){
   drawRune();assert(mode==DLG&&(S.spells&1)&&S.quest==Q_SEED&&S.pts==20);F(0,40);shot("28_hoc_duoc_goi_mua");skip();
   at(Z_LOP,8,4+1,1);F(0,2);at(Z_LOP,8,3,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Hoành phi"));skip();
   at(Z_LOP,2,4,1);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Giá sách"));skip();
-  at(Z_SAN,20,20,0);{int e=S.energy;P(K_X);F(0,6);shot("29_goi_mua");F(0,30);assert(S.energy==e-CASTCOST);}   /* gọi mưa ở chỗ trống */
+  at(Z_SAN,20,20,0);{int e=S.energy;P(K_X);F(0,6);shot("29_goi_mua");assert(S.energy==e&&toastT&&!strcmp(toast,T_MISS));F(0,30);}   /* gọi mưa ở chỗ trống: có câu báo, không mất sức */
   talkTo(N_VAN);skip();assert(mode==PLAY);
   talkTo(N_SAM);assert(S.quest==Q_PLANT&&S.seeds==8);skip();
   for(int x=G0X;x<G0X+GW;x++){at(Z_NHA,x,G0Y+GH,1);P(K_A);F(0,12);}assert(nplanted()==4&&S.seeds==4);
   talkTo(N_SAM);skip();assert(S.quest==Q_PLANT);
+  /* chơi thử 29/12, lỗi 2: chạm bản đồ đúng chỗ thầy Sâm thì tới ô cạnh thầy (không đứng sau lưng), quay mặt vào thầy, bấm A là nói chuyện */
+  {int sx=npc[N_SAM].x>>4,sy=(npc[N_SAM].y-2)>>4,e;static const s8 fx[3]={0,-6,6},fy[3]={5,0,0};
+   for(int t=0;t<3;t++){travel(Z_NHA,sx+fx[t],sy+fy[t]);face(1);go(sx,sy);
+     int cx=px>>4,cy=(py-2)>>4;if(iabs(cx-sx)+iabs(cy-sy)!=1||cy<sy||facing()!=N_SAM){printf("cham vao thay Sam: dung o %d,%d (thay o %d,%d), huong %d\n",cx,cy,sx,sy,dir);assert(0);}
+     e=S.energy;P(K_A);assert(mode==DLG&&dlgName==npcName[N_SAM]&&S.energy==e);skip();}
+   /* đứng sát mà quay lưng lại: A vẫn nói chuyện được, nhân vật tự quay mặt vào, không mất sức */
+   {int d0=dir^1;face(d0);assert(facing()<0);e=S.energy;P(K_A);assert(mode==DLG&&dlgName==npcName[N_SAM]&&S.energy==e&&dir==(d0^1));skip();}
+   /* chạm ngay ô đang đứng cạnh thầy, đang quay lưng: quay mặt vào thầy */
+   {int d0=dir^1,x,y;face(d0);mmxy(sx,sy,&x,&y);touch(x,y);F(0,3);assert(!autoN&&facing()==N_SAM);}
+   /* lỗi 1: bấm A ở chỗ trống thì không gọi phép, không mất sức */
+   at(Z_SAN,20,20,0);e=S.energy;for(int k=0;k<5;k++){P(K_A);F(0,20);}assert(mode==PLAY&&S.energy==e&&!castT);}
   at(Z_NHA,G0X+1,G0Y+GH,1);P(K_A);F(0,8);shot("30_tuoi_vuon");F(0,30);assert(nwet()==4);   /* bấm A vào ô đã gieo: dùng phép đang chọn */
   talkTo(N_SAM);assert(S.quest==Q_CLASS2&&S.pts==25);skip();
   talkTo(N_VAN);skip();assert(mode==PLAY&&S.spells==1);   /* cùng ngày: chưa học phép mới */
@@ -223,7 +234,12 @@ int main(void){
   P(K_A);assert(mode==DLG&&S.bond==3&&S.leaf==0);skip();P(K_A);skip();assert(S.bond==3);
   talkTo(N_LOC);skip();assert(mode==PLAY);   /* học rồi: chỉ chào */
   {const char*t=todo();fb=fbBot;assert(wrap(0,0,114,t,0,13,0)<=4);for(int k=0;k<NSP;k++){if(k<3&&textw(spHint[k])>160)printf("hint %d: %d\n",k,textw(spHint[k]));assert(k>=3||textw(spHint[k])<=160);}}
-  P(K_START);assert(mode==BOOK);F(0,2);shot("51_tui_do");P(K_R);F(0,2);shot("52_ban_be");P(K_R);F(0,2);shot("53_mon_hoc");P(K_R);assert(bookPage==3);F(0,2);shot("53b_phep");P(K_R);F(0,2);shot("54_bon_nha");P(K_R);assert(bookPage==0);P(K_B);F(0,8);assert(mode==PLAY);
+  P(K_START);assert(mode==BOOK);F(0,2);shot("51_tui_do");
+  /* chơi thử 29/12, lỗi 4: năm nhãn trang nằm gọn trong khung giấy, chữ không chạm mép nhãn; chạm nhãn nào mở trang ấy */
+  {assert(tabX(0)>=6&&tabX(NBOOK)-2<=250);   /* điểm ảnh cuối của nhãn k là tabX(k+1)-2 */
+   for(int k=0;k<NBOOK;k++){int w=tabX(k+1)-1-tabX(k);if(w<textw(bookTab[k])+8){printf("nhan so tay %d chat: rong %d, chu %d\n",k,w,textw(bookTab[k]));assert(0);}}
+   for(int k=NBOOK-1;k>=0;k--){touch(tabX(k)+2,12);assert(bookPage==k);touch(tabX(k+1)-3,12);assert(bookPage==k);}F(0,2);}
+P(K_R);F(0,2);shot("52_ban_be");P(K_R);F(0,2);shot("53_mon_hoc");P(K_R);assert(bookPage==3);F(0,2);shot("53b_phep");P(K_R);F(0,2);shot("54_bon_nha");P(K_R);assert(bookPage==0);P(K_B);F(0,8);assert(mode==PLAY);
   /* chợ chân núi: mua bánh cốm, bán lá */
   S.leaf=5;travel(Z_CHO,12,11);assert(zone==Z_CHO);F(0,3);shot("55_cho_chan_nui");
   talkTo(N_MAN);skip();assert(mode==SHOP&&shopN==2);F(0,2);P(K_DOWN);P(K_A);assert(S.money==10&&S.it[I_COM-2]==1);P(K_A);assert(S.money==10);F(0,2);shot("56_mua");
@@ -283,6 +299,10 @@ int main(void){
   zapWrong(7,14,1,1,7,13);{int e=S.energy;F(K_UP,30);assert(S.energy==e-15&&toastT);}   /* chạm tinh linh đang nghịch thì mất sức */
   zap(7,14,1,0,7,13);
   at(zone,10,11,3);P(K_A);assert(mode==DLG&&!strcmp(dlgName,"Hạt mầm"));skip();
+  /* chơi thử 29/12, lỗi 3: đứng lệch một ô so với hạt mầm mà gọi mầm: có câu báo, không mất sức, hạt mầm chưa mọc; A ở đó cũng không gọi phép */
+  {int ok=0;for(int t=0;t<2&&!ok;t++){int y=t?12:10;travel(zone,10,y);if((px>>4)==10&&((py-2)>>4)==y)ok=1;}assert(ok);face(3);
+   int e=S.energy;toastT=0;spell(3);assert(mode==PLAY&&S.energy==e&&toastT&&!strcmp(toast,T_MISS)&&!cbit(nodeAt(11,11)));
+   toastT=0;P(K_A);F(0,20);assert(mode==PLAY&&S.energy==e&&!castT);}
   {int x,y;mmxy(15,11,&x,&y);touch(x,y);int n=0;while(autoN&&n++<400)F(0,1);assert(!((px>>4)>=13&&((py-2)>>4)>=10&&((py-2)>>4)<=12));}   /* chưa có cầu: không qua khe được */
   zapWrong(10,11,3,2,11,11);zap(10,11,3,3,11,11);at(zone,12,11,3);F(0,3);shot("77_cau_day_leo");
   zap(16,10,1,1,16,9);
